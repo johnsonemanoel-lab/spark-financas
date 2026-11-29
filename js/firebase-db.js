@@ -104,6 +104,9 @@ export function serializeMonth(monthObj, monthId) {
       budgeted: toFiniteNumber(item?.budgeted, 0),
       remaining: toFiniteNumber(item?.remaining, 0),
       ...(item?.target ? { target: String(item.target) } : {}),
+      ...(item?.dueDay !== undefined && item?.dueDay !== null && item?.dueDay !== ""
+        ? { dueDay: toIntInRange(item.dueDay, 1, 31, 1) }
+        : {}),
       keywords: Array.isArray(item?.keywords) ? item.keywords.map((k) => String(k)) : []
     })),
     provisions: provisions.map((item) => ({
@@ -112,6 +115,9 @@ export function serializeMonth(monthObj, monthId) {
       budgeted: toFiniteNumber(item?.budgeted, 0),
       remaining: toFiniteNumber(item?.remaining, 0),
       keywords: Array.isArray(item?.keywords) ? item.keywords.map((k) => String(k)) : [],
+      ...(item?.dueDay !== undefined && item?.dueDay !== null && item?.dueDay !== ""
+        ? { dueDay: toIntInRange(item.dueDay, 1, 31, 1) }
+        : {}),
       ...(item?.coveredByReserve !== undefined ? { coveredByReserve: Boolean(item.coveredByReserve) } : {}),
       ...(item?.reserveAccount ? { reserveAccount: String(item.reserveAccount) } : {}),
       ...(item?.autoCreatedForTx ? { autoCreatedForTx: String(item.autoCreatedForTx) } : {})

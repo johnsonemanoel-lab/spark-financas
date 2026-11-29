@@ -184,6 +184,16 @@
       background-color: #f5f3ff !important;
       border-color: #c4b5fd !important;
     }
+    body.light-mode .daily-cf-pill-amber {
+      background-color: #fffbeb !important;
+      border-color: #fcd34d !important;
+      color: #b45309 !important;
+    }
+    body.light-mode .daily-cf-pill-sky {
+      background-color: #f0f9ff !important;
+      border-color: #7dd3fc !important;
+      color: #0369a1 !important;
+    }
     body.light-mode .keep-white-text,
     body.light-mode .bg-emerald-600,
     body.light-mode .bg-rose-600,
@@ -1123,6 +1133,67 @@
           </div>
         </section>
 
+        <!-- Saldo Previsto por Dia (Fluxo de Caixa Diário do Mês Selecionado) -->
+        <section id="analytics-daily-cashflow-section" class="glass rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                <i class="fa-solid fa-calendar-day"></i> Saldo Previsto por Dia — <span id="daily-cf-month-label" class="text-white">Novembro/2026</span>
+              </h3>
+              <p class="text-[11px] text-slate-400">
+                Evolução diária combinando movimentações realizadas + entradas/saídas previstas + vencimentos de faturas. Clique em qualquer item previsto para ajustar o dia.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center gap-1 bg-slate-900/90 border border-slate-800 rounded-xl p-1">
+                <button type="button" id="daily-cf-mode-active" onclick="setDailyCashflowViewMode('active_days')" class="keep-white-text px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600 text-white transition">
+                  Dias c/ Movimento
+                </button>
+                <button type="button" id="daily-cf-mode-all" onclick="setDailyCashflowViewMode('all_days')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-300 hover:text-white transition">
+                  Todos os Dias
+                </button>
+              </div>
+              <div id="daily-cf-carry-wrap" class="hidden flex items-center gap-1 bg-slate-900/90 border border-slate-800 rounded-xl p-1">
+                <button type="button" id="daily-cf-carry-on" onclick="setDailyCashflowCarryOver(true)" class="keep-white-text px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-600 text-white transition">
+                  Saldo Acumulado
+                </button>
+                <button type="button" id="daily-cf-carry-off" onclick="setDailyCashflowCarryOver(false)" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-300 hover:text-white transition">
+                  Apenas do Mês
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mini-KPIs do Fluxo Diário -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2">
+              <div class="text-[10px] text-slate-400 uppercase">Saldo Inicial (Dia 01)</div>
+              <div id="daily-cf-start-val" class="text-sm font-bold text-white">R$ 0,00</div>
+            </div>
+            <div class="bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2">
+              <div class="text-[10px] text-slate-400 uppercase">Entradas no Mês</div>
+              <div id="daily-cf-in-val" class="text-sm font-bold text-emerald-400">+R$ 0,00</div>
+            </div>
+            <div class="bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2">
+              <div class="text-[10px] text-slate-400 uppercase">Saídas e Faturas</div>
+              <div id="daily-cf-out-val" class="text-sm font-bold text-rose-400">-R$ 0,00</div>
+            </div>
+            <div class="bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2">
+              <div class="text-[10px] text-slate-400 uppercase">Menor Saldo / Final</div>
+              <div id="daily-cf-min-val" class="text-sm font-bold text-emerald-400">R$ 0,00</div>
+              <div id="daily-cf-min-sub" class="text-[10px] text-slate-400 truncate">Fechamento: R$ 0,00</div>
+            </div>
+          </div>
+
+          <!-- Gráfico Diário: Entradas (+), Saídas (-) e Linha de Saldo Previsto -->
+          <div class="relative h-64">
+            <canvas id="chart-daily-cashflow-canvas"></canvas>
+          </div>
+
+          <!-- Lista Dia a Dia com Entradas, Saídas e Saldo Previsto -->
+          <div id="analytics-daily-cashflow-list" class="space-y-2 max-h-[28rem] overflow-y-auto pr-1"></div>
+        </section>
+
         <!-- Gráficos Visuais: Por Categoria e Por Conta/Meio de Pagamento -->
         <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="glass rounded-2xl p-5 space-y-3">
@@ -1326,6 +1397,12 @@
             <option value="vr">Cartão VR (VA)</option>
             <option value="flash">Cartão Flash (VT)</option>
           </select>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Dia Previsto no Mês (1–31) — p/ Saldo Diário</label>
+          <input id="plan-item-due-day" type="number" inputmode="numeric" min="1" max="31" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" placeholder="Automático (ex: 5, 10, 26)" />
+          <p id="plan-due-day-hint" class="text-[11px] text-slate-400 mt-1">Deixe vazio para usar o dia automático nos Indicadores.</p>
         </div>
 
         <div>
@@ -3360,6 +3437,13 @@
         document.getElementById('plan-item-budgeted').value = item.budgeted;
         document.getElementById('plan-item-remaining').value = item.remaining;
         document.getElementById('plan-item-keywords').value = (item.keywords || []).join(', ');
+        const dueDayEl = document.getElementById('plan-item-due-day');
+        const dueHintEl = document.getElementById('plan-due-day-hint');
+        if (dueDayEl) dueDayEl.value = item.dueDay || '';
+        if (dueHintEl) {
+          const autoInfo = resolvePlanItemDay({ ...item, dueDay: undefined }, kind, state.currentMonth);
+          dueHintEl.textContent = `Deixe vazio para usar o dia automático (detectado: dia ${String(autoInfo.day).padStart(2, '0')}).`;
+        }
         if (kind === 'income') {
           document.getElementById('plan-item-target').value = item.target || 'mp_livre';
         }
@@ -3372,6 +3456,10 @@
         document.getElementById('plan-item-budgeted').value = '';
         document.getElementById('plan-item-remaining').value = '';
         document.getElementById('plan-item-keywords').value = '';
+        const dueDayEl = document.getElementById('plan-item-due-day');
+        const dueHintEl = document.getElementById('plan-due-day-hint');
+        if (dueDayEl) dueDayEl.value = '';
+        if (dueHintEl) dueHintEl.textContent = 'Deixe vazio para usar o dia automático nos Indicadores.';
         document.getElementById('plan-item-target').value = 'mp_livre';
       }
 
@@ -3423,6 +3511,9 @@
         ? kwRaw.split(',').map(k => k.trim().toLowerCase()).filter(Boolean)
         : [name.toLowerCase()];
 
+      const dueDayRaw = parseInt(document.getElementById('plan-item-due-day')?.value || '', 10);
+      const dueDay = (!isNaN(dueDayRaw) && dueDayRaw >= 1 && dueDayRaw <= 31) ? dueDayRaw : null;
+
       const activeMonthKey = state.currentMonth;
       ensureMonthExists(activeMonthKey);
       const monthData = state.months[activeMonthKey];
@@ -3435,14 +3526,17 @@
           item.budgeted = +budgeted.toFixed(2);
           item.remaining = +remaining.toFixed(2);
           item.keywords = keywords;
+          if (dueDay !== null) item.dueDay = dueDay;
+          else delete item.dueDay;
           if (kind === 'income') item.target = target;
         }
       } else {
         const newId = (kind === 'income' ? 'inc_' : 'prov_') + Date.now();
+        const extraDue = dueDay !== null ? { dueDay } : {};
         if (kind === 'income') {
-          monthData.incomes.push({ id: newId, name, budgeted: +budgeted.toFixed(2), remaining: +remaining.toFixed(2), target, keywords });
+          monthData.incomes.push({ id: newId, name, budgeted: +budgeted.toFixed(2), remaining: +remaining.toFixed(2), target, keywords, ...extraDue });
         } else {
-          monthData.provisions.push({ id: newId, name, budgeted: +budgeted.toFixed(2), remaining: +remaining.toFixed(2), keywords });
+          monthData.provisions.push({ id: newId, name, budgeted: +budgeted.toFixed(2), remaining: +remaining.toFixed(2), keywords, ...extraDue });
         }
       }
 
@@ -4162,11 +4256,547 @@
       const analyticsSaidas = analyticsScopedTxs.filter(tx => tx.type === 'saida' && !tx.isInvoicePayment);
       const analyticsEntradas = analyticsScopedTxs.filter(tx => tx.type === 'entrada');
 
-      renderAnalyticsIndicators(m, monthData, analyticsScopedTxs, analyticsSaidas, analyticsEntradas, freeBalance, projectedCloseCash);
+      renderAnalyticsIndicators(m, monthData, analyticsScopedTxs, analyticsSaidas, analyticsEntradas, freeBalance, projectedCloseCash, ownTotal);
     }
 
     let chartCategoriesInstance = null;
     let chartAccountsInstance = null;
+    let chartDailyCashflowInstance = null;
+    let dailyCashflowViewMode = 'active_days';
+    let dailyCashflowCarryOver = true;
+
+    const CASH_ACCOUNT_KEYS = new Set(['mp_livre', 'itau', 'especie', 'res_oferta', 'res_lifegroup']);
+    const WEEKDAY_SHORT_PT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function setDailyCashflowViewMode(mode) {
+      dailyCashflowViewMode = mode === 'all_days' ? 'all_days' : 'active_days';
+      renderAll();
+    }
+
+    function setDailyCashflowCarryOver(enabled) {
+      dailyCashflowCarryOver = Boolean(enabled);
+      renderAll();
+    }
+
+    function getDaysInMonth(ym) {
+      const parts = String(ym || '2026-11').split('-');
+      const year = parseInt(parts[0], 10) || 2026;
+      const month = parseInt(parts[1], 10) || 11;
+      return new Date(year, month, 0).getDate();
+    }
+
+    function getWeekdayShortPT(ym, day) {
+      const parts = String(ym || '2026-11').split('-');
+      const year = parseInt(parts[0], 10) || 2026;
+      const month = (parseInt(parts[1], 10) || 11) - 1;
+      return WEEKDAY_SHORT_PT[new Date(year, month, day).getDay()] || '';
+    }
+
+    function resolvePlanItemDay(item, kind, monthKey) {
+      const daysInMonth = getDaysInMonth(monthKey);
+      const clampDay = (d) => Math.min(daysInMonth, Math.max(1, parseInt(d, 10) || 1));
+
+      if (item?.dueDay !== undefined && item?.dueDay !== null && item?.dueDay !== '') {
+        const parsed = parseInt(item.dueDay, 10);
+        if (!isNaN(parsed) && parsed >= 1 && parsed <= 31) {
+          return { day: clampDay(parsed), source: 'manual' };
+        }
+      }
+
+      const nameRaw = String(item?.name || '');
+      const dayMatch = nameRaw.match(/\bdia\s*(\d{1,2})\b/i);
+      if (dayMatch) {
+        const parsed = parseInt(dayMatch[1], 10);
+        if (parsed >= 1 && parsed <= 31) {
+          return { day: clampDay(parsed), source: 'name' };
+        }
+      }
+
+      const normName = normalizeStr(nameRaw);
+      const itemId = String(item?.id || '');
+      const isVariableDaily =
+        normName.includes('mercantil') ||
+        normName.includes('combustivel') ||
+        normName.includes('comida fora') ||
+        normName.includes('filho') ||
+        normName.includes('emilly') ||
+        normName.includes('lazer') ||
+        normName.includes('agua mineral') ||
+        normName.includes('life group') ||
+        normName.includes('oferta') ||
+        normName.includes('recarga') ||
+        normName.includes('corte') ||
+        normName.includes('fim de ano') ||
+        normName.includes('viagem');
+
+      if (!isVariableDaily && Array.isArray(state.transactions) && state.transactions.length) {
+        const expectedType = kind === 'income' ? 'entrada' : 'saida';
+        const matchedTx = state.transactions.find(tx => {
+          if (tx.type !== expectedType || tx.isInvoicePayment) return false;
+          if (tx.targetId && itemId && tx.targetId === itemId) return true;
+          return tx.category && normName && normalizeStr(tx.category) === normName;
+        });
+        if (matchedTx && matchedTx.date) {
+          return { day: clampDay(getDayFromBRDate(matchedTx.date)), source: 'history' };
+        }
+      }
+
+      if (kind === 'income') {
+        if (normName.includes('13')) {
+          const default13 = (monthKey && monthKey.endsWith('-12')) ? 20 : 30;
+          return { day: clampDay(default13), source: 'estimated' };
+        }
+        if (normName.includes('salario') || itemId.endsWith('_sal')) return { day: clampDay(5), source: 'estimated' };
+        if (normName.includes('aluguel')) return { day: clampDay(10), source: 'estimated' };
+        if (normName.includes('oculos')) return { day: clampDay(22), source: 'estimated' };
+        return { day: clampDay(Math.min(28, daysInMonth)), source: 'estimated' };
+      }
+
+      if (normName.includes('google one')) return { day: clampDay(5), source: 'estimated' };
+      if (normName.includes('dizimo')) return { day: clampDay(6), source: 'estimated' };
+      if (normName.includes('caixa') || normName.includes('financiamento')) return { day: clampDay(7), source: 'estimated' };
+      if (normName.includes('energia') || normName.includes('enel')) return { day: clampDay(7), source: 'estimated' };
+      if (normName.includes('cagece') || normName.includes('agua encanada')) return { day: clampDay(7), source: 'estimated' };
+      if (normName.includes('internet')) return { day: clampDay(10), source: 'estimated' };
+      if (normName.includes('consignado')) return { day: clampDay(26), source: 'estimated' };
+      if (normName.includes('banco inter') || itemId === 'inter') return { day: clampDay(26), source: 'estimated' };
+
+      return { day: daysInMonth, source: 'estimated' };
+    }
+
+    function getUnpaidInvoicesByCardForMonth(monthKey, sysMonth) {
+      const cards = getCreditCardEntries();
+      const perCard = [];
+      let remainingTotalCap = monthKey === sysMonth ? getTotalCreditCardsBalance() : Infinity;
+
+      cards.forEach(([cardKey, acc]) => {
+        const rawUnpaid = getMonthUnpaidCreditCardSpend(monthKey, cardKey);
+        let unpaid = rawUnpaid;
+        if (monthKey === sysMonth) {
+          const cardCap = Math.max(0, Number(acc.balance || 0));
+          unpaid = Math.min(rawUnpaid, cardCap, remainingTotalCap);
+          remainingTotalCap = Math.max(0, +(remainingTotalCap - unpaid).toFixed(2));
+        }
+        if (unpaid > 0.009) {
+          perCard.push({
+            cardKey,
+            name: acc.name || 'Cartão',
+            amount: +unpaid.toFixed(2),
+            dueDay: parseInt(acc.dueDay, 10) || 12
+          });
+        }
+      });
+
+      return perCard;
+    }
+
+    function getMonthNetCashProjection(ym, sysMonth, ownTotal) {
+      const mObj = state.months[ym];
+      if (!mObj) return 0;
+      const isBenefitTarget = (t) => t === 'flash' || t === 'vr';
+      const pendingInCash = (mObj.incomes || [])
+        .filter(i => !isBenefitTarget(i.target))
+        .reduce((a, i) => a + Math.max(0, Number(i.remaining || 0)), 0);
+      const pendingOutAll = (mObj.provisions || [])
+        .reduce((a, p) => a + Math.max(0, Number(p.remaining || 0)), 0);
+      const unpaidCards = getUnpaidInvoicesByCardForMonth(ym, sysMonth)
+        .reduce((a, c) => a + c.amount, 0);
+
+      if (ym === sysMonth) {
+        return +(ownTotal + pendingInCash - pendingOutAll - unpaidCards).toFixed(2);
+      }
+      return +(pendingInCash - pendingOutAll - unpaidCards).toFixed(2);
+    }
+
+    function computeCarryOverOpeningBalance(targetYM, sysMonth, ownTotal) {
+      if (targetYM <= sysMonth) return 0;
+      let running = getMonthNetCashProjection(sysMonth, sysMonth, ownTotal);
+      const sortedIntermediate = Object.keys(state.months || {})
+        .filter(ym => ym > sysMonth && ym < targetYM)
+        .sort();
+      sortedIntermediate.forEach(ym => {
+        running = +(running + getMonthNetCashProjection(ym, sysMonth, ownTotal)).toFixed(2);
+      });
+      return running;
+    }
+
+    function buildDailyCashflow(activeMonthKey, ownTotal) {
+      const daysInMonth = getDaysInMonth(activeMonthKey);
+      const sysMonth = getSystemDefaultMonth();
+      const todayDay = Math.min(daysInMonth, new Date().getDate());
+      const isCurrentMonth = activeMonthKey === sysMonth;
+      const isFutureMonth = activeMonthKey > sysMonth;
+      const isPastMonth = activeMonthKey < sysMonth;
+      const monthData = state.months[activeMonthKey] || { label: activeMonthKey, incomes: [], provisions: [] };
+      const isBenefitTarget = (t) => t === 'flash' || t === 'vr';
+
+      const dayBuckets = {};
+      for (let d = 1; d <= daysInMonth; d++) {
+        dayBuckets[d] = {
+          day: d,
+          inflows: [],
+          outflows: [],
+          totalIn: 0,
+          totalOut: 0,
+          endBalance: 0
+        };
+      }
+
+      let realizedNet = 0;
+      const monthTxs = (state.transactions || []).filter(tx => (tx.month || '2026-10') === activeMonthKey);
+      monthTxs.forEach(tx => {
+        if (!CASH_ACCOUNT_KEYS.has(tx.accountKey)) return;
+        const amt = Number(tx.amount || 0);
+        if (!(amt > 0)) return;
+        const d = Math.min(daysInMonth, Math.max(1, getDayFromBRDate(tx.date)));
+        const accLabel = state.accounts[tx.accountKey]?.name || tx.account || '';
+        const item = {
+          kind: 'realized',
+          txId: tx.id,
+          label: tx.desc || tx.category || 'Lançamento',
+          sublabel: tx.isInvoicePayment || tx.type === 'pagamento_fatura'
+            ? `Baixa Fatura (${accLabel})`
+            : `${tx.category || 'Avulso'} • ${accLabel}`,
+          amount: +amt.toFixed(2),
+          isInvoicePayment: Boolean(tx.isInvoicePayment || tx.type === 'pagamento_fatura')
+        };
+
+        if (tx.type === 'entrada') {
+          dayBuckets[d].inflows.push(item);
+          dayBuckets[d].totalIn = +(dayBuckets[d].totalIn + amt).toFixed(2);
+          realizedNet = +(realizedNet + amt).toFixed(2);
+        } else {
+          dayBuckets[d].outflows.push(item);
+          dayBuckets[d].totalOut = +(dayBuckets[d].totalOut + amt).toFixed(2);
+          realizedNet = +(realizedNet - amt).toFixed(2);
+        }
+      });
+
+      let openingBalance = 0;
+      if (isCurrentMonth) {
+        openingBalance = +(ownTotal - realizedNet).toFixed(2);
+      } else if (isFutureMonth && dailyCashflowCarryOver) {
+        openingBalance = computeCarryOverOpeningBalance(activeMonthKey, sysMonth, ownTotal);
+      }
+
+      if (!isPastMonth) {
+        (monthData.incomes || []).forEach(inc => {
+          if (isBenefitTarget(inc.target)) return;
+          const rem = Math.max(0, Number(inc.remaining || 0));
+          if (rem <= 0.009) return;
+          const resolved = resolvePlanItemDay(inc, 'income', activeMonthKey);
+          const effectiveDay = isCurrentMonth ? Math.min(daysInMonth, Math.max(resolved.day, todayDay)) : resolved.day;
+          const shiftedNote = (isCurrentMonth && effectiveDay > resolved.day)
+            ? ` • prev. dia ${String(resolved.day).padStart(2, '0')}`
+            : '';
+          dayBuckets[effectiveDay].inflows.push({
+            kind: 'planned_income',
+            itemId: inc.id,
+            label: inc.name,
+            sublabel: `Previsão${shiftedNote}`,
+            amount: +rem.toFixed(2)
+          });
+          dayBuckets[effectiveDay].totalIn = +(dayBuckets[effectiveDay].totalIn + rem).toFixed(2);
+        });
+
+        (monthData.provisions || []).forEach(prov => {
+          const rem = Math.max(0, Number(prov.remaining || 0));
+          if (rem <= 0.009) return;
+          const resolved = resolvePlanItemDay(prov, 'provision', activeMonthKey);
+          const effectiveDay = isCurrentMonth ? Math.min(daysInMonth, Math.max(resolved.day, todayDay)) : resolved.day;
+          const shiftedNote = (isCurrentMonth && effectiveDay > resolved.day)
+            ? ` • prev. dia ${String(resolved.day).padStart(2, '0')}`
+            : '';
+          dayBuckets[effectiveDay].outflows.push({
+            kind: 'planned_provision',
+            itemId: prov.id,
+            label: prov.name,
+            sublabel: `${prov.coveredByReserve ? 'Reserva MP' : 'Provisão'}${shiftedNote}`,
+            amount: +rem.toFixed(2)
+          });
+          dayBuckets[effectiveDay].totalOut = +(dayBuckets[effectiveDay].totalOut + rem).toFixed(2);
+        });
+
+        getUnpaidInvoicesByCardForMonth(activeMonthKey, sysMonth).forEach(cardInv => {
+          const rawDay = Math.min(daysInMonth, Math.max(1, cardInv.dueDay));
+          const effectiveDay = isCurrentMonth ? Math.min(daysInMonth, Math.max(rawDay, todayDay)) : rawDay;
+          const shiftedNote = (isCurrentMonth && effectiveDay > rawDay)
+            ? ` • venc. dia ${String(rawDay).padStart(2, '0')}`
+            : ` • venc. dia ${String(rawDay).padStart(2, '0')}`;
+          dayBuckets[effectiveDay].outflows.push({
+            kind: 'planned_card',
+            cardKey: cardInv.cardKey,
+            label: `Fatura ${cardInv.name}`,
+            sublabel: `Cartão de Crédito${shiftedNote}`,
+            amount: cardInv.amount
+          });
+          dayBuckets[effectiveDay].totalOut = +(dayBuckets[effectiveDay].totalOut + cardInv.amount).toFixed(2);
+        });
+      }
+
+      const days = [];
+      let running = openingBalance;
+      let totalInMonth = 0;
+      let totalOutMonth = 0;
+      let minDay = null;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const bucket = dayBuckets[d];
+        running = +(running + bucket.totalIn - bucket.totalOut).toFixed(2);
+        bucket.endBalance = running;
+        totalInMonth = +(totalInMonth + bucket.totalIn).toFixed(2);
+        totalOutMonth = +(totalOutMonth + bucket.totalOut).toFixed(2);
+        if (!minDay || bucket.endBalance < minDay.endBalance) {
+          minDay = { day: d, endBalance: bucket.endBalance };
+        }
+        days.push(bucket);
+      }
+
+      return {
+        monthKey: activeMonthKey,
+        monthLabel: monthData.label || getMonthMeta(activeMonthKey).label,
+        daysInMonth,
+        todayDay: isCurrentMonth ? todayDay : null,
+        isCurrentMonth,
+        isFutureMonth,
+        isPastMonth,
+        openingBalance,
+        closingBalance: running,
+        totalInMonth,
+        totalOutMonth,
+        minDay: minDay || { day: 1, endBalance: openingBalance },
+        days
+      };
+    }
+
+    function renderDailyCashflowSection(activeMonthKey, monthData, ownTotal) {
+      const cf = buildDailyCashflow(activeMonthKey, ownTotal);
+
+      const monthLblEl = document.getElementById('daily-cf-month-label');
+      if (monthLblEl) monthLblEl.textContent = cf.monthLabel;
+
+      const btnActive = document.getElementById('daily-cf-mode-active');
+      const btnAll = document.getElementById('daily-cf-mode-all');
+      const activePillCls = 'keep-white-text px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600 text-white transition';
+      const idlePillCls = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-300 hover:text-white transition';
+      if (btnActive) btnActive.className = dailyCashflowViewMode === 'active_days' ? activePillCls : idlePillCls;
+      if (btnAll) btnAll.className = dailyCashflowViewMode === 'all_days' ? activePillCls : idlePillCls;
+
+      const carryWrap = document.getElementById('daily-cf-carry-wrap');
+      const btnCarryOn = document.getElementById('daily-cf-carry-on');
+      const btnCarryOff = document.getElementById('daily-cf-carry-off');
+      if (carryWrap) carryWrap.classList.toggle('hidden', !cf.isFutureMonth);
+      const activeCarryCls = 'keep-white-text px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-600 text-white transition';
+      if (btnCarryOn) btnCarryOn.className = dailyCashflowCarryOver ? activeCarryCls : idlePillCls;
+      if (btnCarryOff) btnCarryOff.className = !dailyCashflowCarryOver ? activeCarryCls : idlePillCls;
+
+      const startEl = document.getElementById('daily-cf-start-val');
+      const inEl = document.getElementById('daily-cf-in-val');
+      const outEl = document.getElementById('daily-cf-out-val');
+      const minEl = document.getElementById('daily-cf-min-val');
+      const minSubEl = document.getElementById('daily-cf-min-sub');
+
+      if (startEl) {
+        startEl.textContent = formatBRL(cf.openingBalance);
+        startEl.className = `text-sm font-bold ${cf.openingBalance < 0 ? 'text-rose-400' : 'text-white'}`;
+      }
+      if (inEl) inEl.textContent = `+${formatBRL(cf.totalInMonth)}`;
+      if (outEl) outEl.textContent = `-${formatBRL(cf.totalOutMonth)}`;
+      if (minEl) {
+        minEl.textContent = `${formatBRL(cf.minDay.endBalance)} (dia ${String(cf.minDay.day).padStart(2, '0')})`;
+        minEl.className = `text-sm font-bold ${cf.minDay.endBalance < 0 ? 'text-rose-400' : 'text-emerald-400'}`;
+      }
+      if (minSubEl) {
+        minSubEl.textContent = `Fechamento dia ${String(cf.daysInMonth).padStart(2, '0')}: ${formatBRL(cf.closingBalance)}`;
+      }
+
+      if (typeof Chart !== 'undefined') {
+        const cfCtx = document.getElementById('chart-daily-cashflow-canvas');
+        if (cfCtx) {
+          if (chartDailyCashflowInstance) chartDailyCashflowInstance.destroy();
+          const textColor = currentTheme === 'light' ? '#334155' : '#cbd5e1';
+          const gridColor = currentTheme === 'light' ? 'rgba(148, 163, 184, 0.2)' : 'rgba(148, 163, 184, 0.1)';
+
+          const labels = cf.days.map(d => String(d.day).padStart(2, '0'));
+          const balanceSeries = cf.days.map(d => d.endBalance);
+          const inflowSeries = cf.days.map(d => d.totalIn);
+          const outflowSeries = cf.days.map(d => (d.totalOut > 0 ? -d.totalOut : 0));
+          const pointColors = cf.days.map(d => (d.endBalance < 0 ? '#f43f5e' : '#38bdf8'));
+
+          chartDailyCashflowInstance = new Chart(cfCtx, {
+            data: {
+              labels,
+              datasets: [
+                {
+                  type: 'line',
+                  label: 'Saldo Previsto',
+                  data: balanceSeries,
+                  borderColor: '#38bdf8',
+                  backgroundColor: 'rgba(56, 189, 248, 0.12)',
+                  pointBackgroundColor: pointColors,
+                  pointBorderColor: pointColors,
+                  pointRadius: 3,
+                  pointHoverRadius: 5,
+                  borderWidth: 2.5,
+                  tension: 0.25,
+                  fill: false,
+                  order: 1
+                },
+                {
+                  type: 'bar',
+                  label: 'Entradas (+)',
+                  data: inflowSeries,
+                  backgroundColor: 'rgba(16, 185, 129, 0.78)',
+                  borderRadius: 4,
+                  order: 2
+                },
+                {
+                  type: 'bar',
+                  label: 'Saídas (-)',
+                  data: outflowSeries,
+                  backgroundColor: 'rgba(244, 63, 94, 0.78)',
+                  borderRadius: 4,
+                  order: 3
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: 'index', intersect: false },
+              plugins: {
+                legend: {
+                  position: 'top',
+                  labels: { color: textColor, boxWidth: 12, font: { size: 11 } }
+                },
+                tooltip: {
+                  callbacks: {
+                    title: (items) => {
+                      const d = items?.[0]?.label || '';
+                      return `Dia ${d} — ${cf.monthLabel}`;
+                    },
+                    label: (ctx) => `${ctx.dataset.label}: ${formatBRL(ctx.parsed.y)}`
+                  }
+                }
+              },
+              scales: {
+                x: {
+                  ticks: { color: textColor, font: { size: 10 } },
+                  grid: { display: false }
+                },
+                y: {
+                  ticks: {
+                    color: textColor,
+                    font: { size: 10 },
+                    callback: (val) => formatBRL(val)
+                  },
+                  grid: { color: gridColor }
+                }
+              }
+            }
+          });
+        }
+      }
+
+      const listEl = document.getElementById('analytics-daily-cashflow-list');
+      if (listEl) {
+        const visibleDays = dailyCashflowViewMode === 'all_days'
+          ? cf.days
+          : cf.days.filter(d => d.inflows.length > 0 || d.outflows.length > 0 || d.day === cf.todayDay || d.day === 1 || d.day === cf.daysInMonth);
+
+        if (!visibleDays.length) {
+          listEl.innerHTML = '<p class="text-xs text-slate-500 py-4 text-center">Nenhuma movimentação ou previsão registrada neste mês.</p>';
+          return;
+        }
+
+        const mmStr = String(cf.monthKey.split('-')[1] || '').padStart(2, '0');
+
+        listEl.innerHTML = visibleDays.map(d => {
+          const isToday = cf.todayDay === d.day;
+          const isNegative = d.endBalance < -0.009;
+          const weekday = getWeekdayShortPT(cf.monthKey, d.day);
+          const dayLabel = `${String(d.day).padStart(2, '0')}/${mmStr} (${weekday})`;
+          const borderCls = isNegative
+            ? 'border-rose-500/60 bg-rose-950/25'
+            : (isToday ? 'border-emerald-500/70 bg-emerald-950/20' : 'border-slate-800 bg-slate-900/70');
+
+          const inflowPills = d.inflows.map(ev => {
+            const clickAttr = ev.kind === 'planned_income' && ev.itemId
+              ? `onclick="openPlanItemModal('income', '${escapeHtml(ev.itemId)}')" title="Clique para editar valor ou dia previsto"`
+              : '';
+            const cursorCls = ev.kind === 'planned_income' ? 'cursor-pointer hover:brightness-110' : '';
+            const tag = ev.kind === 'realized' ? 'Realizado' : 'Previsto';
+            return `
+              <div ${clickAttr} class="${cursorCls} inline-flex items-center gap-1.5 text-[11px] px-2 py-1 rounded-lg bg-emerald-950/80 border border-emerald-700/50 text-emerald-300">
+                <span class="font-bold">+${formatBRL(ev.amount)}</span>
+                <span class="truncate max-w-[180px]">${escapeHtml(ev.label)}</span>
+                <span class="text-[9px] px-1 rounded border border-emerald-500/30 uppercase font-semibold">${tag}</span>
+              </div>`;
+          }).join('');
+
+          const outflowPills = d.outflows.map(ev => {
+            let clickAttr = '';
+            let cursorCls = '';
+            let pillCls = 'bg-rose-950/80 border-rose-700/50 text-rose-300';
+            let tag = 'Realizado';
+
+            if (ev.kind === 'planned_provision' && ev.itemId) {
+              clickAttr = `onclick="openPlanItemModal('provision', '${escapeHtml(ev.itemId)}')" title="Clique para editar valor ou dia previsto"`;
+              cursorCls = 'cursor-pointer hover:brightness-110';
+              pillCls = 'daily-cf-pill-amber bg-amber-950/50 border-amber-700/50 text-amber-300';
+              tag = 'Previsto';
+            } else if (ev.kind === 'planned_card' && ev.cardKey) {
+              clickAttr = `onclick="editAccountBalance('${escapeHtml(ev.cardKey)}')" title="Clique para editar vencimento do cartão"`;
+              cursorCls = 'cursor-pointer hover:brightness-110';
+              pillCls = 'bg-violet-950/70 border-violet-700/50 text-violet-300';
+              tag = 'Fatura';
+            } else if (ev.isInvoicePayment) {
+              pillCls = 'daily-cf-pill-sky bg-sky-950/70 border-sky-700/50 text-sky-300';
+              tag = 'Pago';
+            }
+
+            return `
+              <div ${clickAttr} class="${cursorCls} inline-flex items-center gap-1.5 text-[11px] px-2 py-1 rounded-lg border ${pillCls}">
+                <span class="font-bold">-${formatBRL(ev.amount)}</span>
+                <span class="truncate max-w-[180px]">${escapeHtml(ev.label)}</span>
+                <span class="text-[9px] px-1 rounded border border-current/25 opacity-85 uppercase font-semibold">${tag}</span>
+              </div>`;
+          }).join('');
+
+          const itemsBlock = (inflowPills || outflowPills)
+            ? `<div class="flex flex-wrap gap-1.5 mt-2 pt-2 border-t border-slate-800/80">${inflowPills}${outflowPills}</div>`
+            : `<div class="text-[11px] text-slate-500 mt-1">Sem movimentações ou previsões neste dia.</div>`;
+
+          return `
+            <div class="rounded-xl border ${borderCls} p-3 transition">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-bold text-white">${dayLabel}</span>
+                  ${isToday ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">HOJE</span>' : ''}
+                  ${d.totalIn > 0 ? `<span class="text-[11px] font-semibold text-emerald-400">+${formatBRL(d.totalIn)}</span>` : ''}
+                  ${d.totalOut > 0 ? `<span class="text-[11px] font-semibold text-rose-400">-${formatBRL(d.totalOut)}</span>` : ''}
+                </div>
+                <div class="text-right">
+                  <span class="text-[10px] uppercase tracking-wider text-slate-400 mr-1.5">Saldo Previsto</span>
+                  <span class="text-sm font-bold ${isNegative ? 'text-rose-400' : 'text-emerald-400'}">
+                    ${isNegative ? '⚠️ ' : ''}${formatBRL(d.endBalance)}
+                  </span>
+                </div>
+              </div>
+              ${itemsBlock}
+            </div>`;
+        }).join('');
+      }
+    }
 
     function setAnalyticsQuickGroup(groupVal) {
       analyticsFilter.group = groupVal || '';
@@ -4183,7 +4813,8 @@
       renderAll();
     }
 
-    function renderAnalyticsIndicators(activeMonthKey, monthData, filteredAllTxs, saidasTxs, entradasTxs, freeBalance, projectedCloseCash) {
+    function renderAnalyticsIndicators(activeMonthKey, monthData, filteredAllTxs, saidasTxs, entradasTxs, freeBalance, projectedCloseCash, ownTotal) {
+      renderDailyCashflowSection(activeMonthKey, monthData, ownTotal);
       const accFilter = analyticsFilter.group || '';
       const catFilter = analyticsFilter.category || '';
       const dateFilter = '';
@@ -5364,6 +5995,8 @@
       setAnalyticsQuickGroup,
       filterByCategoryFromAnalytics,
       clearAnalyticsCategoryFilter,
+      setDailyCashflowViewMode,
+      setDailyCashflowCarryOver,
       renderAll,
       installPWA,
       confirmFirebaseSync,
