@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta id="meta-theme-color" name="theme-color" content="#0b131e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -63,6 +63,28 @@
     .nav-pill.active .nav-badge {
       background-color: rgba(6, 57, 37, 0.12) !important;
       border-color: rgba(6, 57, 37, 0.2) !important;
+    }
+    .nav-badge {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    #app-sidebar {
+      height: 100vh;
+      height: 100dvh;
+      padding-top: max(1rem, env(safe-area-inset-top));
+      padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    }
+    header.sticky {
+      padding-top: env(safe-area-inset-top);
+    }
+    @media (min-width: 1024px) {
+      body.sidebar-collapsed #app-sidebar {
+        display: none !important;
+      }
+      body.sidebar-collapsed #sidebar-open-btn {
+        display: flex !important;
+      }
     }
 
     .pulse-mic { animation: pulseRed 1.4s infinite; }
@@ -145,8 +167,9 @@
       color: #0369a1 !important;
     }
     body.light-mode .text-amber-400,
-    body.light-mode .text-amber-300 {
-      color: #b45309 !important;
+    body.light-mode .text-amber-300,
+    body.light-mode .text-amber-200 {
+      color: #92400e !important;
     }
     body.light-mode .text-rose-400,
     body.light-mode .text-rose-300,
@@ -160,15 +183,35 @@
       color: #6d28d9 !important;
     }
     body.light-mode .bg-emerald-950,
+    body.light-mode .bg-emerald-950\/90,
     body.light-mode .bg-emerald-950\/80,
+    body.light-mode .bg-emerald-950\/70,
     body.light-mode .bg-emerald-950\/60,
+    body.light-mode .bg-emerald-950\/30,
     body.light-mode .bg-emerald-950\/20 {
       background-color: #ecfdf5 !important;
       border-color: #6ee7b7 !important;
     }
+    body.light-mode .bg-amber-950,
+    body.light-mode .bg-amber-950\/80,
+    body.light-mode .bg-amber-950\/60,
+    body.light-mode .bg-amber-950\/50,
+    body.light-mode .bg-amber-950\/30,
+    body.light-mode .bg-amber-950\/20 {
+      background-color: #fef3c7 !important;
+      border-color: #f59e0b !important;
+    }
+    body.light-mode .bg-sky-950,
+    body.light-mode .bg-sky-950\/70,
+    body.light-mode .bg-sky-950\/40 {
+      background-color: #e0f2fe !important;
+      border-color: #7dd3fc !important;
+    }
     body.light-mode .bg-rose-950,
     body.light-mode .bg-rose-950\/80,
+    body.light-mode .bg-rose-950\/70,
     body.light-mode .bg-rose-950\/60,
+    body.light-mode .bg-rose-950\/40,
     body.light-mode .bg-rose-950\/25 {
       background-color: #fff1f2 !important;
       border-color: #fda4af !important;
@@ -237,18 +280,18 @@
        ========================================== -->
   <aside
     id="app-sidebar"
-    class="sidebar-surface fixed lg:sticky top-0 left-0 z-50 h-screen w-72 shrink-0 flex flex-col justify-between p-4 -translate-x-full lg:translate-x-0"
+    class="sidebar-surface fixed lg:sticky top-0 left-0 z-50 h-screen w-72 max-w-[85vw] shrink-0 flex flex-col justify-between p-4 -translate-x-full lg:translate-x-0"
   >
     <div class="space-y-6 overflow-y-auto pr-1">
       <!-- Identidade do App -->
       <div class="flex items-center justify-between gap-2 px-1 pt-1">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
+        <div class="flex items-center gap-3 min-w-0 flex-1">
+          <div class="w-10 h-10 shrink-0 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
             <i class="fa-solid fa-wallet text-lg"></i>
           </div>
-          <div>
+          <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <h1 class="font-bold text-base leading-tight text-white">Spark Finanças</h1>
+              <h1 class="font-bold text-base leading-tight text-white truncate">Spark Finanças</h1>
             </div>
             <span id="firebase-status-badge" class="inline-block mt-0.5 text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
               ● Conectando...
@@ -256,10 +299,12 @@
           </div>
         </div>
         <button
+          id="sidebar-close-btn"
           type="button"
           onclick="closeMobileSidebar()"
-          class="lg:hidden text-slate-400 hover:text-white px-2 py-1 rounded-lg"
+          class="shrink-0 w-9 h-9 flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 hover:text-white transition"
           title="Fechar menu"
+          aria-label="Fechar menu"
         >
           ✕
         </button>
@@ -325,7 +370,7 @@
             <i class="nav-icon fa-solid fa-list-check text-xs w-4 text-center"></i>
             <span>Provisões & Previsões</span>
           </span>
-          <span id="nav-badge-provisoes" class="nav-badge text-[10px] px-2 py-0.5 rounded-full bg-amber-950/80 text-amber-300 border border-amber-800/60">0 pend.</span>
+          <span id="nav-badge-provisoes" class="nav-badge text-[10px] px-2 py-0.5 rounded-full bg-amber-950/80 text-amber-200 font-semibold border border-amber-700/70">0 pend.</span>
         </button>
 
         <button
@@ -416,6 +461,7 @@
       <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
           <button
+            id="sidebar-open-btn"
             type="button"
             onclick="openMobileSidebar()"
             class="lg:hidden w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 flex items-center justify-center"
@@ -799,25 +845,38 @@
             </div>
           </div>
 
-          <!-- Linha 3: Ordenação + Chips de Filtros Ativos -->
+          <!-- Linha 3: Ordenação Múltipla Sequencial + Chips de Filtros Ativos -->
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
             <div id="mov-active-chips" class="flex flex-wrap items-center gap-1.5 flex-1"></div>
-            <div class="flex items-center gap-2 shrink-0">
+            <div id="ms-sort-wrapper" class="relative flex items-center gap-2 shrink-0">
               <span class="text-[11px] text-slate-400">Ordenar:</span>
-              <select
+              <button
+                type="button"
                 id="sort-by"
-                onchange="onMovSortChange()"
-                class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-emerald-300 font-semibold focus:outline-none focus:border-emerald-500"
+                onclick="toggleMultiDropdown('sort', event)"
+                class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-emerald-300 font-semibold flex items-center gap-2 hover:border-emerald-500 transition max-w-[260px]"
+                title="Selecionar uma ou mais ordens em sequência"
               >
-                <option value="date_desc">⬇️ Data (Mais recentes)</option>
-                <option value="date_asc">⬆️ Data (Mais antigos)</option>
-                <option value="amount_desc">💰 Valor (Maior → Menor)</option>
-                <option value="amount_asc">🪙 Valor (Menor → Maior)</option>
-                <option value="account_asc">🏦 Conta (A → Z)</option>
-                <option value="category_asc">🏷️ Categoria (A → Z)</option>
-              </select>
+                <span id="ms-sort-label" class="truncate">1º Data ↓</span>
+                <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 shrink-0"></i>
+              </button>
+              <div id="ms-sort-panel" onclick="event.stopPropagation()" class="ms-popover hidden absolute right-0 top-full mt-1.5 w-80 max-w-[92vw] rounded-2xl p-3 z-40 space-y-2.5">
+                <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800">
+                  <div>
+                    <div class="text-xs font-bold text-slate-200">Ordenação (na sequência)</div>
+                    <div class="text-[10px] text-slate-400">Clique nos critérios na ordem desejada</div>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <button type="button" onclick="clearSortRules()" class="text-[10px] px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">Limpar</button>
+                    <button type="button" onclick="resetSortRules()" class="text-[10px] px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 font-semibold">Padrão</button>
+                  </div>
+                </div>
+                <div id="ms-sort-active-sequence" class="space-y-1"></div>
+                <div id="ms-sort-options-list" class="space-y-1.5 pt-1 border-t border-slate-800"></div>
+              </div>
             </div>
           </div>
+          <div id="mov-sort-sequence-bar" class="flex flex-wrap items-center gap-1.5 pt-1"></div>
         </section>
 
         <!-- Lista Consolidada de Movimentações Filtradas -->
@@ -1348,7 +1407,7 @@
 
         <div>
           <label class="block text-xs text-slate-400 mb-1">Vincular à Provisão / Previsão do Mês</label>
-          <select id="manual-category" onchange="autoSelectReserveAccount()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white"></select>
+          <select id="manual-category" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white"></select>
         </div>
         <button type="button" id="btn-save-modal" onclick="submitManualTransaction()" class="keep-white-text w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-xl mt-2">
           Confirmar e Gravar no BD
@@ -1713,14 +1772,22 @@
     };
 
     // ==========================================
-    // CONTROLE DE MENU LATERAL MOBILE
+    // CONTROLE DE MENU LATERAL MOBILE E DESKTOP
     // ==========================================
     function openMobileSidebar() {
+      if (window.innerWidth >= 1024) {
+        document.body.classList.remove('sidebar-collapsed');
+        return;
+      }
       document.getElementById('app-sidebar').classList.remove('-translate-x-full');
       document.getElementById('sidebar-backdrop').classList.remove('hidden');
     }
 
     function closeMobileSidebar() {
+      if (window.innerWidth >= 1024) {
+        document.body.classList.add('sidebar-collapsed');
+        return;
+      }
       document.getElementById('app-sidebar').classList.add('-translate-x-full');
       document.getElementById('sidebar-backdrop').classList.add('hidden');
     }
@@ -1992,6 +2059,54 @@
     let analyticsFilter = { group: '', category: '' };
 
     // Estado de Filtros Múltipla Seleção na página Movimentações
+    const SORT_FIELD_CONFIG = {
+      date: {
+        label: 'Data',
+        shortLabel: 'Data',
+        icon: '📅',
+        dirs: [
+          { dir: 'desc', label: 'Mais recentes', arrow: '↓' },
+          { dir: 'asc', label: 'Mais antigos', arrow: '↑' }
+        ]
+      },
+      amount: {
+        label: 'Valor',
+        shortLabel: 'Valor',
+        icon: '💰',
+        dirs: [
+          { dir: 'desc', label: 'Maior → Menor', arrow: '↓' },
+          { dir: 'asc', label: 'Menor → Maior', arrow: '↑' }
+        ]
+      },
+      account: {
+        label: 'Conta',
+        shortLabel: 'Conta',
+        icon: '🏦',
+        dirs: [
+          { dir: 'asc', label: 'A → Z', arrow: '↑' },
+          { dir: 'desc', label: 'Z → A', arrow: '↓' }
+        ]
+      },
+      category: {
+        label: 'Categoria',
+        shortLabel: 'Categoria',
+        icon: '🏷️',
+        dirs: [
+          { dir: 'asc', label: 'A → Z', arrow: '↑' },
+          { dir: 'desc', label: 'Z → A', arrow: '↓' }
+        ]
+      },
+      desc: {
+        label: 'Descrição',
+        shortLabel: 'Desc.',
+        icon: '📝',
+        dirs: [
+          { dir: 'asc', label: 'A → Z', arrow: '↑' },
+          { dir: 'desc', label: 'Z → A', arrow: '↓' }
+        ]
+      }
+    };
+
     const movFilterState = {
       search: '',
       types: [],       // ['saida_cash', 'saida_cc', 'entrada', 'pagamento_fatura']
@@ -1999,7 +2114,8 @@
       categories: [],  // array de nomes de categorias
       dateFrom: '',
       dateTo: '',
-      sortBy: 'date_desc'
+      sortBy: 'date_desc',
+      sortRules: [{ field: 'date', dir: 'desc' }]
     };
 
     function isCreditCardAccount(accKey) {
@@ -2109,16 +2225,15 @@
       movFilterState.dateFrom = '';
       movFilterState.dateTo = '';
       movFilterState.sortBy = 'date_desc';
+      movFilterState.sortRules = [{ field: 'date', dir: 'desc' }];
 
       const sEl = document.getElementById('filter-search');
       const dfEl = document.getElementById('filter-date-from');
       const dtEl = document.getElementById('filter-date-to');
-      const sortEl = document.getElementById('sort-by');
       const catSearchEl = document.getElementById('ms-categories-search');
       if (sEl) sEl.value = '';
       if (dfEl) dfEl.value = '';
       if (dtEl) dtEl.value = '';
-      if (sortEl) sortEl.value = 'date_desc';
       if (catSearchEl) catSearchEl.value = '';
 
       renderAll();
@@ -2226,8 +2341,66 @@
       renderAll();
     }
 
+    function syncLegacySortBy() {
+      const first = movFilterState.sortRules[0];
+      movFilterState.sortBy = first ? `${first.field}_${first.dir}` : 'date_desc';
+    }
+
+    function toggleSortRule(field, dir) {
+      if (!SORT_FIELD_CONFIG[field]) return;
+      const rules = movFilterState.sortRules;
+      const idx = rules.findIndex(r => r.field === field);
+      if (idx === -1) {
+        rules.push({ field, dir });
+      } else if (rules[idx].dir === dir) {
+        rules.splice(idx, 1);
+      } else {
+        rules[idx].dir = dir;
+      }
+      syncLegacySortBy();
+      renderAll();
+    }
+
+    function toggleSortRuleDir(field) {
+      const rule = movFilterState.sortRules.find(r => r.field === field);
+      if (!rule) return;
+      rule.dir = rule.dir === 'asc' ? 'desc' : 'asc';
+      syncLegacySortBy();
+      renderAll();
+    }
+
+    function removeSortRule(field) {
+      movFilterState.sortRules = movFilterState.sortRules.filter(r => r.field !== field);
+      syncLegacySortBy();
+      renderAll();
+    }
+
+    function moveSortRule(field, delta) {
+      const rules = movFilterState.sortRules;
+      const idx = rules.findIndex(r => r.field === field);
+      if (idx === -1) return;
+      const nextIdx = idx + delta;
+      if (nextIdx < 0 || nextIdx >= rules.length) return;
+      const [item] = rules.splice(idx, 1);
+      rules.splice(nextIdx, 0, item);
+      syncLegacySortBy();
+      renderAll();
+    }
+
+    function clearSortRules() {
+      movFilterState.sortRules = [];
+      syncLegacySortBy();
+      renderAll();
+    }
+
+    function resetSortRules() {
+      movFilterState.sortRules = [{ field: 'date', dir: 'desc' }];
+      syncLegacySortBy();
+      renderAll();
+    }
+
     function onMovSortChange() {
-      movFilterState.sortBy = document.getElementById('sort-by')?.value || 'date_desc';
+      syncLegacySortBy();
       renderAll();
     }
 
@@ -2235,25 +2408,32 @@
       if (event) event.stopPropagation();
       const accPanel = document.getElementById('ms-accounts-panel');
       const catPanel = document.getElementById('ms-categories-panel');
-      if (kind === 'accounts') {
-        if (catPanel) catPanel.classList.add('hidden');
-        if (accPanel) accPanel.classList.toggle('hidden');
-      } else if (kind === 'categories') {
-        if (accPanel) accPanel.classList.add('hidden');
-        if (catPanel) catPanel.classList.toggle('hidden');
-      }
+      const sortPanel = document.getElementById('ms-sort-panel');
+      if (kind !== 'accounts' && accPanel) accPanel.classList.add('hidden');
+      if (kind !== 'categories' && catPanel) catPanel.classList.add('hidden');
+      if (kind !== 'sort' && sortPanel) sortPanel.classList.add('hidden');
+
+      if (kind === 'accounts' && accPanel) accPanel.classList.toggle('hidden');
+      else if (kind === 'categories' && catPanel) catPanel.classList.toggle('hidden');
+      else if (kind === 'sort' && sortPanel) sortPanel.classList.toggle('hidden');
     }
 
     document.addEventListener('click', function (e) {
+      if (!e.target || !e.target.isConnected) return;
       const accWrap = document.getElementById('ms-accounts-wrapper');
       const catWrap = document.getElementById('ms-categories-wrapper');
+      const sortWrap = document.getElementById('ms-sort-wrapper');
       const accPanel = document.getElementById('ms-accounts-panel');
       const catPanel = document.getElementById('ms-categories-panel');
+      const sortPanel = document.getElementById('ms-sort-panel');
       if (accPanel && accWrap && !accWrap.contains(e.target)) {
         accPanel.classList.add('hidden');
       }
       if (catPanel && catWrap && !catWrap.contains(e.target)) {
         catPanel.classList.add('hidden');
+      }
+      if (sortPanel && sortWrap && !sortWrap.contains(e.target)) {
+        sortPanel.classList.add('hidden');
       }
     });
 
@@ -2448,11 +2628,122 @@
         : '<span class="text-[11px] text-slate-500">Nenhum filtro ativo — exibindo todas as movimentações do período.</span>';
     }
 
+    function renderSortDropdownOptions() {
+      const labelEl = document.getElementById('ms-sort-label');
+      const seqEl = document.getElementById('ms-sort-active-sequence');
+      const optsEl = document.getElementById('ms-sort-options-list');
+      const barEl = document.getElementById('mov-sort-sequence-bar');
+      const rules = movFilterState.sortRules || [];
+
+      if (labelEl) {
+        if (!rules.length) {
+          labelEl.textContent = 'Padrão (Data ↓)';
+        } else {
+          labelEl.textContent = rules
+            .map((r, i) => {
+              const cfg = SORT_FIELD_CONFIG[r.field];
+              const arrow = r.dir === 'asc' ? '↑' : '↓';
+              return `${i + 1}º ${cfg ? cfg.shortLabel : r.field} ${arrow}`;
+            })
+            .join(' • ');
+        }
+      }
+
+      if (seqEl) {
+        if (!rules.length) {
+          seqEl.innerHTML = '<div class="text-[11px] text-slate-400 px-1 py-1">Nenhuma ordem selecionada — usando Data ↓. Clique abaixo para montar a sequência.</div>';
+        } else {
+          seqEl.innerHTML = `
+            <div class="text-[10px] uppercase tracking-wider text-emerald-400 font-semibold px-1">Sequência ativa (${rules.length}):</div>
+            <div class="space-y-1">
+              ${rules.map((r, i) => {
+                const cfg = SORT_FIELD_CONFIG[r.field];
+                const dirInfo = cfg?.dirs.find(d => d.dir === r.dir);
+                const disableUp = i === 0 ? 'opacity-30 pointer-events-none' : '';
+                const disableDown = i === rules.length - 1 ? 'opacity-30 pointer-events-none' : '';
+                return `
+                  <div class="flex items-center justify-between gap-1.5 bg-slate-900/90 border border-slate-700 rounded-xl px-2 py-1 text-[11px]">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px] shrink-0">${i + 1}º</span>
+                      <span class="truncate font-semibold text-slate-200">${cfg?.icon || ''} ${cfg?.label || r.field}</span>
+                      <button type="button" onclick="toggleSortRuleDir('${r.field}')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-[10px] shrink-0" title="Inverter direção">
+                        ${dirInfo ? `${dirInfo.arrow} ${dirInfo.label}` : r.dir}
+                      </button>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button type="button" onclick="moveSortRule('${r.field}', -1)" class="px-1 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] ${disableUp}" title="Subir prioridade">▲</button>
+                      <button type="button" onclick="moveSortRule('${r.field}', 1)" class="px-1 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] ${disableDown}" title="Descer prioridade">▼</button>
+                      <button type="button" onclick="removeSortRule('${r.field}')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-rose-950/80 text-rose-300 text-[10px]" title="Remover critério">✕</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }
+      }
+
+      if (optsEl) {
+        optsEl.innerHTML = Object.entries(SORT_FIELD_CONFIG).map(([field, cfg]) => {
+          const activeIdx = rules.findIndex(r => r.field === field);
+          const activeRule = activeIdx !== -1 ? rules[activeIdx] : null;
+          const orderBadge = activeIdx !== -1
+            ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold">${activeIdx + 1}º</span>`
+            : '';
+          return `
+            <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-2 space-y-1.5">
+              <div class="flex items-center justify-between text-xs font-semibold text-slate-200">
+                <span>${cfg.icon} ${cfg.label}</span>
+                ${orderBadge}
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                ${cfg.dirs.map(d => {
+                  const isActive = activeRule && activeRule.dir === d.dir;
+                  const cls = isActive
+                    ? 'keep-white-text bg-emerald-600 text-white border border-emerald-500 font-bold'
+                    : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-semibold';
+                  return `
+                    <button
+                      type="button"
+                      onclick="toggleSortRule('${field}', '${d.dir}')"
+                      class="text-[11px] px-2 py-1 rounded-lg transition text-center ${cls}"
+                    >
+                      ${d.arrow} ${d.label}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (barEl) {
+        if (!rules.length) {
+          barEl.innerHTML = '<span class="text-[11px] text-slate-500">Ordem padrão: Data (Mais recentes).</span>';
+        } else {
+          barEl.innerHTML = `<span class="text-[11px] text-slate-400 mr-1">Ordem ativa:</span>` + rules.map((r, i) => {
+            const cfg = SORT_FIELD_CONFIG[r.field];
+            const dirInfo = cfg?.dirs.find(d => d.dir === r.dir);
+            return `
+              <span class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-lg bg-emerald-950/70 text-emerald-300 border border-emerald-700/60">
+                <button type="button" onclick="toggleSortRuleDir('${r.field}')" class="hover:underline font-semibold" title="Clique para inverter direção">
+                  ${i + 1}º ${cfg?.icon || ''} ${cfg?.shortLabel || r.field} ${dirInfo?.arrow || ''}
+                </button>
+                <button type="button" onclick="removeSortRule('${r.field}')" class="text-slate-400 hover:text-rose-300 ml-0.5" title="Remover critério">✕</button>
+              </span>
+            `;
+          }).join('<span class="text-[10px] text-slate-500">→</span>');
+        }
+      }
+    }
+
     function populateFilterDropdowns() {
       populateAccountSelects();
       renderAccountDropdownOptions();
       renderCategoryDropdownOptions();
       renderMultiTypeChipsAndSummary();
+      renderSortDropdownOptions();
     }
 
     function getTxFilterTypeBucket(tx) {
@@ -2462,6 +2753,26 @@
       return 'saida_cash';
     }
 
+    function compareTransactionsByRule(a, b, rule) {
+      const dirMult = rule.dir === 'asc' ? 1 : -1;
+      if (rule.field === 'date') {
+        return (brDateToSortableNumber(a.date) - brDateToSortableNumber(b.date)) * dirMult;
+      }
+      if (rule.field === 'amount') {
+        return (Number(a.amount || 0) - Number(b.amount || 0)) * dirMult;
+      }
+      if (rule.field === 'account') {
+        return String(a.account || '').localeCompare(String(b.account || ''), 'pt-BR') * dirMult;
+      }
+      if (rule.field === 'category') {
+        return String(a.category || '').localeCompare(String(b.category || ''), 'pt-BR') * dirMult;
+      }
+      if (rule.field === 'desc') {
+        return String(a.desc || '').localeCompare(String(b.desc || ''), 'pt-BR') * dirMult;
+      }
+      return 0;
+    }
+
     function filterAndSortTransactions(txList) {
       const searchVal = normalizeStr(movFilterState.search || '');
       const selectedTypes = movFilterState.types || [];
@@ -2469,7 +2780,9 @@
       const selectedCategories = movFilterState.categories || [];
       const fromNum = movFilterState.dateFrom ? Number(movFilterState.dateFrom.replace(/-/g, '')) : 0;
       const toNum = movFilterState.dateTo ? Number(movFilterState.dateTo.replace(/-/g, '')) : 0;
-      const sortBy = movFilterState.sortBy || 'date_desc';
+      const activeRules = (movFilterState.sortRules && movFilterState.sortRules.length)
+        ? movFilterState.sortRules
+        : [{ field: 'date', dir: 'desc' }];
 
       const selectedAccountNames = new Set(selectedAccounts.map(k => state.accounts[k]?.name || ''));
 
@@ -2506,23 +2819,9 @@
       });
 
       result.sort((a, b) => {
-        if (sortBy === 'date_desc') {
-          return brDateToSortableNumber(b.date) - brDateToSortableNumber(a.date);
-        }
-        if (sortBy === 'date_asc') {
-          return brDateToSortableNumber(a.date) - brDateToSortableNumber(b.date);
-        }
-        if (sortBy === 'amount_desc') {
-          return Number(b.amount || 0) - Number(a.amount || 0);
-        }
-        if (sortBy === 'amount_asc') {
-          return Number(a.amount || 0) - Number(b.amount || 0);
-        }
-        if (sortBy === 'account_asc') {
-          return String(a.account || '').localeCompare(String(b.account || ''), 'pt-BR');
-        }
-        if (sortBy === 'category_asc') {
-          return String(a.category || '').localeCompare(String(b.category || ''), 'pt-BR');
+        for (const rule of activeRules) {
+          const diff = compareTransactionsByRule(a, b, rule);
+          if (diff !== 0) return diff;
         }
         return 0;
       });
@@ -2577,7 +2876,9 @@
 
       if (!VIEW_METADATA[viewName]) viewName = 'inicio';
       currentView = viewName;
-      closeMobileSidebar();
+      if (window.innerWidth < 1024) {
+        closeMobileSidebar();
+      }
 
       ['inicio', 'movimentacoes', 'provisoes', 'cartoes', 'indicadores'].forEach(v => {
         const navBtn = document.getElementById('nav-btn-' + v);
@@ -5325,17 +5626,19 @@
       const touchedMonths = new Set();
       if (monthCreated) touchedMonths.add(targetMonthKey);
 
-      if (type === 'saida' && targetId) {
-        const checkProv = monthData.provisions.find(p => p.id === targetId);
-        if (checkProv && checkProv.coveredByReserve && checkProv.reserveAccount && accountKey === 'mp_livre') {
-          accountKey = checkProv.reserveAccount;
+      if (!options.respectSelectedAccount) {
+        if (type === 'saida' && targetId) {
+          const checkProv = monthData.provisions.find(p => p.id === targetId);
+          if (checkProv && checkProv.coveredByReserve && checkProv.reserveAccount && accountKey === 'mp_livre') {
+            accountKey = checkProv.reserveAccount;
+          }
         }
-      }
 
-      if (type === 'entrada' && targetId) {
-        const checkInc = monthData.incomes.find(i => i.id === targetId);
-        if (checkInc && checkInc.target && accountKey === 'mp_livre') {
-          accountKey = checkInc.target;
+        if (type === 'entrada' && targetId) {
+          const checkInc = monthData.incomes.find(i => i.id === targetId);
+          if (checkInc && checkInc.target && accountKey === 'mp_livre') {
+            accountKey = checkInc.target;
+          }
         }
       }
 
@@ -5454,16 +5757,6 @@
       box.textContent = msg;
     }
 
-    function autoSelectReserveAccount() {
-      const catId = document.getElementById('manual-category').value;
-      const accSelect = document.getElementById('manual-account');
-      if (isCreditCardAccount(accSelect.value)) return;
-      if (catId === 'lifegroup') accSelect.value = 'res_lifegroup';
-      else if (catId === 'oferta') accSelect.value = 'res_oferta';
-      else if (catId && catId.includes('_va')) accSelect.value = 'vr';
-      else if (catId && catId.includes('_comb')) accSelect.value = 'flash';
-    }
-
     function populateCategorySelect(selectedId, customMonthKey) {
       const mKey = customMonthKey || state.currentMonth;
       ensureMonthExists(mKey);
@@ -5531,7 +5824,8 @@
         }
         const applyRes = applyTransaction(type, amount, accountKey, catId, desc, editId, chosenDateBR, prevMonth, {
           deferCommit: true,
-          existingCreatedAt
+          existingCreatedAt,
+          respectSelectedAccount: true
         });
         applyRes.touchedAccounts.forEach(k => touchedAccounts.add(k));
         applyRes.touchedMonths.forEach(m => touchedMonths.add(m));
@@ -5556,7 +5850,9 @@
         applyCreditCardInstallments(accountKey, amount, amountMode, installmentsCount, catId, desc, chosenDateBR, firstInvoiceMonthKey);
       } else {
         const targetMonthKey = monthFromBRDate(chosenDateBR) || state.currentMonth;
-        applyTransaction(type, amount, accountKey, catId, desc, null, chosenDateBR, targetMonthKey);
+        applyTransaction(type, amount, accountKey, catId, desc, null, chosenDateBR, targetMonthKey, {
+          respectSelectedAccount: true
+        });
       }
       closeManualModal();
     }
@@ -5953,7 +6249,6 @@
       onManualTypeOrAccountChange,
       onManualDateChange,
       updateInstallmentPreview,
-      autoSelectReserveAccount,
       populateCategorySelect,
       openPlanItemModal,
       closePlanItemModal,
@@ -5988,6 +6283,12 @@
       onMovSearchInput,
       onMovDateRangeChange,
       onMovSortChange,
+      toggleSortRule,
+      toggleSortRuleDir,
+      removeSortRule,
+      moveSortRule,
+      clearSortRules,
+      resetSortRules,
       toggleMultiDropdown,
       renderCategoryDropdownOptions,
       clearMovDateRange,
