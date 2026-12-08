@@ -1333,7 +1333,7 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-slate-400 mb-1">Tipo de Operação</label>
-            <select id="manual-type" onchange="onManualTypeOrAccountChange(); populateCategorySelect();" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white">
+            <select id="manual-type" onchange="onManualTypeOrAccountChange()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white">
               <option value="saida">Saída (-)</option>
               <option value="entrada">Entrada (+)</option>
             </select>
@@ -1405,6 +1405,22 @@
           <div id="closing-day-info" class="text-[11px] bg-slate-900/90 border border-slate-800 rounded-lg p-2 text-slate-300 leading-snug"></div>
         </div>
 
+        <!-- Opções de Estorno / Abatimento na Fatura do Cartão -->
+        <div id="credit-refund-wrapper" class="hidden bg-emerald-950/30 border border-emerald-700/50 rounded-xl p-3 space-y-2">
+          <div class="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-rotate-left"></i> Opções de Estorno / Abatimento na Fatura
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-300 mb-1">Em qual fatura aplicar este estorno?</label>
+            <select id="manual-refund-month-mode" onchange="onManualDateChange()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+              <option value="current">📅 Aplicar na fatura do mês da data</option>
+              <option value="next">⏭️ Aplicar na fatura do mês seguinte</option>
+              <option value="auto">⚡ Automático pelo dia de fechamento do cartão</option>
+            </select>
+          </div>
+          <div id="refund-month-info" class="text-[11px] bg-slate-900/90 border border-slate-800 rounded-lg p-2 text-slate-300 leading-snug"></div>
+        </div>
+
         <div>
           <label class="block text-xs text-slate-400 mb-1">Vincular à Provisão / Previsão do Mês</label>
           <select id="manual-category" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white"></select>
@@ -1418,7 +1434,7 @@
 
   <!-- Modal para Editar ou Criar Previsão de Entrada / Provisão de Saída -->
   <div id="plan-item-modal" class="fixed inset-0 bg-black/75 hidden items-center justify-center z-50 p-4">
-    <div class="glass rounded-2xl max-w-md w-full p-5 border border-slate-700">
+    <div class="glass rounded-2xl max-w-md w-full p-5 border border-slate-700 max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-4">
         <h3 id="plan-modal-title" class="font-bold text-base">Editar Previsão</h3>
         <button type="button" onclick="closePlanItemModal()" class="text-slate-400 hover:text-white">✕</button>
@@ -1752,8 +1768,8 @@
       saveRuntimeFirebaseConfig,
       clearRuntimeFirebaseConfig,
       saveWorkspaceId
-    } from './js/firebase-config.js';
-    import * as dbService from './js/firebase-db.js';
+    } from './js/firebase-config.js?v=4';
+    import * as dbService from './js/firebase-db.js?v=4';
 
     const MONTH_NAMES_PT = [
       'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
@@ -2746,8 +2762,13 @@
       renderSortDropdownOptions();
     }
 
+    function isCreditCardRefund(tx) {
+      return Boolean(tx && tx.type === 'entrada' && isCreditCardAccount(tx.accountKey));
+    }
+
     function getTxFilterTypeBucket(tx) {
       if (tx.isInvoicePayment || tx.type === 'pagamento_fatura') return 'pagamento_fatura';
+      if (isCreditCardRefund(tx)) return 'saida_cc';
       if (tx.type === 'entrada') return 'entrada';
       if (isCreditCardAccount(tx.accountKey)) return 'saida_cc';
       return 'saida_cash';
@@ -3584,7 +3605,7 @@
       }
     }
 
-    function getMonthCreditCardSpend(monthKey, specificCardKey) {
+    function getMonthCreditCardGrossSpend(monthKey, specificCardKey) {
       return state.transactions
         .filter(tx => {
           if ((tx.month || '2026-10') !== monthKey || tx.type !== 'saida' || tx.isInvoicePayment) return false;
@@ -3592,6 +3613,22 @@
           return isCreditCardAccount(tx.accountKey);
         })
         .reduce((sum, tx) => sum + Number(tx.amount || 0), 0);
+    }
+
+    function getMonthCreditCardRefunds(monthKey, specificCardKey) {
+      return state.transactions
+        .filter(tx => {
+          if ((tx.month || '2026-10') !== monthKey || !isCreditCardRefund(tx)) return false;
+          if (specificCardKey) return tx.accountKey === specificCardKey;
+          return true;
+        })
+        .reduce((sum, tx) => sum + Number(tx.amount || 0), 0);
+    }
+
+    function getMonthCreditCardSpend(monthKey, specificCardKey) {
+      const gross = getMonthCreditCardGrossSpend(monthKey, specificCardKey);
+      const refunds = getMonthCreditCardRefunds(monthKey, specificCardKey);
+      return Math.max(0, +(gross - refunds).toFixed(2));
     }
 
     function getMonthCreditCardPaid(monthKey, specificCardKey) {
@@ -3606,9 +3643,9 @@
     }
 
     function getMonthUnpaidCreditCardSpend(monthKey, specificCardKey) {
-      const spent = getMonthCreditCardSpend(monthKey, specificCardKey);
+      const netSpend = getMonthCreditCardSpend(monthKey, specificCardKey);
       const paid = getMonthCreditCardPaid(monthKey, specificCardKey);
-      return Math.max(0, +(spent - paid).toFixed(2));
+      return Math.max(0, +(netSpend - paid).toFixed(2));
     }
 
     function getTotalCreditCardsBalance() {
@@ -3639,12 +3676,17 @@
       const cardKey = document.getElementById('pay-invoice-card').value || 'credit_card';
       const activeMonth = state.currentMonth || getSystemDefaultMonth();
       const totalInvoice = Number(state.accounts[cardKey]?.balance || 0);
+      const monthGross = getMonthCreditCardGrossSpend(activeMonth, cardKey);
+      const monthRefunds = getMonthCreditCardRefunds(activeMonth, cardKey);
       const monthSpend = getMonthCreditCardSpend(activeMonth, cardKey);
       const monthUnpaid = getMonthUnpaidCreditCardSpend(activeMonth, cardKey);
       document.getElementById('pay-invoice-total-label').textContent = formatBRL(totalInvoice);
-      document.getElementById('pay-invoice-month-label').textContent = monthSpend > monthUnpaid
-        ? `${formatBRL(monthUnpaid)} pendente (de ${formatBRL(monthSpend)})`
-        : formatBRL(monthSpend);
+      const refundSuffix = monthRefunds > 0 ? ` (estornos: -${formatBRL(monthRefunds)})` : '';
+      document.getElementById('pay-invoice-month-label').textContent = (monthGross > 0 && monthUnpaid === 0)
+        ? `Quitada ✅${refundSuffix}`
+        : (monthSpend > monthUnpaid
+          ? `${formatBRL(monthUnpaid)} pendente (de ${formatBRL(monthSpend)})${refundSuffix}`
+          : `${formatBRL(monthSpend)}${refundSuffix}`);
       document.getElementById('pay-invoice-amount').value = (monthUnpaid > 0 ? monthUnpaid : totalInvoice).toFixed(2);
     }
 
@@ -3812,8 +3854,17 @@
         ? kwRaw.split(',').map(k => k.trim().toLowerCase()).filter(Boolean)
         : [name.toLowerCase()];
 
-      const dueDayRaw = parseInt(document.getElementById('plan-item-due-day')?.value || '', 10);
-      const dueDay = (!isNaN(dueDayRaw) && dueDayRaw >= 1 && dueDayRaw <= 31) ? dueDayRaw : null;
+      const dueDayStr = String(document.getElementById('plan-item-due-day')?.value || '').trim();
+      let dueDay = null;
+      if (dueDayStr !== '') {
+        const parsedDue = parseInt(dueDayStr, 10);
+        if (isNaN(parsedDue) || parsedDue < 1 || parsedDue > 31) {
+          errEl.textContent = 'Informe um dia previsto válido entre 1 e 31 (ou deixe vazio para automático).';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        dueDay = parsedDue;
+      }
 
       const activeMonthKey = state.currentMonth;
       ensureMonthExists(activeMonthKey);
@@ -3842,9 +3893,10 @@
       }
 
       closePlanItemModal();
+      const dueMsg = dueDay !== null ? ` (dia previsto: ${String(dueDay).padStart(2, '0')})` : '';
       persistChanges(
         { monthsUpsert: { [activeMonthKey]: monthData } },
-        `✏️ ${kind === 'income' ? 'Previsão de Entrada' : 'Provisão de Saída'} "${name}" salva com sucesso!`
+        `✏️ ${kind === 'income' ? 'Previsão de Entrada' : 'Provisão de Saída'} "${name}"${dueMsg} salva com sucesso!`
       );
     }
 
@@ -3958,21 +4010,30 @@
             state.accounts[accKey].balance = +(state.accounts[accKey].balance + tx.amount).toFixed(2);
             if (touchedAccounts) touchedAccounts.add(accKey);
           }
-        } else if (state.accounts[accKey]) {
-          state.accounts[accKey].balance = +(state.accounts[accKey].balance - tx.amount).toFixed(2);
-          if (touchedAccounts) touchedAccounts.add(accKey);
+          if (tx.targetId && tx.provisionDelta && txMonth) {
+            const prov = txMonth.provisions.find(p => p.id === tx.targetId);
+            if (prov) {
+              prov.remaining = +(prov.remaining + tx.provisionDelta).toFixed(2);
+              if (touchedMonths) touchedMonths.add(txMonthKey);
+            }
+          }
+        } else {
+          if (state.accounts[accKey]) {
+            state.accounts[accKey].balance = +(state.accounts[accKey].balance - tx.amount).toFixed(2);
+            if (touchedAccounts) touchedAccounts.add(accKey);
+          }
+          if (tx.targetId && txMonth) {
+            const inc = txMonth.incomes.find(i => i.id === tx.targetId);
+            if (inc) {
+              const restoreVal = tx.incomeDelta !== undefined ? tx.incomeDelta : tx.amount;
+              inc.remaining = +(inc.remaining + restoreVal).toFixed(2);
+              if (touchedMonths) touchedMonths.add(txMonthKey);
+            }
+          }
         }
         if (tx.leandraDelta && state.accounts.leandra) {
           state.accounts.leandra.balance = +(state.accounts.leandra.balance - tx.leandraDelta).toFixed(2);
           if (touchedAccounts) touchedAccounts.add('leandra');
-        }
-        if (tx.targetId && txMonth) {
-          const inc = txMonth.incomes.find(i => i.id === tx.targetId);
-          if (inc) {
-            const restoreVal = tx.incomeDelta !== undefined ? tx.incomeDelta : tx.amount;
-            inc.remaining = +(inc.remaining + restoreVal).toFixed(2);
-            if (touchedMonths) touchedMonths.add(txMonthKey);
-          }
         }
       }
     }
@@ -4038,14 +4099,18 @@
       document.getElementById('manual-installments').value = '1';
       document.getElementById('manual-amount-mode').value = 'total';
       document.getElementById('manual-invoice-rollover').value = 'current';
+      const refundModeEl = document.getElementById('manual-refund-month-mode');
+      if (refundModeEl) {
+        const purchaseMonth = monthFromBRDate(tx.date);
+        refundModeEl.value = (purchaseMonth && tx.month === addMonthsToYM(purchaseMonth, 1)) ? 'next' : 'current';
+      }
       onManualTypeOrAccountChange(tx.targetId || '', tx.month || state.currentMonth);
       document.getElementById('manual-modal').classList.remove('hidden');
       document.getElementById('manual-modal').classList.add('flex');
     }
 
     function updateClosingDayRolloverBanner() {
-      const infoEl = document.getElementById('closing-day-info');
-      if (!infoEl) return;
+      const type = document.getElementById('manual-type')?.value || 'saida';
       const accKey = document.getElementById('manual-account')?.value || '';
       if (!isCreditCardAccount(accKey)) return;
 
@@ -4053,11 +4118,24 @@
       const iso = document.getElementById('manual-date')?.value || new Date().toISOString().slice(0, 10);
       const brDate = isoDateToBR(iso);
       const day = getDayFromBRDate(brDate);
+      const closingDay = Number(card?.closingDay || 5);
+      const dueDay = Number(card?.dueDay || 12);
+
+      if (type === 'entrada') {
+        const refundInfoEl = document.getElementById('refund-month-info');
+        if (!refundInfoEl) return;
+        const refundMode = document.getElementById('manual-refund-month-mode')?.value || 'current';
+        const targetMonth = resolveFirstInvoiceMonth(brDate, accKey, refundMode);
+        const targetMonthLabel = getMonthMeta(targetMonth).label;
+        refundInfoEl.innerHTML = `Este estorno será abatido da fatura de <strong class="text-emerald-300 underline">${targetMonthLabel}</strong> do ${card.name} (fechamento dia ${String(closingDay).padStart(2, '0')}).`;
+        return;
+      }
+
+      const infoEl = document.getElementById('closing-day-info');
+      if (!infoEl) return;
       const rolloverMode = document.getElementById('manual-invoice-rollover')?.value || 'auto';
       const firstMonth = resolveFirstInvoiceMonth(brDate, accKey, rolloverMode);
       const firstMonthLabel = getMonthMeta(firstMonth).label;
-      const closingDay = Number(card?.closingDay || 5);
-      const dueDay = Number(card?.dueDay || 12);
 
       if (rolloverMode === 'auto') {
         if (day >= closingDay) {
@@ -4073,13 +4151,20 @@
     function onManualDateChange() {
       const iso = document.getElementById('manual-date').value;
       const br = isoDateToBR(iso);
+      const type = document.getElementById('manual-type').value;
       const accKey = document.getElementById('manual-account').value;
       const rolloverMode = document.getElementById('manual-invoice-rollover')?.value || 'auto';
+      const refundMode = document.getElementById('manual-refund-month-mode')?.value || 'current';
       const editId = document.getElementById('edit-tx-id').value;
 
-      const targetMonth = (!editId && isCreditCardAccount(accKey))
-        ? resolveFirstInvoiceMonth(br, accKey, rolloverMode)
-        : (monthFromBRDate(br) || state.currentMonth);
+      let targetMonth = monthFromBRDate(br) || state.currentMonth;
+      if (isCreditCardAccount(accKey)) {
+        if (type === 'entrada') {
+          targetMonth = resolveFirstInvoiceMonth(br, accKey, refundMode);
+        } else if (!editId) {
+          targetMonth = resolveFirstInvoiceMonth(br, accKey, rolloverMode);
+        }
+      }
 
       ensureMonthExists(targetMonth);
       updateClosingDayRolloverBanner();
@@ -4091,19 +4176,40 @@
       const type = document.getElementById('manual-type').value;
       const acc = document.getElementById('manual-account').value;
       const editId = document.getElementById('edit-tx-id').value;
+      const isCC = isCreditCardAccount(acc);
       const wrapper = document.getElementById('credit-installments-wrapper');
+      const refundWrapper = document.getElementById('credit-refund-wrapper');
 
-      if (type === 'saida' && isCreditCardAccount(acc) && !editId) {
+      if (type === 'saida' && isCC && !editId) {
         wrapper.classList.remove('hidden');
-        updateClosingDayRolloverBanner();
       } else {
         wrapper.classList.add('hidden');
       }
+
+      if (refundWrapper) {
+        if (type === 'entrada' && isCC) {
+          refundWrapper.classList.remove('hidden');
+        } else {
+          refundWrapper.classList.add('hidden');
+        }
+      }
+
+      if (isCC) updateClosingDayRolloverBanner();
       updateInstallmentPreview();
       const iso = document.getElementById('manual-date').value;
       const br = iso ? isoDateToBR(iso) : new Date().toLocaleDateString('pt-BR');
       const rolloverMode = document.getElementById('manual-invoice-rollover')?.value || 'auto';
-      const targetMonth = customMonthKey || ((!editId && isCreditCardAccount(acc)) ? resolveFirstInvoiceMonth(br, acc, rolloverMode) : monthFromBRDate(br)) || state.currentMonth;
+      const refundMode = document.getElementById('manual-refund-month-mode')?.value || 'current';
+      let targetMonth = customMonthKey;
+      if (!targetMonth) {
+        if (isCC && type === 'entrada') {
+          targetMonth = resolveFirstInvoiceMonth(br, acc, refundMode);
+        } else if (isCC && !editId) {
+          targetMonth = resolveFirstInvoiceMonth(br, acc, rolloverMode);
+        } else {
+          targetMonth = monthFromBRDate(br) || state.currentMonth;
+        }
+      }
       ensureMonthExists(targetMonth);
       populateCategorySelect(selectedCatId || '', targetMonth);
     }
@@ -4128,20 +4234,25 @@
 
     function buildTransactionCardHTML(tx) {
       const isPayCC = tx.type === 'pagamento_fatura' || tx.isInvoicePayment;
-      const sign = tx.type === 'entrada' ? '+' : (isPayCC ? '⇄ ' : '-');
+      const isCCRefund = isCreditCardRefund(tx);
+      const sign = isCCRefund ? '↩️ ' : (tx.type === 'entrada' ? '+' : (isPayCC ? '⇄ ' : '-'));
       const isCC = isCreditCardAccount(tx.accountKey);
-      const color = tx.type === 'entrada'
+      const color = (tx.type === 'entrada' || isCCRefund)
         ? 'text-emerald-400'
         : (isPayCC ? 'text-sky-300' : (isCC ? 'text-violet-300' : 'text-rose-400'));
-      const badgeBg = tx.type === 'entrada'
-        ? 'bg-emerald-950/60 border-emerald-800/50 text-emerald-300'
-        : (isPayCC
-          ? 'bg-sky-950/70 border-sky-700/60 text-sky-300'
-          : (isCC ? 'bg-violet-950/70 border-violet-700/60 text-violet-300' : 'bg-rose-950/60 border-rose-800/50 text-rose-300'));
+      const badgeBg = isCCRefund
+        ? 'bg-emerald-950/80 border-emerald-700/60 text-emerald-300'
+        : (tx.type === 'entrada'
+          ? 'bg-emerald-950/60 border-emerald-800/50 text-emerald-300'
+          : (isPayCC
+            ? 'bg-sky-950/70 border-sky-700/60 text-sky-300'
+            : (isCC ? 'bg-violet-950/70 border-violet-700/60 text-violet-300' : 'bg-rose-950/60 border-rose-800/50 text-rose-300')));
       const mShort = getMonthMeta(tx.month).short;
-      const labelType = tx.type === 'entrada'
-        ? 'Entrada'
-        : (isPayCC ? '🔄 Baixa de Fatura' : (isCC ? '💳 Fatura ' + mShort : 'Saída'));
+      const labelType = isCCRefund
+        ? '↩️ Estorno Fatura ' + mShort
+        : (tx.type === 'entrada'
+          ? 'Entrada'
+          : (isPayCC ? '🔄 Baixa de Fatura' : (isCC ? '💳 Fatura ' + mShort : 'Saída')));
       const formattedValNoSpace = 'R$' + Number(tx.amount || 0).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
       return `
         <div class="bg-slate-900/90 hover:bg-slate-900 border ${isCC ? 'border-violet-800/40' : 'border-slate-800'} rounded-xl p-3 flex items-center justify-between gap-3 text-xs transition">
@@ -4264,6 +4375,7 @@
       let ccHtml = '';
       const todayDay = new Date().getDate();
       getCreditCardEntries().forEach(([key, acc]) => {
+        const cardMonthGross = getMonthCreditCardGrossSpend(m, key);
         const cardMonthSpend = getMonthCreditCardSpend(m, key);
         const cardMonthUnpaid = getMonthUnpaidCreditCardSpend(m, key);
         const limit = Number(acc.limit || 0);
@@ -4290,7 +4402,7 @@
                 </div>
                 <div class="text-right">
                   <div class="text-[10px] text-slate-400">Fatura ${getMonthMeta(m).short}</div>
-                  <div class="text-sm font-bold text-violet-300">${cardMonthSpend > 0 && cardMonthUnpaid === 0 ? 'Quitada ✅' : formatBRL(cardMonthUnpaid)}</div>
+                  <div class="text-sm font-bold text-violet-300">${cardMonthGross > 0 && cardMonthUnpaid === 0 ? 'Quitada ✅' : formatBRL(cardMonthUnpaid)}</div>
                 </div>
               </div>
             </div>
@@ -4371,6 +4483,9 @@
         const isDone = !isOver && p.remaining <= 0.009;
         const excessVal = isOver ? Math.abs(p.remaining) : 0;
         const executed = +(p.budgeted - p.remaining).toFixed(2);
+        const dueBadge = p.dueDay
+          ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">📅 Dia ${String(p.dueDay).padStart(2, '0')}</span>`
+          : '';
 
         if (isOver) {
           const totalExec = p.budgeted + excessVal;
@@ -4380,9 +4495,10 @@
           provHtml += `
             <div onclick="openPlanItemModal('provision', '${p.id}')" class="cursor-pointer bg-rose-950/25 hover:bg-rose-950/40 border border-rose-500/50 rounded-xl p-3.5 shadow-sm transition">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
                   <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
                   <span class="font-bold text-sm text-rose-200">${p.name} ✏️</span>
+                  ${dueBadge}
                 </div>
                 <div class="text-right">
                   <span class="text-xs font-semibold text-slate-300 mr-2">
@@ -4410,9 +4526,10 @@
           provHtml += `
             <div onclick="openPlanItemModal('provision', '${p.id}')" class="cursor-pointer bg-slate-900/70 hover:bg-slate-800/80 border ${p.coveredByReserve ? 'border-purple-500/30' : 'border-slate-800'} rounded-xl p-3.5 ${isDone ? 'opacity-60' : ''} transition">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
                   <span class="font-semibold text-sm ${isDone ? 'line-through text-slate-400' : 'text-white'}">${p.name}</span>
                   ${p.coveredByReserve ? '<span class="text-[10px] bg-purple-950 text-purple-300 px-2 py-0.5 rounded border border-purple-700/50">Reserva MP</span>' : ''}
+                  ${dueBadge}
                 </div>
                 <div class="text-right">
                   <span class="text-xs text-slate-400 mr-2">Orçado: ${formatBRL(p.budgeted)} | Concluído: <strong class="text-slate-200">${formatBRL(Math.max(0, executed))}</strong></span>
@@ -4436,11 +4553,14 @@
           const receivedVal = Math.max(0, +(inc.budgeted - inc.remaining).toFixed(2));
           const pct = inc.budgeted > 0 ? Math.min(100, Math.round((receivedVal / inc.budgeted) * 100)) : 100;
           const targetName = state.accounts[inc.target] ? state.accounts[inc.target].name : 'Conta Livre';
+          const incDueBadge = inc.dueDay
+            ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">📅 Dia ${String(inc.dueDay).padStart(2, '0')}</span>`
+            : '';
 
           incHtml += `
             <div onclick="openPlanItemModal('income', '${inc.id}')" class="cursor-pointer bg-slate-900/70 hover:bg-slate-800/80 border border-slate-800 rounded-xl p-3.5 transition">
               <div class="flex items-center justify-between gap-2 mb-1">
-                <div class="text-sm font-semibold ${isRec ? 'line-through text-slate-500' : 'text-slate-100'}">${inc.name} ✏️</div>
+                <div class="text-sm font-semibold ${isRec ? 'line-through text-slate-500' : 'text-slate-100'} flex items-center gap-2 flex-wrap">${inc.name} ✏️ ${incDueBadge}</div>
                 <span class="text-xs font-bold ${isRec ? 'text-emerald-400' : 'text-sky-400'} whitespace-nowrap">
                   ${isRec ? 'Recebido (R$ 0,00)' : 'Falta: ' + formatBRL(inc.remaining)}
                 </span>
@@ -4483,8 +4603,10 @@
         })
         .sort((a, b) => brDateToSortableNumber(b.date) - brDateToSortableNumber(a.date));
 
-      const homeEntradasTotal = monthScopedTxs.filter(t => t.type === 'entrada').reduce((a, t) => a + Number(t.amount || 0), 0);
-      const homeSaidasTotal = monthScopedTxs.filter(t => t.type === 'saida' && !t.isInvoicePayment).reduce((a, t) => a + Number(t.amount || 0), 0);
+      const homeEntradasTotal = monthScopedTxs.filter(t => t.type === 'entrada' && !isCreditCardRefund(t)).reduce((a, t) => a + Number(t.amount || 0), 0);
+      const homeCCRefundsTotal = monthScopedTxs.filter(isCreditCardRefund).reduce((a, t) => a + Number(t.amount || 0), 0);
+      const homeSaidasGross = monthScopedTxs.filter(t => t.type === 'saida' && !t.isInvoicePayment).reduce((a, t) => a + Number(t.amount || 0), 0);
+      const homeSaidasTotal = Math.max(0, +(homeSaidasGross - homeCCRefundsTotal).toFixed(2));
       const homeNetTotal = homeEntradasTotal - homeSaidasTotal;
 
       const hEntEl = document.getElementById('home-entradas-total');
@@ -4503,10 +4625,12 @@
       // 5. Página Movimentações (Unificada com Multi-Seleção)
       const filteredAllTxs = filterAndSortTransactions(monthScopedTxs);
       const saidasTxs = filteredAllTxs.filter(tx => tx.type === 'saida' && !tx.isInvoicePayment);
-      const entradasTxs = filteredAllTxs.filter(tx => tx.type === 'entrada');
+      const ccRefundsTxs = filteredAllTxs.filter(isCreditCardRefund);
+      const entradasTxs = filteredAllTxs.filter(tx => tx.type === 'entrada' && !isCreditCardRefund(tx));
 
-      const totalSaidas = saidasTxs.reduce((acc, t) => acc + Number(t.amount || 0), 0);
-      const totalSaidasCC = saidasTxs.filter(t => isCreditCardAccount(t.accountKey)).reduce((acc, t) => acc + Number(t.amount || 0), 0);
+      const totalCCRefundsMov = ccRefundsTxs.reduce((acc, t) => acc + Number(t.amount || 0), 0);
+      const totalSaidas = Math.max(0, +(saidasTxs.reduce((acc, t) => acc + Number(t.amount || 0), 0) - totalCCRefundsMov).toFixed(2));
+      const totalSaidasCC = Math.max(0, +(saidasTxs.filter(t => isCreditCardAccount(t.accountKey)).reduce((acc, t) => acc + Number(t.amount || 0), 0) - totalCCRefundsMov).toFixed(2));
       const totalEntradas = entradasTxs.reduce((acc, t) => acc + Number(t.amount || 0), 0);
       const netGeral = totalEntradas - totalSaidas;
 
@@ -4532,11 +4656,17 @@
       const cardTxs = [...monthScopedTxs]
         .filter(tx => isCreditCardAccount(tx.accountKey) || tx.isInvoicePayment || tx.type === 'pagamento_fatura')
         .sort((a, b) => brDateToSortableNumber(b.date) - brDateToSortableNumber(a.date));
-      const cardBuyTotal = cardTxs.filter(t => t.type === 'saida' && !t.isInvoicePayment).reduce((a, t) => a + Number(t.amount || 0), 0);
+      const cardBuyGross = cardTxs.filter(t => t.type === 'saida' && !t.isInvoicePayment).reduce((a, t) => a + Number(t.amount || 0), 0);
+      const cardRefundTotal = cardTxs.filter(isCreditCardRefund).reduce((a, t) => a + Number(t.amount || 0), 0);
+      const cardBuyNet = Math.max(0, +(cardBuyGross - cardRefundTotal).toFixed(2));
       const cardsTotalEl = document.getElementById('cards-tx-total');
       const cardsCountEl = document.getElementById('cards-tx-count');
       const cardsListEl = document.getElementById('cards-transactions-list');
-      if (cardsTotalEl) cardsTotalEl.textContent = `Total Compras: ${formatBRL(cardBuyTotal)}`;
+      if (cardsTotalEl) {
+        cardsTotalEl.textContent = cardRefundTotal > 0
+          ? `Líquido: ${formatBRL(cardBuyNet)} (Estornos: -${formatBRL(cardRefundTotal)})`
+          : `Total Compras: ${formatBRL(cardBuyNet)}`;
+      }
       if (cardsCountEl) cardsCountEl.textContent = `${cardTxs.length} lançamentos`;
       if (cardsListEl) {
         cardsListEl.innerHTML = cardTxs.length
@@ -4795,15 +4925,17 @@
           const rem = Math.max(0, Number(inc.remaining || 0));
           if (rem <= 0.009) return;
           const resolved = resolvePlanItemDay(inc, 'income', activeMonthKey);
-          const effectiveDay = isCurrentMonth ? Math.min(daysInMonth, Math.max(resolved.day, todayDay)) : resolved.day;
-          const shiftedNote = (isCurrentMonth && effectiveDay > resolved.day)
-            ? ` • prev. dia ${String(resolved.day).padStart(2, '0')}`
+          const effectiveDay = (isCurrentMonth && resolved.source !== 'manual')
+            ? Math.min(daysInMonth, Math.max(resolved.day, todayDay))
+            : resolved.day;
+          const shiftedNote = (isCurrentMonth && resolved.source !== 'manual' && effectiveDay > resolved.day)
+            ? ` (prev. dia ${String(resolved.day).padStart(2, '0')})`
             : '';
           dayBuckets[effectiveDay].inflows.push({
             kind: 'planned_income',
             itemId: inc.id,
             label: inc.name,
-            sublabel: `Previsão${shiftedNote}`,
+            shiftedNote,
             amount: +rem.toFixed(2)
           });
           dayBuckets[effectiveDay].totalIn = +(dayBuckets[effectiveDay].totalIn + rem).toFixed(2);
@@ -4813,15 +4945,17 @@
           const rem = Math.max(0, Number(prov.remaining || 0));
           if (rem <= 0.009) return;
           const resolved = resolvePlanItemDay(prov, 'provision', activeMonthKey);
-          const effectiveDay = isCurrentMonth ? Math.min(daysInMonth, Math.max(resolved.day, todayDay)) : resolved.day;
-          const shiftedNote = (isCurrentMonth && effectiveDay > resolved.day)
-            ? ` • prev. dia ${String(resolved.day).padStart(2, '0')}`
+          const effectiveDay = (isCurrentMonth && resolved.source !== 'manual')
+            ? Math.min(daysInMonth, Math.max(resolved.day, todayDay))
+            : resolved.day;
+          const shiftedNote = (isCurrentMonth && resolved.source !== 'manual' && effectiveDay > resolved.day)
+            ? ` (prev. dia ${String(resolved.day).padStart(2, '0')})`
             : '';
           dayBuckets[effectiveDay].outflows.push({
             kind: 'planned_provision',
             itemId: prov.id,
             label: prov.name,
-            sublabel: `${prov.coveredByReserve ? 'Reserva MP' : 'Provisão'}${shiftedNote}`,
+            shiftedNote,
             amount: +rem.toFixed(2)
           });
           dayBuckets[effectiveDay].totalOut = +(dayBuckets[effectiveDay].totalOut + rem).toFixed(2);
@@ -5031,35 +5165,39 @@
             : (isToday ? 'border-emerald-500/70 bg-emerald-950/20' : 'border-slate-800 bg-slate-900/70');
 
           const inflowPills = d.inflows.map(ev => {
-            const clickAttr = ev.kind === 'planned_income' && ev.itemId
+            const isPlanned = ev.kind === 'planned_income' && ev.itemId;
+            const clickAttr = isPlanned
               ? `onclick="openPlanItemModal('income', '${escapeHtml(ev.itemId)}')" title="Clique para editar valor ou dia previsto"`
-              : '';
-            const cursorCls = ev.kind === 'planned_income' ? 'cursor-pointer hover:brightness-110' : '';
-            const tag = ev.kind === 'realized' ? 'Realizado' : 'Previsto';
+              : (ev.txId ? `onclick="openEditTransactionModal('${escapeHtml(ev.txId)}')" title="Clique para editar data ou valor do lançamento"` : '');
+            const cursorCls = (isPlanned || ev.txId) ? 'cursor-pointer hover:brightness-110' : '';
+            const tag = ev.kind === 'realized' ? 'Realizado' : 'Previsto ✏️';
+            const shifted = ev.shiftedNote ? `<span class="text-[9px] opacity-75">${escapeHtml(ev.shiftedNote)}</span>` : '';
             return `
               <div ${clickAttr} class="${cursorCls} inline-flex items-center gap-1.5 text-[11px] px-2 py-1 rounded-lg bg-emerald-950/80 border border-emerald-700/50 text-emerald-300">
                 <span class="font-bold">+${formatBRL(ev.amount)}</span>
                 <span class="truncate max-w-[180px]">${escapeHtml(ev.label)}</span>
+                ${shifted}
                 <span class="text-[9px] px-1 rounded border border-emerald-500/30 uppercase font-semibold">${tag}</span>
               </div>`;
           }).join('');
 
           const outflowPills = d.outflows.map(ev => {
-            let clickAttr = '';
-            let cursorCls = '';
+            let clickAttr = ev.txId ? `onclick="openEditTransactionModal('${escapeHtml(ev.txId)}')" title="Clique para editar data ou valor do lançamento"` : '';
+            let cursorCls = ev.txId ? 'cursor-pointer hover:brightness-110' : '';
             let pillCls = 'bg-rose-950/80 border-rose-700/50 text-rose-300';
             let tag = 'Realizado';
+            const shifted = ev.shiftedNote ? `<span class="text-[9px] opacity-75">${escapeHtml(ev.shiftedNote)}</span>` : '';
 
             if (ev.kind === 'planned_provision' && ev.itemId) {
               clickAttr = `onclick="openPlanItemModal('provision', '${escapeHtml(ev.itemId)}')" title="Clique para editar valor ou dia previsto"`;
               cursorCls = 'cursor-pointer hover:brightness-110';
               pillCls = 'daily-cf-pill-amber bg-amber-950/50 border-amber-700/50 text-amber-300';
-              tag = 'Previsto';
+              tag = 'Previsto ✏️';
             } else if (ev.kind === 'planned_card' && ev.cardKey) {
               clickAttr = `onclick="editAccountBalance('${escapeHtml(ev.cardKey)}')" title="Clique para editar vencimento do cartão"`;
               cursorCls = 'cursor-pointer hover:brightness-110';
               pillCls = 'bg-violet-950/70 border-violet-700/50 text-violet-300';
-              tag = 'Fatura';
+              tag = 'Fatura ✏️';
             } else if (ev.isInvoicePayment) {
               pillCls = 'daily-cf-pill-sky bg-sky-950/70 border-sky-700/50 text-sky-300';
               tag = 'Pago';
@@ -5069,6 +5207,7 @@
               <div ${clickAttr} class="${cursorCls} inline-flex items-center gap-1.5 text-[11px] px-2 py-1 rounded-lg border ${pillCls}">
                 <span class="font-bold">-${formatBRL(ev.amount)}</span>
                 <span class="truncate max-w-[180px]">${escapeHtml(ev.label)}</span>
+                ${shifted}
                 <span class="text-[9px] px-1 rounded border border-current/25 opacity-85 uppercase font-semibold">${tag}</span>
               </div>`;
           }).join('');
@@ -5179,10 +5318,12 @@
         });
       });
 
-      // Saídas filtradas (excluindo pagamentos de fatura para não duplicar com as compras do cartão, a menos que filtrado)
+      // Saídas filtradas (excluindo pagamentos de fatura e abatendo estornos no cartão)
       const effectiveSaidas = saidasTxs.filter(t => !t.isInvoicePayment);
-      const totalFilteredSaidas = effectiveSaidas.reduce((acc, t) => acc + Number(t.amount || 0), 0);
-      const totalFilteredCC = effectiveSaidas.filter(t => isCreditCardAccount(t.accountKey)).reduce((acc, t) => acc + Number(t.amount || 0), 0);
+      const analyticsCCRefunds = filteredAllTxs.filter(isCreditCardRefund);
+      const totalAnalyticsCCRefunds = analyticsCCRefunds.reduce((acc, t) => acc + Number(t.amount || 0), 0);
+      const totalFilteredSaidas = Math.max(0, +(effectiveSaidas.reduce((acc, t) => acc + Number(t.amount || 0), 0) - totalAnalyticsCCRefunds).toFixed(2));
+      const totalFilteredCC = Math.max(0, +(effectiveSaidas.filter(t => isCreditCardAccount(t.accountKey)).reduce((acc, t) => acc + Number(t.amount || 0), 0) - totalAnalyticsCCRefunds).toFixed(2));
 
       // Indicador 1: Comprometimento da Renda
       const totalCommitted = totalBudgetedProvisions + totalOverbudgetMonth;
@@ -5304,6 +5445,12 @@
       effectiveSaidas.forEach(t => {
         const cat = t.category || 'Avulso';
         catTotals[cat] = (catTotals[cat] || 0) + Number(t.amount || 0);
+      });
+      analyticsCCRefunds.forEach(t => {
+        const cat = t.category || '';
+        if (cat && catTotals[cat] !== undefined) {
+          catTotals[cat] = Math.max(0, +(catTotals[cat] - Number(t.amount || 0)).toFixed(2));
+        }
       });
 
       // Inclui também o executado das provisões do mês quando não há filtro restritivo de data/busca/conta
@@ -5716,21 +5863,34 @@
           newTx.leandraDelta = +(state.accounts.leandra.balance - beforeL).toFixed(2);
           touchedAccounts.add('leandra');
         }
-        let incMsg = isCC ? 'Estorno/abatimento na fatura' : 'Entrada extra';
+        let incMsg = isCC ? 'Estorno/abatimento aplicado na fatura' : 'Entrada extra';
         newTx.category = isCC ? 'Abatimento Fatura' : 'Entrada Extra';
         if (targetId) {
-          const inc = monthData.incomes.find(i => i.id === targetId);
-          if (inc) {
-            const before = inc.remaining;
-            inc.remaining = Math.max(0, +(inc.remaining - amount).toFixed(2));
-            newTx.incomeDelta = +(before - inc.remaining).toFixed(2);
-            newTx.category = inc.name;
-            touchedMonths.add(targetMonthKey);
-            incMsg = 'Previsão "' + inc.name + '" reduzida para ' + formatBRL(inc.remaining);
+          if (isCC) {
+            const prov = monthData.provisions.find(p => p.id === targetId);
+            if (prov) {
+              prov.remaining = +(prov.remaining + amount).toFixed(2);
+              newTx.provisionDelta = -amount;
+              newTx.category = prov.name;
+              touchedMonths.add(targetMonthKey);
+              incMsg = `Estorno abatido na fatura e orçamento de "${prov.name}" restaurado (pendente: ${formatBRL(prov.remaining)})`;
+            }
+          } else {
+            const inc = monthData.incomes.find(i => i.id === targetId);
+            if (inc) {
+              const before = inc.remaining;
+              inc.remaining = Math.max(0, +(inc.remaining - amount).toFixed(2));
+              newTx.incomeDelta = +(before - inc.remaining).toFixed(2);
+              newTx.category = inc.name;
+              touchedMonths.add(targetMonthKey);
+              incMsg = 'Previsão "' + inc.name + '" reduzida para ' + formatBRL(inc.remaining);
+            }
           }
         }
         state.transactions.unshift(newTx);
-        feedbackMsg = '✅ Entrada de ' + formatBRL(amount) + ' (' + newTx.date + ') registrada em ' + state.accounts[accountKey].name + '. ' + incMsg;
+        feedbackMsg = isCC
+          ? '↩️ Estorno de ' + formatBRL(amount) + ' (' + newTx.date + ') aplicado na fatura de ' + getMonthMeta(targetMonthKey).label + ' (' + state.accounts[accountKey].name + '). ' + incMsg
+          : '✅ Entrada de ' + formatBRL(amount) + ' (' + newTx.date + ') registrada em ' + state.accounts[accountKey].name + '. ' + incMsg;
       }
 
       const txToSave = { ...newTx, _isNew: !existingId };
@@ -5762,9 +5922,13 @@
       ensureMonthExists(mKey);
       const mData = state.months[mKey] || state.months[state.currentMonth];
       const type = document.getElementById('manual-type').value;
+      const accKey = document.getElementById('manual-account')?.value || '';
+      const isCCRefundMode = type === 'entrada' && isCreditCardAccount(accKey);
       const catSelect = document.getElementById('manual-category');
-      catSelect.innerHTML = `<option value="">-- Sem vínculo com provisão (${mData.label}) --</option>`;
-      const list = type === 'saida' ? mData.provisions : mData.incomes;
+      catSelect.innerHTML = isCCRefundMode
+        ? `<option value="">-- Sem vínculo (apenas Abatimento Fatura — ${mData.label}) --</option>`
+        : `<option value="">-- Sem vínculo com provisão (${mData.label}) --</option>`;
+      const list = (type === 'saida' || isCCRefundMode) ? mData.provisions : mData.incomes;
       list.forEach(item => {
         const sel = item.id === selectedId ? 'selected' : '';
         const statusTxt = item.remaining < 0
@@ -5788,6 +5952,8 @@
       document.getElementById('manual-installments').value = '1';
       document.getElementById('manual-amount-mode').value = 'total';
       document.getElementById('manual-invoice-rollover').value = 'auto';
+      const refundModeEl = document.getElementById('manual-refund-month-mode');
+      if (refundModeEl) refundModeEl.value = 'current';
       onManualTypeOrAccountChange('', null);
       document.getElementById('manual-modal').classList.remove('hidden');
       document.getElementById('manual-modal').classList.add('flex');
@@ -5805,19 +5971,25 @@
       const chosenDateBR = isoDateToBR(isoDate);
       const accountKey = document.getElementById('manual-account').value;
       const isCC = isCreditCardAccount(accountKey);
-      const desc = document.getElementById('manual-desc').value.trim() || (isCC ? `Compra no ${state.accounts[accountKey]?.name || 'Cartão'}` : (type === 'saida' ? 'Saída manual' : 'Entrada manual'));
+      const desc = document.getElementById('manual-desc').value.trim() || (isCC ? (type === 'entrada' ? `Estorno ${state.accounts[accountKey]?.name || 'Cartão'}` : `Compra no ${state.accounts[accountKey]?.name || 'Cartão'}`) : (type === 'saida' ? 'Saída manual' : 'Entrada manual'));
       const amount = parseFloat(document.getElementById('manual-amount').value);
       const catId = document.getElementById('manual-category').value || null;
       if (!amount || amount <= 0) return;
 
+      const refundMode = document.getElementById('manual-refund-month-mode')?.value || 'current';
+
       if (editId) {
         const idx = state.transactions.findIndex(t => t.id === editId);
-        let prevMonth = monthFromBRDate(chosenDateBR) || state.currentMonth;
+        let prevMonth = (type === 'entrada' && isCC)
+          ? resolveFirstInvoiceMonth(chosenDateBR, accountKey, refundMode)
+          : (monthFromBRDate(chosenDateBR) || state.currentMonth);
         const touchedAccounts = new Set();
         const touchedMonths = new Set();
         let existingCreatedAt = null;
         if (idx !== -1) {
-          prevMonth = state.transactions[idx].month || prevMonth;
+          if (!(type === 'entrada' && isCC)) {
+            prevMonth = state.transactions[idx].month || prevMonth;
+          }
           existingCreatedAt = state.transactions[idx].createdAt || null;
           revertTransactionEffects(state.transactions[idx], touchedAccounts, touchedMonths);
           state.transactions.splice(idx, 1);
@@ -5848,6 +6020,9 @@
       if (type === 'saida' && isCC) {
         const firstInvoiceMonthKey = resolveFirstInvoiceMonth(chosenDateBR, accountKey, rolloverMode);
         applyCreditCardInstallments(accountKey, amount, amountMode, installmentsCount, catId, desc, chosenDateBR, firstInvoiceMonthKey);
+      } else if (type === 'entrada' && isCC) {
+        const targetMonthKey = resolveFirstInvoiceMonth(chosenDateBR, accountKey, refundMode);
+        applyTransaction(type, amount, accountKey, catId, desc, null, chosenDateBR, targetMonthKey);
       } else {
         const targetMonthKey = monthFromBRDate(chosenDateBR) || state.currentMonth;
         applyTransaction(type, amount, accountKey, catId, desc, null, chosenDateBR, targetMonthKey, {
