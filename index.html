@@ -142,9 +142,22 @@
     body.light-mode .bg-slate-900,
     body.light-mode .bg-slate-900\/90,
     body.light-mode .bg-slate-900\/80,
-    body.light-mode .bg-slate-900\/70 {
+    body.light-mode .bg-slate-900\/70,
+    body.light-mode .bg-slate-950,
+    body.light-mode .bg-slate-950\/90,
+    body.light-mode .bg-slate-950\/80,
+    body.light-mode .bg-slate-950\/70 {
       background-color: #f8fafc !important;
       border-color: #cbd5e1 !important;
+    }
+    body.light-mode input,
+    body.light-mode select,
+    body.light-mode textarea {
+      color: #0f172a !important;
+    }
+    body.light-mode select option {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
     }
     body.light-mode .bg-slate-800,
     body.light-mode .bg-slate-800\/70,
@@ -1463,7 +1476,7 @@
 
         <div>
           <label class="block text-xs text-slate-400 mb-1">Nome / Descrição</label>
-          <input id="plan-item-name" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" placeholder="Ex: Salário Fixo (IEP)" />
+          <input id="plan-item-name" type="text" oninput="updatePlanItemReplicatePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" placeholder="Ex: Salário Fixo (IEP)" />
         </div>
 
         <div class="grid grid-cols-2 gap-3">
@@ -1508,11 +1521,18 @@
             <input id="plan-item-replicate-check" type="checkbox" onchange="onPlanItemReplicateToggle()" class="rounded border-slate-600 bg-slate-800 text-emerald-500 focus:ring-emerald-500" />
             <span>📋 Replicar este item para os próximos meses</span>
           </label>
-          <div id="plan-item-replicate-options" class="hidden pt-1 space-y-2 border-t border-slate-800/80">
+          <div id="plan-item-replicate-options" class="hidden pt-2 space-y-2 border-t border-slate-800/80">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Tipo de replicação</label>
+              <select id="plan-item-replicate-style" onchange="updatePlanItemReplicatePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                <option value="recorrente">Recorrente (mesmo nome em todos os meses)</option>
+                <option value="sequencia">Dar sequência (numera 1/12, 2/12, ...)</option>
+              </select>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-end">
               <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Quantidade de meses (1–24)</label>
-                <input id="plan-item-replicate-months" type="number" inputmode="numeric" min="1" max="24" value="3" oninput="updatePlanItemReplicatePreview()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+                <label id="lbl-plan-item-replicate-months" class="block text-[11px] text-slate-400 mb-1">Quantidade de próximos meses (1–48)</label>
+                <input id="plan-item-replicate-months" type="number" inputmode="numeric" min="1" max="48" value="3" oninput="updatePlanItemReplicatePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
               </div>
               <div class="flex items-center gap-1 flex-wrap">
                 <button type="button" onclick="setPlanItemReplicateMonths(1)" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">1m</button>
@@ -1523,7 +1543,7 @@
             </div>
             <div>
               <label class="block text-[11px] text-slate-400 mb-1">Se já existir no mês destino</label>
-              <select id="plan-item-replicate-dup-mode" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+              <select id="plan-item-replicate-dup-mode" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
                 <option value="skip">Ignorar se já existir no mês destino</option>
                 <option value="overwrite">Atualizar valor/dia se já existir</option>
               </select>
@@ -1569,19 +1589,27 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Se já existir no mês destino</label>
-            <select id="replicate-duplicate-mode" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
-              <option value="skip">Ignorar se já existir (recomendado)</option>
-              <option value="overwrite">Atualizar valor orçado e dia previsto</option>
+            <label class="block text-xs text-slate-400 mb-1">Tipo de replicação</label>
+            <select id="replicate-style" onchange="updateReplicateMonthsPreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+              <option value="recorrente">Recorrente (mantém o mesmo nome)</option>
+              <option value="sequencia">Dar sequência (acrescenta 1/N, 2/N...)</option>
             </select>
           </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Se já existir no mês destino</label>
+          <select id="replicate-duplicate-mode" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+            <option value="skip">Ignorar se já existir (recomendado)</option>
+            <option value="overwrite">Atualizar valor orçado e dia previsto</option>
+          </select>
         </div>
 
         <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-3 space-y-2">
           <div class="flex flex-wrap items-end justify-between gap-2">
             <div class="flex-1 min-w-[140px]">
-              <label class="block text-xs text-slate-400 mb-1">Quantidade de próximos meses (1–24)</label>
-              <input id="replicate-months-count" type="number" inputmode="numeric" min="1" max="24" value="3" oninput="updateReplicateMonthsPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-sm text-white" />
+              <label id="lbl-replicate-months-count" class="block text-xs text-slate-400 mb-1">Quantidade de próximos meses (1–48)</label>
+              <input id="replicate-months-count" type="number" inputmode="numeric" min="1" max="48" value="3" oninput="updateReplicateMonthsPreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-sm text-white" />
             </div>
             <div class="flex items-center gap-1.5 flex-wrap">
               <button type="button" onclick="setReplicateMonthsCount(1)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">1 mês</button>
@@ -3955,10 +3983,12 @@
 
       const repCheck = document.getElementById('plan-item-replicate-check');
       const repOpts = document.getElementById('plan-item-replicate-options');
+      const repStyle = document.getElementById('plan-item-replicate-style');
       const repMonths = document.getElementById('plan-item-replicate-months');
       const repDup = document.getElementById('plan-item-replicate-dup-mode');
       if (repCheck) repCheck.checked = false;
       if (repOpts) repOpts.classList.add('hidden');
+      if (repStyle) repStyle.value = 'recorrente';
       if (repMonths) repMonths.value = '3';
       if (repDup) repDup.value = 'skip';
       updatePlanItemReplicatePreview();
@@ -4031,10 +4061,16 @@
       const repChecked = Boolean(document.getElementById('plan-item-replicate-check')?.checked);
       let repMonths = 0;
       let repDupMode = 'skip';
+      let repStyle = 'recorrente';
       if (repChecked) {
+        repStyle = document.getElementById('plan-item-replicate-style')?.value === 'sequencia' ? 'sequencia' : 'recorrente';
         repMonths = parseInt(document.getElementById('plan-item-replicate-months')?.value || '', 10);
-        if (isNaN(repMonths) || repMonths < 1 || repMonths > 24) {
-          errEl.textContent = 'Para replicar, informe uma quantidade de meses entre 1 e 24.';
+        const existingSeq = parseSequenceFraction(name);
+        const minMonths = (repStyle === 'sequencia' && !existingSeq) ? 2 : 1;
+        if (isNaN(repMonths) || repMonths < minMonths || repMonths > 48) {
+          errEl.textContent = minMonths === 2
+            ? 'No modo sequência, informe o total de parcelas entre 2 e 48.'
+            : 'Para replicar, informe uma quantidade de meses entre 1 e 48.';
           errEl.classList.remove('hidden');
           return;
         }
@@ -4073,22 +4109,24 @@
           activeMonthKey,
           [{ kind: kind === 'income' ? 'income' : 'provision', item: savedItem }],
           repMonths,
-          repDupMode
+          repDupMode,
+          repStyle,
+          { continueExistingFullCount: true }
         );
         touchedMonths = Array.from(new Set([activeMonthKey, ...repRes.touchedMonths]));
-        repMsg = ` • Replicado para ${repRes.createdCount + repRes.updatedCount} mês(es)${repRes.skippedCount > 0 ? ` (${repRes.skippedCount} já existente(s))` : ''}`;
+        repMsg = ` • ${repStyle === 'sequencia' ? 'Sequência' : 'Replicado'} para ${repRes.createdCount + repRes.updatedCount} mês(es)${repRes.skippedCount > 0 ? ` (${repRes.skippedCount} já existente(s))` : ''}`;
       }
 
       closePlanItemModal();
       const dueMsg = dueDay !== null ? ` (dia previsto: ${String(dueDay).padStart(2, '0')})` : '';
       persistChanges(
         { monthsUpsert: buildMonthsUpsertMap(touchedMonths) },
-        `✏️ ${kind === 'income' ? 'Previsão de Entrada' : 'Provisão de Saída'} "${name}"${dueMsg} salva com sucesso!${repMsg}`
+        `✏️ ${kind === 'income' ? 'Previsão de Entrada' : 'Provisão de Saída'} "${savedItem ? savedItem.name : name}"${dueMsg} salva com sucesso!${repMsg}`
       );
     }
 
     function formatTargetMonthsListPreview(sourceYM, monthCount) {
-      const count = Math.min(24, Math.max(1, parseInt(monthCount, 10) || 1));
+      const count = Math.min(48, Math.max(1, parseInt(monthCount, 10) || 1));
       const shorts = [];
       for (let i = 1; i <= count; i++) {
         const ym = addMonthsToYM(sourceYM, i);
@@ -4100,6 +4138,39 @@
       return `${shorts.slice(0, 4).join(', ')} ... ${shorts.slice(-2).join(', ')} (${count} meses)`;
     }
 
+    function parseSequenceFraction(name) {
+      const str = String(name || '');
+      const re = /(^|[\s(|-])(\d{1,3})\/(\d{1,3})(?=$|[\s)|-])/g;
+      let match;
+      let last = null;
+      while ((match = re.exec(str)) !== null) {
+        const cur = parseInt(match[2], 10);
+        const total = parseInt(match[3], 10);
+        if (cur >= 1 && total >= 2 && cur <= total) {
+          last = {
+            prefix: match[1],
+            curStr: match[2],
+            totalStr: match[3],
+            cur,
+            total,
+            startIndex: match.index + match[1].length,
+            endIndex: match.index + match[1].length + match[2].length + 1 + match[3].length
+          };
+        }
+      }
+      return last;
+    }
+
+    function buildSequencedName(baseName, seqInfo, nextNum, newTotal) {
+      const cleanBase = String(baseName || '').trim();
+      if (seqInfo) {
+        const padLen = (seqInfo.curStr.length > 1 && seqInfo.curStr.startsWith('0')) ? seqInfo.curStr.length : 0;
+        const nextStr = padLen ? String(nextNum).padStart(padLen, '0') : String(nextNum);
+        return cleanBase.slice(0, seqInfo.startIndex) + `${nextStr}/${seqInfo.totalStr}` + cleanBase.slice(seqInfo.endIndex);
+      }
+      return `${cleanBase} ${nextNum}/${newTotal}`;
+    }
+
     function onPlanItemReplicateToggle() {
       const checked = Boolean(document.getElementById('plan-item-replicate-check')?.checked);
       const optsEl = document.getElementById('plan-item-replicate-options');
@@ -4109,20 +4180,65 @@
 
     function setPlanItemReplicateMonths(count) {
       const input = document.getElementById('plan-item-replicate-months');
-      if (input) input.value = String(Math.min(24, Math.max(1, parseInt(count, 10) || 1)));
+      if (input) input.value = String(Math.min(48, Math.max(1, parseInt(count, 10) || 1)));
       updatePlanItemReplicatePreview();
     }
 
     function updatePlanItemReplicatePreview() {
       const previewEl = document.getElementById('plan-item-replicate-preview');
+      const lblEl = document.getElementById('lbl-plan-item-replicate-months');
+      const style = document.getElementById('plan-item-replicate-style')?.value === 'sequencia' ? 'sequencia' : 'recorrente';
+      const itemName = String(document.getElementById('plan-item-name')?.value || '').trim() || 'Provisão';
       const rawCount = parseInt(document.getElementById('plan-item-replicate-months')?.value || '', 10);
+      const seqInfo = parseSequenceFraction(itemName);
+
+      if (lblEl) {
+        if (style === 'recorrente') {
+          lblEl.textContent = 'Quantidade de próximos meses (1–48)';
+        } else if (seqInfo) {
+          lblEl.textContent = 'Quantos próximos meses continuar (1–48)';
+        } else {
+          lblEl.textContent = 'Total de parcelas na sequência (2–48)';
+        }
+      }
+
       if (!previewEl) return;
-      if (isNaN(rawCount) || rawCount < 1 || rawCount > 24) {
-        previewEl.textContent = 'Informe entre 1 e 24 meses.';
+
+      const sourceYM = state.currentMonth || getSystemDefaultMonth();
+      if (style === 'recorrente') {
+        if (isNaN(rawCount) || rawCount < 1 || rawCount > 48) {
+          previewEl.textContent = 'Informe entre 1 e 48 meses.';
+          return;
+        }
+        previewEl.textContent = 'Destino: ' + formatTargetMonthsListPreview(sourceYM, rawCount);
         return;
       }
-      const sourceYM = state.currentMonth || getSystemDefaultMonth();
-      previewEl.textContent = 'Destino: ' + formatTargetMonthsListPreview(sourceYM, rawCount);
+
+      if (!seqInfo) {
+        if (isNaN(rawCount) || rawCount < 2 || rawCount > 48) {
+          previewEl.textContent = 'Para dar sequência a um item novo, informe entre 2 e 48 parcelas (ex: 12).';
+          return;
+        }
+        const futureCount = rawCount - 1;
+        previewEl.textContent = `Mês atual: "${itemName} 1/${rawCount}" • Próximos ${futureCount} mês(es): 2/${rawCount} até ${rawCount}/${rawCount} (${formatTargetMonthsListPreview(sourceYM, futureCount)})`;
+        return;
+      }
+
+      if (isNaN(rawCount) || rawCount < 1 || rawCount > 48) {
+        previewEl.textContent = 'Informe entre 1 e 48 meses.';
+        return;
+      }
+      const maxRemaining = Math.max(0, seqInfo.total - seqInfo.cur);
+      if (maxRemaining <= 0) {
+        previewEl.textContent = `Parcela ${seqInfo.cur}/${seqInfo.total} já está na última parcela da sequência.`;
+        return;
+      }
+      const actualSteps = Math.min(rawCount, maxRemaining);
+      const firstNext = buildSequencedName(itemName, seqInfo, seqInfo.cur + 1, seqInfo.total);
+      const lastNext = buildSequencedName(itemName, seqInfo, seqInfo.cur + actualSteps, seqInfo.total);
+      previewEl.textContent = actualSteps === 1
+        ? `Próximo mês: "${firstNext}" (${formatTargetMonthsListPreview(sourceYM, 1)})`
+        : `Continuará de "${firstNext}" até "${lastNext}" (${formatTargetMonthsListPreview(sourceYM, actualSteps)})`;
     }
 
     function buildReplicatedItemId(srcId, kind, targetYM, existingList) {
@@ -4152,40 +4268,75 @@
       return attempt;
     }
 
-    function replicatePlanItemsToFutureMonths(sourceYM, itemsSpec, monthCount, duplicateMode = 'skip') {
-      const count = Math.min(24, Math.max(1, parseInt(monthCount, 10) || 1));
+    function replicatePlanItemsToFutureMonths(sourceYM, itemsSpec, monthCount, duplicateMode = 'skip', replicateStyle = 'recorrente', options = {}) {
+      const count = Math.min(48, Math.max(1, parseInt(monthCount, 10) || 1));
       const mode = duplicateMode === 'overwrite' ? 'overwrite' : 'skip';
+      const style = replicateStyle === 'sequencia' ? 'sequencia' : 'recorrente';
       const touchedMonths = new Set();
-      const targetMonths = [];
+      const targetMonthsSet = new Set();
       let createdCount = 0;
       let updatedCount = 0;
       let skippedCount = 0;
 
-      for (let offset = 1; offset <= count; offset++) {
-        const targetYM = addMonthsToYM(sourceYM, offset);
-        targetMonths.push(targetYM);
-        ensureMonthExists(targetYM);
-        const targetMonth = state.months[targetYM];
-        if (!Array.isArray(targetMonth.incomes)) targetMonth.incomes = [];
-        if (!Array.isArray(targetMonth.provisions)) targetMonth.provisions = [];
+      itemsSpec.forEach(({ kind, item }) => {
+        if (!item || !item.name) return;
+        const isIncome = kind === 'income';
+        const rawBaseName = String(item.name || '').trim();
+        const budgetedVal = +Number(item.budgeted || 0).toFixed(2);
+        const cleanKeywords = Array.isArray(item.keywords) && item.keywords.length
+          ? [...item.keywords]
+          : [rawBaseName.toLowerCase()];
+        const hasDueDay = item.dueDay !== undefined && item.dueDay !== null && item.dueDay !== '';
+        const dueDayVal = hasDueDay ? Math.min(31, Math.max(1, parseInt(item.dueDay, 10) || 1)) : null;
 
-        itemsSpec.forEach(({ kind, item }) => {
-          if (!item || !item.name) return;
-          const isIncome = kind === 'income';
+        let futureSteps = [];
+        if (style === 'sequencia') {
+          const seqInfo = parseSequenceFraction(rawBaseName);
+          if (!seqInfo) {
+            const totalSeq = Math.max(2, count);
+            item.name = buildSequencedName(rawBaseName, null, 1, totalSeq);
+            if (!Array.isArray(item.keywords) || !item.keywords.length) {
+              item.keywords = [...cleanKeywords];
+            }
+            touchedMonths.add(sourceYM);
+            for (let offset = 1; offset <= totalSeq - 1; offset++) {
+              futureSteps.push({
+                offset,
+                targetName: buildSequencedName(rawBaseName, null, offset + 1, totalSeq)
+              });
+            }
+          } else {
+            const desiredSteps = options.continueExistingFullCount ? count : Math.max(1, count - 1);
+            const maxRemaining = Math.max(0, seqInfo.total - seqInfo.cur);
+            const actualSteps = Math.min(desiredSteps, maxRemaining);
+            for (let offset = 1; offset <= actualSteps; offset++) {
+              futureSteps.push({
+                offset,
+                targetName: buildSequencedName(rawBaseName, seqInfo, seqInfo.cur + offset, seqInfo.total)
+              });
+            }
+          }
+        } else {
+          for (let offset = 1; offset <= count; offset++) {
+            futureSteps.push({ offset, targetName: rawBaseName });
+          }
+        }
+
+        futureSteps.forEach(({ offset, targetName }) => {
+          const targetYM = addMonthsToYM(sourceYM, offset);
+          targetMonthsSet.add(targetYM);
+          ensureMonthExists(targetYM);
+          const targetMonth = state.months[targetYM];
+          if (!Array.isArray(targetMonth.incomes)) targetMonth.incomes = [];
+          if (!Array.isArray(targetMonth.provisions)) targetMonth.provisions = [];
+
           const targetList = isIncome ? targetMonth.incomes : targetMonth.provisions;
-          const normItemName = normalizeStr(item.name);
+          const normTargetName = normalizeStr(targetName);
 
           const existing = targetList.find(x =>
             (item.id && x.id === item.id) ||
-            (normItemName && normalizeStr(x.name) === normItemName)
+            (normTargetName && normalizeStr(x.name) === normTargetName)
           );
-
-          const budgetedVal = +Number(item.budgeted || 0).toFixed(2);
-          const cleanKeywords = Array.isArray(item.keywords) && item.keywords.length
-            ? [...item.keywords]
-            : [String(item.name).toLowerCase()];
-          const hasDueDay = item.dueDay !== undefined && item.dueDay !== null && item.dueDay !== '';
-          const dueDayVal = hasDueDay ? Math.min(31, Math.max(1, parseInt(item.dueDay, 10) || 1)) : null;
 
           if (existing) {
             if (mode === 'skip') {
@@ -4193,10 +4344,10 @@
               return;
             }
             const alreadyExecuted = +(Number(existing.budgeted || 0) - Number(existing.remaining || 0)).toFixed(2);
-            existing.name = item.name;
+            existing.name = targetName;
             existing.budgeted = budgetedVal;
             existing.remaining = +(budgetedVal - alreadyExecuted).toFixed(2);
-            existing.keywords = cleanKeywords;
+            existing.keywords = [...cleanKeywords];
             if (dueDayVal !== null) existing.dueDay = dueDayVal;
             else delete existing.dueDay;
 
@@ -4213,10 +4364,10 @@
 
           const newItem = {
             id: buildReplicatedItemId(item.id, isIncome ? 'income' : 'provision', targetYM, targetList),
-            name: item.name,
+            name: targetName,
             budgeted: budgetedVal,
             remaining: budgetedVal,
-            keywords: cleanKeywords
+            keywords: [...cleanKeywords]
           };
           if (dueDayVal !== null) newItem.dueDay = dueDayVal;
           if (isIncome && item.target) newItem.target = item.target;
@@ -4229,14 +4380,14 @@
           createdCount += 1;
           touchedMonths.add(targetYM);
         });
-      }
+      });
 
       return {
         touchedMonths: Array.from(touchedMonths),
         createdCount,
         updatedCount,
         skippedCount,
-        targetMonths
+        targetMonths: Array.from(targetMonthsSet).sort()
       };
     }
 
@@ -4252,6 +4403,9 @@
       if (scopeEl) {
         scopeEl.value = (defaultScope === 'incomes' || defaultScope === 'both') ? defaultScope : 'provisions';
       }
+
+      const styleEl = document.getElementById('replicate-style');
+      if (styleEl) styleEl.value = 'recorrente';
 
       const dupEl = document.getElementById('replicate-duplicate-mode');
       if (dupEl) dupEl.value = 'skip';
@@ -4276,19 +4430,39 @@
 
     function setReplicateMonthsCount(count) {
       const input = document.getElementById('replicate-months-count');
-      if (input) input.value = String(Math.min(24, Math.max(1, parseInt(count, 10) || 1)));
+      if (input) input.value = String(Math.min(48, Math.max(1, parseInt(count, 10) || 1)));
       updateReplicateMonthsPreview();
     }
 
     function updateReplicateMonthsPreview() {
       const previewEl = document.getElementById('replicate-months-preview');
+      const lblEl = document.getElementById('lbl-replicate-months-count');
+      const style = document.getElementById('replicate-style')?.value === 'sequencia' ? 'sequencia' : 'recorrente';
       const rawCount = parseInt(document.getElementById('replicate-months-count')?.value || '', 10);
+
+      if (lblEl) {
+        lblEl.textContent = style === 'sequencia'
+          ? 'Total de parcelas na sequência (inclui o mês atual, 2–48)'
+          : 'Quantidade de próximos meses (1–48)';
+      }
+
       if (!previewEl) return;
-      if (isNaN(rawCount) || rawCount < 1 || rawCount > 24) {
-        previewEl.textContent = 'Informe uma quantidade válida entre 1 e 24 meses.';
+      const sourceYM = state.currentMonth || getSystemDefaultMonth();
+
+      if (style === 'sequencia') {
+        if (isNaN(rawCount) || rawCount < 2 || rawCount > 48) {
+          previewEl.textContent = 'No modo sequência, informe entre 2 e 48 parcelas (ex: 12).';
+          return;
+        }
+        const futureCount = rawCount - 1;
+        previewEl.textContent = `Mês atual recebe "1/${rawCount}" e os próximos ${futureCount} mês(es) recebem "2/${rawCount}" até "${rawCount}/${rawCount}" (${formatTargetMonthsListPreview(sourceYM, futureCount)}). Itens que já têm X/Y continuam de (X+1)/Y.`;
         return;
       }
-      const sourceYM = state.currentMonth || getSystemDefaultMonth();
+
+      if (isNaN(rawCount) || rawCount < 1 || rawCount > 48) {
+        previewEl.textContent = 'Informe uma quantidade válida entre 1 e 48 meses.';
+        return;
+      }
       previewEl.textContent = 'Meses de destino: ' + formatTargetMonthsListPreview(sourceYM, rawCount);
     }
 
@@ -4373,10 +4547,17 @@
       const monthData = state.months[sourceYM];
       if (!monthData) return;
 
+      const replicateStyle = document.getElementById('replicate-style')?.value === 'sequencia'
+        ? 'sequencia'
+        : 'recorrente';
+
       const monthCount = parseInt(document.getElementById('replicate-months-count')?.value || '', 10);
-      if (isNaN(monthCount) || monthCount < 1 || monthCount > 24) {
+      const minCount = replicateStyle === 'sequencia' ? 2 : 1;
+      if (isNaN(monthCount) || monthCount < minCount || monthCount > 48) {
         if (errEl) {
-          errEl.textContent = 'Informe uma quantidade de meses válida entre 1 e 24.';
+          errEl.textContent = minCount === 2
+            ? 'No modo sequência, informe o total de parcelas entre 2 e 48.'
+            : 'Informe uma quantidade de meses válida entre 1 e 48.';
           errEl.classList.remove('hidden');
         }
         return;
@@ -4403,11 +4584,11 @@
         return;
       }
 
-      const res = replicatePlanItemsToFutureMonths(sourceYM, selectedSpec, monthCount, duplicateMode);
+      const res = replicatePlanItemsToFutureMonths(sourceYM, selectedSpec, monthCount, duplicateMode, replicateStyle, { continueExistingFullCount: false });
       closeReplicateProvisionsModal();
 
       if (!res.touchedMonths.length) {
-        showFeedback(`ℹ️ Nenhum novo item criado: todos os ${selectedSpec.length} itens já existiam nos próximos ${monthCount} mês(es).`, 'info');
+        showFeedback(`ℹ️ Nenhum novo item criado: todos os ${selectedSpec.length} itens já existiam nos meses de destino.`, 'info');
         return;
       }
 
@@ -4415,11 +4596,13 @@
       if (res.createdCount > 0) parts.push(`${res.createdCount} criado(s)`);
       if (res.updatedCount > 0) parts.push(`${res.updatedCount} atualizado(s)`);
       if (res.skippedCount > 0) parts.push(`${res.skippedCount} ignorado(s)`);
-      const targetPreview = formatTargetMonthsListPreview(sourceYM, monthCount);
+      const futurePreviewCount = res.targetMonths.length || (replicateStyle === 'sequencia' ? Math.max(1, monthCount - 1) : monthCount);
+      const targetPreview = formatTargetMonthsListPreview(sourceYM, futurePreviewCount);
+      const modeLabel = replicateStyle === 'sequencia' ? 'Sequência concluída' : 'Replicação concluída';
 
       persistChanges(
         { monthsUpsert: buildMonthsUpsertMap(res.touchedMonths) },
-        `📋 Replicação concluída para ${targetPreview}: ${parts.join(', ')}!`
+        `📋 ${modeLabel} para ${targetPreview}: ${parts.join(', ')}!`
       );
     }
 
