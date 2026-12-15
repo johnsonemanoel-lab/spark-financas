@@ -574,6 +574,13 @@
               <option value="">⏮️ Meses Anteriores...</option>
             </select>
             <div id="active-months-buttons" class="flex items-center gap-1.5 flex-wrap"></div>
+            <select
+              id="future-months-select"
+              onchange="if(this.value) changeMonth(this.value)"
+              class="hidden bg-slate-900 border border-slate-700 text-sky-300 text-xs font-semibold rounded-xl px-2.5 py-1 focus:outline-none focus:border-sky-500 cursor-pointer"
+            >
+              <option value="">⏭️ Mais Meses...</option>
+            </select>
           </div>
 
           <button
@@ -979,9 +986,14 @@
               </h2>
               <p class="text-xs text-slate-400">Clique em qualquer card para editar orçamento, valor pendente ou palavras-chave</p>
             </div>
-            <button type="button" onclick="openPlanItemModal('provision', null)" class="text-xs bg-amber-600 hover:bg-amber-500 text-white keep-white-text px-3 py-1.5 rounded-lg font-semibold transition">
-              + Nova Provisão
-            </button>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" onclick="openReplicateProvisionsModal('provisions')" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 px-3 py-1.5 rounded-lg font-semibold transition">
+                📋 Replicar p/ Próximos Meses
+              </button>
+              <button type="button" onclick="openPlanItemModal('provision', null)" class="text-xs bg-amber-600 hover:bg-amber-500 text-white keep-white-text px-3 py-1.5 rounded-lg font-semibold transition">
+                + Nova Provisão
+              </button>
+            </div>
           </div>
 
           <div id="provisions-summary-bar" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -1016,9 +1028,14 @@
               </h2>
               <p class="text-xs text-slate-400">Acompanhe salário, 13º, aluguel, reembolsos e créditos de benefícios esperados no mês</p>
             </div>
-            <button type="button" onclick="openPlanItemModal('income', null)" class="text-xs bg-sky-600 hover:bg-sky-500 text-white keep-white-text px-3 py-1.5 rounded-lg font-semibold transition">
-              + Nova Previsão
-            </button>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" onclick="openReplicateProvisionsModal('incomes')" class="text-xs bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/40 px-3 py-1.5 rounded-lg font-semibold transition">
+                📋 Replicar p/ Próximos Meses
+              </button>
+              <button type="button" onclick="openPlanItemModal('income', null)" class="text-xs bg-sky-600 hover:bg-sky-500 text-white keep-white-text px-3 py-1.5 rounded-lg font-semibold transition">
+                + Nova Previsão
+              </button>
+            </div>
           </div>
           <div id="incomes-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </section>
@@ -1200,7 +1217,7 @@
                 <i class="fa-solid fa-calendar-day"></i> Saldo Previsto por Dia — <span id="daily-cf-month-label" class="text-white">Novembro/2026</span>
               </h3>
               <p class="text-[11px] text-slate-400">
-                Evolução diária combinando movimentações realizadas + entradas/saídas previstas + vencimentos de faturas. Clique em qualquer item previsto para ajustar o dia.
+                Evolução diária ancorada no saldo atual das contas bancárias + entradas/saídas previstas + vencimentos de faturas. Clique em qualquer item previsto para ajustar o dia.
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -1226,8 +1243,9 @@
           <!-- Mini-KPIs do Fluxo Diário -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <div class="bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2">
-              <div class="text-[10px] text-slate-400 uppercase">Saldo Inicial (Dia 01)</div>
+              <div id="daily-cf-start-label" class="text-[10px] text-slate-400 uppercase">Saldo Atual em Contas</div>
               <div id="daily-cf-start-val" class="text-sm font-bold text-white">R$ 0,00</div>
+              <div id="daily-cf-start-sub" class="text-[10px] text-slate-400 truncate"></div>
             </div>
             <div class="bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2">
               <div class="text-[10px] text-slate-400 uppercase">Entradas no Mês</div>
@@ -1485,6 +1503,35 @@
           <input id="plan-item-keywords" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-300" placeholder="Ex: aluguel, inquilino" />
         </div>
 
+        <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-3 space-y-2">
+          <label class="flex items-center gap-2 cursor-pointer text-xs font-semibold text-amber-300">
+            <input id="plan-item-replicate-check" type="checkbox" onchange="onPlanItemReplicateToggle()" class="rounded border-slate-600 bg-slate-800 text-emerald-500 focus:ring-emerald-500" />
+            <span>📋 Replicar este item para os próximos meses</span>
+          </label>
+          <div id="plan-item-replicate-options" class="hidden pt-1 space-y-2 border-t border-slate-800/80">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-end">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Quantidade de meses (1–24)</label>
+                <input id="plan-item-replicate-months" type="number" inputmode="numeric" min="1" max="24" value="3" oninput="updatePlanItemReplicatePreview()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+              </div>
+              <div class="flex items-center gap-1 flex-wrap">
+                <button type="button" onclick="setPlanItemReplicateMonths(1)" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">1m</button>
+                <button type="button" onclick="setPlanItemReplicateMonths(3)" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">3m</button>
+                <button type="button" onclick="setPlanItemReplicateMonths(6)" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">6m</button>
+                <button type="button" onclick="setPlanItemReplicateMonths(12)" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">12m</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Se já existir no mês destino</label>
+              <select id="plan-item-replicate-dup-mode" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                <option value="skip">Ignorar se já existir no mês destino</option>
+                <option value="overwrite">Atualizar valor/dia se já existir</option>
+              </select>
+            </div>
+            <p id="plan-item-replicate-preview" class="text-[11px] text-emerald-400"></p>
+          </div>
+        </div>
+
         <div id="plan-modal-error" class="hidden text-xs text-rose-300 bg-rose-950/70 border border-rose-800 rounded-lg p-2"></div>
 
         <div class="flex gap-2 pt-2">
@@ -1493,6 +1540,81 @@
           </button>
           <button type="button" onclick="savePlanItem()" class="keep-white-text flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-xl">
             Salvar Alterações
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal para Replicar Provisões e Previsões para os Próximos Meses -->
+  <div id="replicate-provisions-modal" class="fixed inset-0 bg-black/75 hidden items-center justify-center z-50 p-4">
+    <div class="glass rounded-2xl max-w-lg w-full p-5 border border-slate-700 max-h-[92vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="font-bold text-base">📋 Replicar para os Próximos Meses</h3>
+        <button type="button" onclick="closeReplicateProvisionsModal()" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div class="space-y-3 text-sm">
+        <div class="bg-slate-900/70 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+          <span class="text-slate-400">Mês de Origem:</span>
+          <strong id="replicate-source-month-label" class="text-emerald-400">Dezembro/2026</strong>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">O que replicar</label>
+            <select id="replicate-scope" onchange="renderReplicateItemsChecklist()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+              <option value="provisions">Apenas Provisões de Saídas</option>
+              <option value="incomes">Apenas Previsões de Receitas</option>
+              <option value="both">Provisões + Previsões de Receitas</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Se já existir no mês destino</label>
+            <select id="replicate-duplicate-mode" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+              <option value="skip">Ignorar se já existir (recomendado)</option>
+              <option value="overwrite">Atualizar valor orçado e dia previsto</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-3 space-y-2">
+          <div class="flex flex-wrap items-end justify-between gap-2">
+            <div class="flex-1 min-w-[140px]">
+              <label class="block text-xs text-slate-400 mb-1">Quantidade de próximos meses (1–24)</label>
+              <input id="replicate-months-count" type="number" inputmode="numeric" min="1" max="24" value="3" oninput="updateReplicateMonthsPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-sm text-white" />
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" onclick="setReplicateMonthsCount(1)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">1 mês</button>
+              <button type="button" onclick="setReplicateMonthsCount(3)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">3 meses</button>
+              <button type="button" onclick="setReplicateMonthsCount(6)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">6 meses</button>
+              <button type="button" onclick="setReplicateMonthsCount(12)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">12 meses</button>
+            </div>
+          </div>
+          <p id="replicate-months-preview" class="text-[11px] text-sky-300"></p>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-300">
+              Itens selecionados: <span id="replicate-selected-count" class="text-emerald-400 font-bold">0</span>
+            </span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="toggleAllReplicateItems(true)" class="text-[11px] text-emerald-400 hover:text-emerald-300 font-semibold">Selecionar todas</button>
+              <span class="text-slate-600">•</span>
+              <button type="button" onclick="toggleAllReplicateItems(false)" class="text-[11px] text-slate-400 hover:text-slate-200 font-semibold">Desmarcar todas</button>
+            </div>
+          </div>
+          <div id="replicate-items-list" class="max-h-56 overflow-y-auto space-y-1.5 pr-1"></div>
+        </div>
+
+        <div id="replicate-modal-error" class="hidden text-xs text-rose-300 bg-rose-950/70 border border-rose-800 rounded-lg p-2"></div>
+
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeReplicateProvisionsModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700">
+            Cancelar
+          </button>
+          <button type="button" onclick="executeReplicateProvisions()" class="keep-white-text flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-xl">
+            Replicar Agora
           </button>
         </div>
       </div>
@@ -1897,10 +2019,9 @@
     function getSystemDefaultMonth() {
       const now = new Date();
       const ym = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
-      if (MONTH_META[ym]) return ym;
-      const keys = Object.keys(MONTH_META).sort();
-      if (ym < keys[0]) return keys[0];
-      return keys[keys.length - 1];
+      if (ym < '2026-10') return '2026-10';
+      getMonthMeta(ym);
+      return ym;
     }
 
     const INITIAL_STATE = {
@@ -3456,8 +3577,16 @@
       }
 
       const btnContainer = document.getElementById('active-months-buttons');
+      const futureSelect = document.getElementById('future-months-select');
+      const buttonKeys = currentAndFutureKeys.length <= 6
+        ? currentAndFutureKeys
+        : currentAndFutureKeys.slice(0, 4);
+      const overflowKeys = currentAndFutureKeys.length <= 6
+        ? []
+        : currentAndFutureKeys.slice(4);
+
       let btnsHtml = '';
-      currentAndFutureKeys.forEach(k => {
+      buttonKeys.forEach(k => {
         const meta = getMonthMeta(k);
         const isCurrentSys = (k === sysMonth);
         const isSelected = (!showAllMonthsTx && activeMonth === k);
@@ -3470,6 +3599,24 @@
           </button>`;
       });
       btnContainer.innerHTML = btnsHtml;
+
+      if (futureSelect) {
+        if (overflowKeys.length > 0) {
+          futureSelect.classList.remove('hidden');
+          let fOpts = `<option value="">⏭️ Mais Meses (${overflowKeys.length})</option>`;
+          overflowKeys.forEach(k => {
+            const sel = (!showAllMonthsTx && activeMonth === k) ? 'selected' : '';
+            const meta = getMonthMeta(k);
+            fOpts += `<option value="${k}" ${sel}>📅 ${meta.label}</option>`;
+          });
+          futureSelect.innerHTML = fOpts;
+          futureSelect.className = (!showAllMonthsTx && overflowKeys.includes(activeMonth))
+            ? 'keep-white-text bg-emerald-600 text-white border border-emerald-500 text-xs font-bold rounded-xl px-2.5 py-1 cursor-pointer shadow'
+            : 'bg-slate-900 border border-slate-700 text-sky-300 text-xs font-semibold rounded-xl px-2.5 py-1 cursor-pointer';
+        } else {
+          futureSelect.classList.add('hidden');
+        }
+      }
 
       const btnAll = document.getElementById('btn-filter-all-months');
       const lblAll = document.getElementById('lbl-filter-all');
@@ -3806,6 +3953,16 @@
         document.getElementById('plan-item-target').value = 'mp_livre';
       }
 
+      const repCheck = document.getElementById('plan-item-replicate-check');
+      const repOpts = document.getElementById('plan-item-replicate-options');
+      const repMonths = document.getElementById('plan-item-replicate-months');
+      const repDup = document.getElementById('plan-item-replicate-dup-mode');
+      if (repCheck) repCheck.checked = false;
+      if (repOpts) repOpts.classList.add('hidden');
+      if (repMonths) repMonths.value = '3';
+      if (repDup) repDup.value = 'skip';
+      updatePlanItemReplicatePreview();
+
       updatePlanExecutedPreview();
       document.getElementById('plan-item-modal').classList.remove('hidden');
       document.getElementById('plan-item-modal').classList.add('flex');
@@ -3871,6 +4028,20 @@
       const monthData = state.months[activeMonthKey];
       const list = kind === 'income' ? monthData.incomes : monthData.provisions;
 
+      const repChecked = Boolean(document.getElementById('plan-item-replicate-check')?.checked);
+      let repMonths = 0;
+      let repDupMode = 'skip';
+      if (repChecked) {
+        repMonths = parseInt(document.getElementById('plan-item-replicate-months')?.value || '', 10);
+        if (isNaN(repMonths) || repMonths < 1 || repMonths > 24) {
+          errEl.textContent = 'Para replicar, informe uma quantidade de meses entre 1 e 24.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        repDupMode = document.getElementById('plan-item-replicate-dup-mode')?.value === 'overwrite' ? 'overwrite' : 'skip';
+      }
+
+      let savedItem = null;
       if (itemId) {
         const item = list.find(x => x.id === itemId);
         if (item) {
@@ -3881,22 +4052,374 @@
           if (dueDay !== null) item.dueDay = dueDay;
           else delete item.dueDay;
           if (kind === 'income') item.target = target;
+          savedItem = item;
         }
       } else {
         const newId = (kind === 'income' ? 'inc_' : 'prov_') + Date.now();
         const extraDue = dueDay !== null ? { dueDay } : {};
         if (kind === 'income') {
-          monthData.incomes.push({ id: newId, name, budgeted: +budgeted.toFixed(2), remaining: +remaining.toFixed(2), target, keywords, ...extraDue });
+          savedItem = { id: newId, name, budgeted: +budgeted.toFixed(2), remaining: +remaining.toFixed(2), target, keywords, ...extraDue };
+          monthData.incomes.push(savedItem);
         } else {
-          monthData.provisions.push({ id: newId, name, budgeted: +budgeted.toFixed(2), remaining: +remaining.toFixed(2), keywords, ...extraDue });
+          savedItem = { id: newId, name, budgeted: +budgeted.toFixed(2), remaining: +remaining.toFixed(2), keywords, ...extraDue };
+          monthData.provisions.push(savedItem);
         }
+      }
+
+      let touchedMonths = [activeMonthKey];
+      let repMsg = '';
+      if (repChecked && savedItem) {
+        const repRes = replicatePlanItemsToFutureMonths(
+          activeMonthKey,
+          [{ kind: kind === 'income' ? 'income' : 'provision', item: savedItem }],
+          repMonths,
+          repDupMode
+        );
+        touchedMonths = Array.from(new Set([activeMonthKey, ...repRes.touchedMonths]));
+        repMsg = ` • Replicado para ${repRes.createdCount + repRes.updatedCount} mês(es)${repRes.skippedCount > 0 ? ` (${repRes.skippedCount} já existente(s))` : ''}`;
       }
 
       closePlanItemModal();
       const dueMsg = dueDay !== null ? ` (dia previsto: ${String(dueDay).padStart(2, '0')})` : '';
       persistChanges(
-        { monthsUpsert: { [activeMonthKey]: monthData } },
-        `✏️ ${kind === 'income' ? 'Previsão de Entrada' : 'Provisão de Saída'} "${name}"${dueMsg} salva com sucesso!`
+        { monthsUpsert: buildMonthsUpsertMap(touchedMonths) },
+        `✏️ ${kind === 'income' ? 'Previsão de Entrada' : 'Provisão de Saída'} "${name}"${dueMsg} salva com sucesso!${repMsg}`
+      );
+    }
+
+    function formatTargetMonthsListPreview(sourceYM, monthCount) {
+      const count = Math.min(24, Math.max(1, parseInt(monthCount, 10) || 1));
+      const shorts = [];
+      for (let i = 1; i <= count; i++) {
+        const ym = addMonthsToYM(sourceYM, i);
+        shorts.push(getMonthMeta(ym).short);
+      }
+      if (shorts.length <= 6) {
+        return `${shorts.join(', ')} (${count} ${count === 1 ? 'mês' : 'meses'})`;
+      }
+      return `${shorts.slice(0, 4).join(', ')} ... ${shorts.slice(-2).join(', ')} (${count} meses)`;
+    }
+
+    function onPlanItemReplicateToggle() {
+      const checked = Boolean(document.getElementById('plan-item-replicate-check')?.checked);
+      const optsEl = document.getElementById('plan-item-replicate-options');
+      if (optsEl) optsEl.classList.toggle('hidden', !checked);
+      updatePlanItemReplicatePreview();
+    }
+
+    function setPlanItemReplicateMonths(count) {
+      const input = document.getElementById('plan-item-replicate-months');
+      if (input) input.value = String(Math.min(24, Math.max(1, parseInt(count, 10) || 1)));
+      updatePlanItemReplicatePreview();
+    }
+
+    function updatePlanItemReplicatePreview() {
+      const previewEl = document.getElementById('plan-item-replicate-preview');
+      const rawCount = parseInt(document.getElementById('plan-item-replicate-months')?.value || '', 10);
+      if (!previewEl) return;
+      if (isNaN(rawCount) || rawCount < 1 || rawCount > 24) {
+        previewEl.textContent = 'Informe entre 1 e 24 meses.';
+        return;
+      }
+      const sourceYM = state.currentMonth || getSystemDefaultMonth();
+      previewEl.textContent = 'Destino: ' + formatTargetMonthsListPreview(sourceYM, rawCount);
+    }
+
+    function buildReplicatedItemId(srcId, kind, targetYM, existingList) {
+      const ymCompact = String(targetYM || '').replace('-', '');
+      let candidate = String(srcId || '').trim();
+
+      if (kind === 'income' && candidate) {
+        const ptMatch = candidate.match(/^(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)_(.+)$/i);
+        const ymMatch = candidate.match(/^\d{6}_(.+)$/);
+        if (ptMatch) candidate = `${ymCompact}_${ptMatch[2]}`;
+        else if (ymMatch) candidate = `${ymCompact}_${ymMatch[1]}`;
+      }
+
+      if (!candidate) {
+        candidate = (kind === 'income' ? 'inc_' : 'prov_') + ymCompact + '_' + Math.random().toString(36).slice(2, 6);
+      }
+
+      const takenIds = new Set((existingList || []).map(x => String(x?.id || '')));
+      if (!takenIds.has(candidate)) return candidate;
+
+      let attempt = `${candidate}_${ymCompact}`;
+      let suffix = 1;
+      while (takenIds.has(attempt)) {
+        suffix += 1;
+        attempt = `${candidate}_${ymCompact}_${suffix}`;
+      }
+      return attempt;
+    }
+
+    function replicatePlanItemsToFutureMonths(sourceYM, itemsSpec, monthCount, duplicateMode = 'skip') {
+      const count = Math.min(24, Math.max(1, parseInt(monthCount, 10) || 1));
+      const mode = duplicateMode === 'overwrite' ? 'overwrite' : 'skip';
+      const touchedMonths = new Set();
+      const targetMonths = [];
+      let createdCount = 0;
+      let updatedCount = 0;
+      let skippedCount = 0;
+
+      for (let offset = 1; offset <= count; offset++) {
+        const targetYM = addMonthsToYM(sourceYM, offset);
+        targetMonths.push(targetYM);
+        ensureMonthExists(targetYM);
+        const targetMonth = state.months[targetYM];
+        if (!Array.isArray(targetMonth.incomes)) targetMonth.incomes = [];
+        if (!Array.isArray(targetMonth.provisions)) targetMonth.provisions = [];
+
+        itemsSpec.forEach(({ kind, item }) => {
+          if (!item || !item.name) return;
+          const isIncome = kind === 'income';
+          const targetList = isIncome ? targetMonth.incomes : targetMonth.provisions;
+          const normItemName = normalizeStr(item.name);
+
+          const existing = targetList.find(x =>
+            (item.id && x.id === item.id) ||
+            (normItemName && normalizeStr(x.name) === normItemName)
+          );
+
+          const budgetedVal = +Number(item.budgeted || 0).toFixed(2);
+          const cleanKeywords = Array.isArray(item.keywords) && item.keywords.length
+            ? [...item.keywords]
+            : [String(item.name).toLowerCase()];
+          const hasDueDay = item.dueDay !== undefined && item.dueDay !== null && item.dueDay !== '';
+          const dueDayVal = hasDueDay ? Math.min(31, Math.max(1, parseInt(item.dueDay, 10) || 1)) : null;
+
+          if (existing) {
+            if (mode === 'skip') {
+              skippedCount += 1;
+              return;
+            }
+            const alreadyExecuted = +(Number(existing.budgeted || 0) - Number(existing.remaining || 0)).toFixed(2);
+            existing.name = item.name;
+            existing.budgeted = budgetedVal;
+            existing.remaining = +(budgetedVal - alreadyExecuted).toFixed(2);
+            existing.keywords = cleanKeywords;
+            if (dueDayVal !== null) existing.dueDay = dueDayVal;
+            else delete existing.dueDay;
+
+            if (isIncome) {
+              if (item.target) existing.target = item.target;
+            } else {
+              if (item.coveredByReserve !== undefined) existing.coveredByReserve = Boolean(item.coveredByReserve);
+              if (item.reserveAccount) existing.reserveAccount = item.reserveAccount;
+            }
+            updatedCount += 1;
+            touchedMonths.add(targetYM);
+            return;
+          }
+
+          const newItem = {
+            id: buildReplicatedItemId(item.id, isIncome ? 'income' : 'provision', targetYM, targetList),
+            name: item.name,
+            budgeted: budgetedVal,
+            remaining: budgetedVal,
+            keywords: cleanKeywords
+          };
+          if (dueDayVal !== null) newItem.dueDay = dueDayVal;
+          if (isIncome && item.target) newItem.target = item.target;
+          if (!isIncome) {
+            if (item.coveredByReserve !== undefined) newItem.coveredByReserve = Boolean(item.coveredByReserve);
+            if (item.reserveAccount) newItem.reserveAccount = item.reserveAccount;
+          }
+
+          targetList.push(newItem);
+          createdCount += 1;
+          touchedMonths.add(targetYM);
+        });
+      }
+
+      return {
+        touchedMonths: Array.from(touchedMonths),
+        createdCount,
+        updatedCount,
+        skippedCount,
+        targetMonths
+      };
+    }
+
+    function openReplicateProvisionsModal(defaultScope) {
+      const sourceYM = state.currentMonth || getSystemDefaultMonth();
+      ensureMonthExists(sourceYM);
+      const monthData = state.months[sourceYM];
+
+      const srcLbl = document.getElementById('replicate-source-month-label');
+      if (srcLbl) srcLbl.textContent = monthData.label || getMonthMeta(sourceYM).label;
+
+      const scopeEl = document.getElementById('replicate-scope');
+      if (scopeEl) {
+        scopeEl.value = (defaultScope === 'incomes' || defaultScope === 'both') ? defaultScope : 'provisions';
+      }
+
+      const dupEl = document.getElementById('replicate-duplicate-mode');
+      if (dupEl) dupEl.value = 'skip';
+
+      const countEl = document.getElementById('replicate-months-count');
+      if (countEl) countEl.value = '3';
+
+      const errEl = document.getElementById('replicate-modal-error');
+      if (errEl) errEl.classList.add('hidden');
+
+      updateReplicateMonthsPreview();
+      renderReplicateItemsChecklist();
+
+      document.getElementById('replicate-provisions-modal').classList.remove('hidden');
+      document.getElementById('replicate-provisions-modal').classList.add('flex');
+    }
+
+    function closeReplicateProvisionsModal() {
+      document.getElementById('replicate-provisions-modal').classList.add('hidden');
+      document.getElementById('replicate-provisions-modal').classList.remove('flex');
+    }
+
+    function setReplicateMonthsCount(count) {
+      const input = document.getElementById('replicate-months-count');
+      if (input) input.value = String(Math.min(24, Math.max(1, parseInt(count, 10) || 1)));
+      updateReplicateMonthsPreview();
+    }
+
+    function updateReplicateMonthsPreview() {
+      const previewEl = document.getElementById('replicate-months-preview');
+      const rawCount = parseInt(document.getElementById('replicate-months-count')?.value || '', 10);
+      if (!previewEl) return;
+      if (isNaN(rawCount) || rawCount < 1 || rawCount > 24) {
+        previewEl.textContent = 'Informe uma quantidade válida entre 1 e 24 meses.';
+        return;
+      }
+      const sourceYM = state.currentMonth || getSystemDefaultMonth();
+      previewEl.textContent = 'Meses de destino: ' + formatTargetMonthsListPreview(sourceYM, rawCount);
+    }
+
+    function renderReplicateItemsChecklist() {
+      const sourceYM = state.currentMonth || getSystemDefaultMonth();
+      const monthData = state.months[sourceYM] || { incomes: [], provisions: [] };
+      const scope = document.getElementById('replicate-scope')?.value || 'provisions';
+      const listEl = document.getElementById('replicate-items-list');
+      if (!listEl) return;
+
+      const entries = [];
+      if (scope === 'provisions' || scope === 'both') {
+        (monthData.provisions || []).forEach(p => {
+          entries.push({ kind: 'provision', item: p });
+        });
+      }
+      if (scope === 'incomes' || scope === 'both') {
+        (monthData.incomes || []).forEach(inc => {
+          entries.push({ kind: 'income', item: inc });
+        });
+      }
+
+      if (!entries.length) {
+        listEl.innerHTML = '<p class="text-xs text-slate-500 py-4 text-center">Nenhum item cadastrado neste mês para a seleção atual.</p>';
+        updateReplicateSelectedCount();
+        return;
+      }
+
+      listEl.innerHTML = entries.map(({ kind, item }) => {
+        const isInc = kind === 'income';
+        const kindBadge = isInc
+          ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30 font-semibold">Receita</span>'
+          : '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold">Provisão</span>';
+        const dueBadge = item.dueDay
+          ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">📅 Dia ${String(item.dueDay).padStart(2, '0')}</span>`
+          : '';
+        return `
+          <label class="flex items-center justify-between gap-2 bg-slate-900/80 hover:bg-slate-800/80 border border-slate-800 rounded-xl px-3 py-2 cursor-pointer transition">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <input
+                type="checkbox"
+                checked
+                data-kind="${kind}"
+                data-id="${escapeHtml(item.id)}"
+                onchange="updateReplicateSelectedCount()"
+                class="replicate-item-cb rounded border-slate-600 bg-slate-800 text-emerald-500 focus:ring-emerald-500 shrink-0"
+              />
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-white truncate">${escapeHtml(item.name)}</div>
+                <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                  ${kindBadge}
+                  ${dueBadge}
+                </div>
+              </div>
+            </div>
+            <span class="text-xs font-bold ${isInc ? 'text-sky-300' : 'text-amber-300'} shrink-0">${formatBRL(item.budgeted)}</span>
+          </label>`;
+      }).join('');
+
+      updateReplicateSelectedCount();
+    }
+
+    function toggleAllReplicateItems(checked) {
+      document.querySelectorAll('.replicate-item-cb').forEach(cb => {
+        cb.checked = Boolean(checked);
+      });
+      updateReplicateSelectedCount();
+    }
+
+    function updateReplicateSelectedCount() {
+      const countEl = document.getElementById('replicate-selected-count');
+      if (!countEl) return;
+      const total = document.querySelectorAll('.replicate-item-cb:checked').length;
+      countEl.textContent = String(total);
+    }
+
+    function executeReplicateProvisions() {
+      const errEl = document.getElementById('replicate-modal-error');
+      if (errEl) errEl.classList.add('hidden');
+
+      const sourceYM = state.currentMonth || getSystemDefaultMonth();
+      const monthData = state.months[sourceYM];
+      if (!monthData) return;
+
+      const monthCount = parseInt(document.getElementById('replicate-months-count')?.value || '', 10);
+      if (isNaN(monthCount) || monthCount < 1 || monthCount > 24) {
+        if (errEl) {
+          errEl.textContent = 'Informe uma quantidade de meses válida entre 1 e 24.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      const duplicateMode = document.getElementById('replicate-duplicate-mode')?.value === 'overwrite'
+        ? 'overwrite'
+        : 'skip';
+
+      const selectedSpec = [];
+      document.querySelectorAll('.replicate-item-cb:checked').forEach(cb => {
+        const kind = cb.getAttribute('data-kind');
+        const id = cb.getAttribute('data-id');
+        const srcList = kind === 'income' ? monthData.incomes : monthData.provisions;
+        const found = (srcList || []).find(x => String(x.id) === String(id));
+        if (found) selectedSpec.push({ kind, item: found });
+      });
+
+      if (!selectedSpec.length) {
+        if (errEl) {
+          errEl.textContent = 'Selecione pelo menos uma provisão ou previsão para replicar.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      const res = replicatePlanItemsToFutureMonths(sourceYM, selectedSpec, monthCount, duplicateMode);
+      closeReplicateProvisionsModal();
+
+      if (!res.touchedMonths.length) {
+        showFeedback(`ℹ️ Nenhum novo item criado: todos os ${selectedSpec.length} itens já existiam nos próximos ${monthCount} mês(es).`, 'info');
+        return;
+      }
+
+      const parts = [];
+      if (res.createdCount > 0) parts.push(`${res.createdCount} criado(s)`);
+      if (res.updatedCount > 0) parts.push(`${res.updatedCount} atualizado(s)`);
+      if (res.skippedCount > 0) parts.push(`${res.skippedCount} ignorado(s)`);
+      const targetPreview = formatTargetMonthsListPreview(sourceYM, monthCount);
+
+      persistChanges(
+        { monthsUpsert: buildMonthsUpsertMap(res.touchedMonths) },
+        `📋 Replicação concluída para ${targetPreview}: ${parts.join(', ')}!`
       );
     }
 
@@ -4291,7 +4814,7 @@
 
       const freeBalance = (state.accounts.itau?.balance || 0) + (state.accounts.mp_livre?.balance || 0) + (state.accounts.especie?.balance || 0);
       const reservesBalance = (state.accounts.res_oferta?.balance || 0) + (state.accounts.res_lifegroup?.balance || 0);
-      const ownTotal = freeBalance + reservesBalance;
+      const ownTotal = getCashAccountsTotal();
 
       const isBenefitTarget = (t) => t === 'flash' || t === 'vr';
       const pendingInCash = monthData.incomes.filter(i => !isBenefitTarget(i.target)).reduce((a, i) => a + Math.max(0, i.remaining), 0);
@@ -4697,6 +5220,20 @@
     let dailyCashflowCarryOver = true;
 
     const CASH_ACCOUNT_KEYS = new Set(['mp_livre', 'itau', 'especie', 'res_oferta', 'res_lifegroup']);
+
+    function isCashAccountKey(accKey) {
+      if (!accKey) return false;
+      if (CASH_ACCOUNT_KEYS.has(accKey)) return true;
+      const acc = state.accounts?.[accKey];
+      return !!(acc && (acc.type === 'free' || acc.type === 'reserve'));
+    }
+
+    function getCashAccountsTotal() {
+      return +Object.entries(state.accounts || {})
+        .filter(([k]) => isCashAccountKey(k))
+        .reduce((sum, [, acc]) => sum + Number(acc?.balance || 0), 0)
+        .toFixed(2);
+    }
     const WEEKDAY_SHORT_PT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
     function escapeHtml(str) {
@@ -4869,6 +5406,9 @@
       const isPastMonth = activeMonthKey < sysMonth;
       const monthData = state.months[activeMonthKey] || { label: activeMonthKey, incomes: [], provisions: [] };
       const isBenefitTarget = (t) => t === 'flash' || t === 'vr';
+      const bankBalanceNow = Object.keys(state.accounts || {}).length
+        ? getCashAccountsTotal()
+        : +Number(ownTotal || 0).toFixed(2);
 
       const dayBuckets = {};
       for (let d = 1; d <= daysInMonth; d++) {
@@ -4876,20 +5416,26 @@
           day: d,
           inflows: [],
           outflows: [],
+          realizedIn: 0,
+          realizedOut: 0,
+          plannedIn: 0,
+          plannedOut: 0,
           totalIn: 0,
           totalOut: 0,
+          bankAnchorBalance: null,
           endBalance: 0
         };
       }
 
-      let realizedNet = 0;
+      let realizedNetUpToToday = 0;
       const monthTxs = (state.transactions || []).filter(tx => (tx.month || '2026-10') === activeMonthKey);
       monthTxs.forEach(tx => {
-        if (!CASH_ACCOUNT_KEYS.has(tx.accountKey)) return;
+        if (!isCashAccountKey(tx.accountKey)) return;
         const amt = Number(tx.amount || 0);
         if (!(amt > 0)) return;
         const d = Math.min(daysInMonth, Math.max(1, getDayFromBRDate(tx.date)));
         const accLabel = state.accounts[tx.accountKey]?.name || tx.account || '';
+        const alreadyInBankBalance = (isCurrentMonth && d > todayDay) || (isFutureMonth && dailyCashflowCarryOver);
         const item = {
           kind: 'realized',
           txId: tx.id,
@@ -4898,25 +5444,32 @@
             ? `Baixa Fatura (${accLabel})`
             : `${tx.category || 'Avulso'} • ${accLabel}`,
           amount: +amt.toFixed(2),
-          isInvoicePayment: Boolean(tx.isInvoicePayment || tx.type === 'pagamento_fatura')
+          isInvoicePayment: Boolean(tx.isInvoicePayment || tx.type === 'pagamento_fatura'),
+          alreadyInBankBalance
         };
 
         if (tx.type === 'entrada') {
           dayBuckets[d].inflows.push(item);
+          dayBuckets[d].realizedIn = +(dayBuckets[d].realizedIn + amt).toFixed(2);
           dayBuckets[d].totalIn = +(dayBuckets[d].totalIn + amt).toFixed(2);
-          realizedNet = +(realizedNet + amt).toFixed(2);
+          if (isCurrentMonth && d <= todayDay) {
+            realizedNetUpToToday = +(realizedNetUpToToday + amt).toFixed(2);
+          }
         } else {
           dayBuckets[d].outflows.push(item);
+          dayBuckets[d].realizedOut = +(dayBuckets[d].realizedOut + amt).toFixed(2);
           dayBuckets[d].totalOut = +(dayBuckets[d].totalOut + amt).toFixed(2);
-          realizedNet = +(realizedNet - amt).toFixed(2);
+          if (isCurrentMonth && d <= todayDay) {
+            realizedNetUpToToday = +(realizedNetUpToToday - amt).toFixed(2);
+          }
         }
       });
 
       let openingBalance = 0;
       if (isCurrentMonth) {
-        openingBalance = +(ownTotal - realizedNet).toFixed(2);
+        openingBalance = +(bankBalanceNow - realizedNetUpToToday).toFixed(2);
       } else if (isFutureMonth && dailyCashflowCarryOver) {
-        openingBalance = computeCarryOverOpeningBalance(activeMonthKey, sysMonth, ownTotal);
+        openingBalance = computeCarryOverOpeningBalance(activeMonthKey, sysMonth, bankBalanceNow);
       }
 
       if (!isPastMonth) {
@@ -4925,11 +5478,9 @@
           const rem = Math.max(0, Number(inc.remaining || 0));
           if (rem <= 0.009) return;
           const resolved = resolvePlanItemDay(inc, 'income', activeMonthKey);
-          const effectiveDay = (isCurrentMonth && resolved.source !== 'manual')
-            ? Math.min(daysInMonth, Math.max(resolved.day, todayDay))
-            : resolved.day;
-          const shiftedNote = (isCurrentMonth && resolved.source !== 'manual' && effectiveDay > resolved.day)
-            ? ` (prev. dia ${String(resolved.day).padStart(2, '0')})`
+          const effectiveDay = (isCurrentMonth && resolved.day < todayDay) ? todayDay : resolved.day;
+          const shiftedNote = (isCurrentMonth && resolved.day < todayDay)
+            ? ` (em aberto • prev. dia ${String(resolved.day).padStart(2, '0')})`
             : '';
           dayBuckets[effectiveDay].inflows.push({
             kind: 'planned_income',
@@ -4938,6 +5489,7 @@
             shiftedNote,
             amount: +rem.toFixed(2)
           });
+          dayBuckets[effectiveDay].plannedIn = +(dayBuckets[effectiveDay].plannedIn + rem).toFixed(2);
           dayBuckets[effectiveDay].totalIn = +(dayBuckets[effectiveDay].totalIn + rem).toFixed(2);
         });
 
@@ -4945,11 +5497,9 @@
           const rem = Math.max(0, Number(prov.remaining || 0));
           if (rem <= 0.009) return;
           const resolved = resolvePlanItemDay(prov, 'provision', activeMonthKey);
-          const effectiveDay = (isCurrentMonth && resolved.source !== 'manual')
-            ? Math.min(daysInMonth, Math.max(resolved.day, todayDay))
-            : resolved.day;
-          const shiftedNote = (isCurrentMonth && resolved.source !== 'manual' && effectiveDay > resolved.day)
-            ? ` (prev. dia ${String(resolved.day).padStart(2, '0')})`
+          const effectiveDay = (isCurrentMonth && resolved.day < todayDay) ? todayDay : resolved.day;
+          const shiftedNote = (isCurrentMonth && resolved.day < todayDay)
+            ? ` (em aberto • prev. dia ${String(resolved.day).padStart(2, '0')})`
             : '';
           dayBuckets[effectiveDay].outflows.push({
             kind: 'planned_provision',
@@ -4958,15 +5508,14 @@
             shiftedNote,
             amount: +rem.toFixed(2)
           });
+          dayBuckets[effectiveDay].plannedOut = +(dayBuckets[effectiveDay].plannedOut + rem).toFixed(2);
           dayBuckets[effectiveDay].totalOut = +(dayBuckets[effectiveDay].totalOut + rem).toFixed(2);
         });
 
         getUnpaidInvoicesByCardForMonth(activeMonthKey, sysMonth).forEach(cardInv => {
           const rawDay = Math.min(daysInMonth, Math.max(1, cardInv.dueDay));
           const effectiveDay = isCurrentMonth ? Math.min(daysInMonth, Math.max(rawDay, todayDay)) : rawDay;
-          const shiftedNote = (isCurrentMonth && effectiveDay > rawDay)
-            ? ` • venc. dia ${String(rawDay).padStart(2, '0')}`
-            : ` • venc. dia ${String(rawDay).padStart(2, '0')}`;
+          const shiftedNote = ` • venc. dia ${String(rawDay).padStart(2, '0')}`;
           dayBuckets[effectiveDay].outflows.push({
             kind: 'planned_card',
             cardKey: cardInv.cardKey,
@@ -4974,6 +5523,7 @@
             sublabel: `Cartão de Crédito${shiftedNote}`,
             amount: cardInv.amount
           });
+          dayBuckets[effectiveDay].plannedOut = +(dayBuckets[effectiveDay].plannedOut + cardInv.amount).toFixed(2);
           dayBuckets[effectiveDay].totalOut = +(dayBuckets[effectiveDay].totalOut + cardInv.amount).toFixed(2);
         });
       }
@@ -4986,7 +5536,24 @@
 
       for (let d = 1; d <= daysInMonth; d++) {
         const bucket = dayBuckets[d];
-        running = +(running + bucket.totalIn - bucket.totalOut).toFixed(2);
+        if (isCurrentMonth) {
+          if (d < todayDay) {
+            running = +(running + bucket.realizedIn - bucket.realizedOut).toFixed(2);
+          } else if (d === todayDay) {
+            bucket.bankAnchorBalance = bankBalanceNow;
+            running = +(bankBalanceNow + bucket.plannedIn - bucket.plannedOut).toFixed(2);
+          } else {
+            running = +(running + bucket.plannedIn - bucket.plannedOut).toFixed(2);
+          }
+        } else if (isFutureMonth) {
+          if (dailyCashflowCarryOver) {
+            running = +(running + bucket.plannedIn - bucket.plannedOut).toFixed(2);
+          } else {
+            running = +(running + bucket.totalIn - bucket.totalOut).toFixed(2);
+          }
+        } else {
+          running = +(running + bucket.realizedIn - bucket.realizedOut).toFixed(2);
+        }
         bucket.endBalance = running;
         totalInMonth = +(totalInMonth + bucket.totalIn).toFixed(2);
         totalOutMonth = +(totalOutMonth + bucket.totalOut).toFixed(2);
@@ -5004,6 +5571,7 @@
         isCurrentMonth,
         isFutureMonth,
         isPastMonth,
+        currentBankBalance: bankBalanceNow,
         openingBalance,
         closingBalance: running,
         totalInMonth,
@@ -5034,16 +5602,41 @@
       if (btnCarryOn) btnCarryOn.className = dailyCashflowCarryOver ? activeCarryCls : idlePillCls;
       if (btnCarryOff) btnCarryOff.className = !dailyCashflowCarryOver ? activeCarryCls : idlePillCls;
 
+      const startLblEl = document.getElementById('daily-cf-start-label');
       const startEl = document.getElementById('daily-cf-start-val');
+      const startSubEl = document.getElementById('daily-cf-start-sub');
       const inEl = document.getElementById('daily-cf-in-val');
       const outEl = document.getElementById('daily-cf-out-val');
       const minEl = document.getElementById('daily-cf-min-val');
       const minSubEl = document.getElementById('daily-cf-min-sub');
 
-      if (startEl) {
-        startEl.textContent = formatBRL(cf.openingBalance);
-        startEl.className = `text-sm font-bold ${cf.openingBalance < 0 ? 'text-rose-400' : 'text-white'}`;
+      if (cf.isCurrentMonth) {
+        if (startLblEl) startLblEl.textContent = 'Saldo Atual em Contas (Hoje)';
+        if (startEl) {
+          startEl.textContent = formatBRL(cf.currentBankBalance);
+          startEl.className = `text-sm font-bold ${cf.currentBankBalance < 0 ? 'text-rose-400' : 'text-white'}`;
+        }
+        if (startSubEl) startSubEl.textContent = `Início do mês (dia 01): ${formatBRL(cf.openingBalance)}`;
+      } else if (cf.isFutureMonth) {
+        if (startLblEl) startLblEl.textContent = 'Saldo Inicial (Dia 01)';
+        if (startEl) {
+          startEl.textContent = formatBRL(cf.openingBalance);
+          startEl.className = `text-sm font-bold ${cf.openingBalance < 0 ? 'text-rose-400' : 'text-white'}`;
+        }
+        if (startSubEl) {
+          startSubEl.textContent = dailyCashflowCarryOver
+            ? `Baseado nas contas hoje (${formatBRL(cf.currentBankBalance)})`
+            : 'Visão isolada do mês';
+        }
+      } else {
+        if (startLblEl) startLblEl.textContent = 'Saldo Inicial (Dia 01)';
+        if (startEl) {
+          startEl.textContent = formatBRL(0);
+          startEl.className = 'text-sm font-bold text-white';
+        }
+        if (startSubEl) startSubEl.textContent = 'Mês encerrado (apenas realizados)';
       }
+
       if (inEl) inEl.textContent = `+${formatBRL(cf.totalInMonth)}`;
       if (outEl) outEl.textContent = `-${formatBRL(cf.totalOutMonth)}`;
       if (minEl) {
@@ -5170,7 +5763,9 @@
               ? `onclick="openPlanItemModal('income', '${escapeHtml(ev.itemId)}')" title="Clique para editar valor ou dia previsto"`
               : (ev.txId ? `onclick="openEditTransactionModal('${escapeHtml(ev.txId)}')" title="Clique para editar data ou valor do lançamento"` : '');
             const cursorCls = (isPlanned || ev.txId) ? 'cursor-pointer hover:brightness-110' : '';
-            const tag = ev.kind === 'realized' ? 'Realizado' : 'Previsto ✏️';
+            const tag = ev.kind === 'realized'
+              ? (ev.alreadyInBankBalance ? 'Já no saldo' : 'Realizado')
+              : 'Previsto ✏️';
             const shifted = ev.shiftedNote ? `<span class="text-[9px] opacity-75">${escapeHtml(ev.shiftedNote)}</span>` : '';
             return `
               <div ${clickAttr} class="${cursorCls} inline-flex items-center gap-1.5 text-[11px] px-2 py-1 rounded-lg bg-emerald-950/80 border border-emerald-700/50 text-emerald-300">
@@ -5185,7 +5780,7 @@
             let clickAttr = ev.txId ? `onclick="openEditTransactionModal('${escapeHtml(ev.txId)}')" title="Clique para editar data ou valor do lançamento"` : '';
             let cursorCls = ev.txId ? 'cursor-pointer hover:brightness-110' : '';
             let pillCls = 'bg-rose-950/80 border-rose-700/50 text-rose-300';
-            let tag = 'Realizado';
+            let tag = ev.alreadyInBankBalance ? 'Já no saldo' : 'Realizado';
             const shifted = ev.shiftedNote ? `<span class="text-[9px] opacity-75">${escapeHtml(ev.shiftedNote)}</span>` : '';
 
             if (ev.kind === 'planned_provision' && ev.itemId) {
@@ -5200,7 +5795,7 @@
               tag = 'Fatura ✏️';
             } else if (ev.isInvoicePayment) {
               pillCls = 'daily-cf-pill-sky bg-sky-950/70 border-sky-700/50 text-sky-300';
-              tag = 'Pago';
+              tag = ev.alreadyInBankBalance ? 'Já no saldo' : 'Pago';
             }
 
             return `
@@ -5216,12 +5811,17 @@
             ? `<div class="flex flex-wrap gap-1.5 mt-2 pt-2 border-t border-slate-800/80">${inflowPills}${outflowPills}</div>`
             : `<div class="text-[11px] text-slate-500 mt-1">Sem movimentações ou previsões neste dia.</div>`;
 
+          const todayBankBadge = isToday
+            ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">🏦 Em contas agora: ${formatBRL(cf.currentBankBalance)}</span>`
+            : '';
+
           return `
             <div class="rounded-xl border ${borderCls} p-3 transition">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="text-xs font-bold text-white">${dayLabel}</span>
                   ${isToday ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">HOJE</span>' : ''}
+                  ${todayBankBadge}
                   ${d.totalIn > 0 ? `<span class="text-[11px] font-semibold text-emerald-400">+${formatBRL(d.totalIn)}</span>` : ''}
                   ${d.totalOut > 0 ? `<span class="text-[11px] font-semibold text-rose-400">-${formatBRL(d.totalOut)}</span>` : ''}
                 </div>
@@ -6430,6 +7030,17 @@
       savePlanItem,
       deletePlanItem,
       updatePlanExecutedPreview,
+      onPlanItemReplicateToggle,
+      setPlanItemReplicateMonths,
+      updatePlanItemReplicatePreview,
+      openReplicateProvisionsModal,
+      closeReplicateProvisionsModal,
+      setReplicateMonthsCount,
+      updateReplicateMonthsPreview,
+      renderReplicateItemsChecklist,
+      toggleAllReplicateItems,
+      updateReplicateSelectedCount,
+      executeReplicateProvisions,
       openNewCardModal,
       editAccountBalance,
       closeBalanceModal,
