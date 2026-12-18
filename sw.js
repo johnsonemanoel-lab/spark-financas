@@ -1,4 +1,4 @@
-const CACHE_NAME = 'spark-financas-v6';
+const CACHE_NAME = 'spark-financas-v7';
 
 const PRECACHE_ASSETS = [
   './',

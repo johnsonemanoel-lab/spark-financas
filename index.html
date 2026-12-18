@@ -1340,9 +1340,27 @@
             </div>
 
             <div class="glass rounded-2xl p-5 space-y-3">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-                <i class="fa-solid fa-calendar-check"></i> Comparativo Mensal (Entradas x Orçado x Cartão)
-              </h3>
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                    <i class="fa-solid fa-calendar-check"></i> Comparativo Mensal (Entradas x Orçado x Cartão)
+                  </h3>
+                  <p id="monthly-comp-subtitle" class="text-[11px] text-slate-400 mt-0.5">
+                    Saldo final projetado acumulado a partir das contas bancárias atuais.
+                  </p>
+                </div>
+                <div class="flex items-center gap-1 bg-slate-900/90 border border-slate-800 rounded-xl p-1 flex-wrap">
+                  <button type="button" id="monthly-comp-mode-accumulated" onclick="setMonthlyComparisonMode('projected_accumulated')" class="keep-white-text px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-600 text-white transition">
+                    Saldo Acumulado
+                  </button>
+                  <button type="button" id="monthly-comp-mode-month" onclick="setMonthlyComparisonMode('projected_month')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-300 hover:text-white transition">
+                    Apenas do Mês
+                  </button>
+                  <button type="button" id="monthly-comp-mode-budgeted" onclick="setMonthlyComparisonMode('budgeted')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-300 hover:text-white transition">
+                    Orçado
+                  </button>
+                </div>
+              </div>
               <div id="analytics-monthly-comparison" class="space-y-2 text-xs"></div>
             </div>
           </div>
@@ -5401,6 +5419,7 @@
     let chartDailyCashflowInstance = null;
     let dailyCashflowViewMode = 'active_days';
     let dailyCashflowCarryOver = true;
+    let monthlyComparisonMode = 'projected_accumulated'; // 'projected_accumulated' | 'projected_month' | 'budgeted'
 
     const CASH_ACCOUNT_KEYS = new Set(['mp_livre', 'itau', 'especie', 'res_oferta', 'res_lifegroup']);
 
@@ -5435,6 +5454,15 @@
 
     function setDailyCashflowCarryOver(enabled) {
       dailyCashflowCarryOver = Boolean(enabled);
+      renderAll();
+    }
+
+    function setMonthlyComparisonMode(mode) {
+      if (mode === 'projected_month' || mode === 'budgeted' || mode === 'projected_accumulated') {
+        monthlyComparisonMode = mode;
+      } else {
+        monthlyComparisonMode = 'projected_accumulated';
+      }
       renderAll();
     }
 
@@ -5580,13 +5608,16 @@
       return running;
     }
 
-    function buildDailyCashflow(activeMonthKey, ownTotal) {
+    function buildDailyCashflow(activeMonthKey, ownTotal, options = {}) {
       const daysInMonth = getDaysInMonth(activeMonthKey);
       const sysMonth = getSystemDefaultMonth();
       const todayDay = Math.min(daysInMonth, new Date().getDate());
       const isCurrentMonth = activeMonthKey === sysMonth;
       const isFutureMonth = activeMonthKey > sysMonth;
       const isPastMonth = activeMonthKey < sysMonth;
+      const useCarryOver = (options && options.carryOver !== undefined)
+        ? Boolean(options.carryOver)
+        : dailyCashflowCarryOver;
       const monthData = state.months[activeMonthKey] || { label: activeMonthKey, incomes: [], provisions: [] };
       const isBenefitTarget = (t) => t === 'flash' || t === 'vr';
       const bankBalanceNow = Object.keys(state.accounts || {}).length
@@ -5618,7 +5649,7 @@
         if (!(amt > 0)) return;
         const d = Math.min(daysInMonth, Math.max(1, getDayFromBRDate(tx.date)));
         const accLabel = state.accounts[tx.accountKey]?.name || tx.account || '';
-        const alreadyInBankBalance = (isCurrentMonth && d > todayDay) || (isFutureMonth && dailyCashflowCarryOver);
+        const alreadyInBankBalance = (isCurrentMonth && d > todayDay) || (isFutureMonth && useCarryOver);
         const item = {
           kind: 'realized',
           txId: tx.id,
@@ -5651,7 +5682,7 @@
       let openingBalance = 0;
       if (isCurrentMonth) {
         openingBalance = +(bankBalanceNow - realizedNetUpToToday).toFixed(2);
-      } else if (isFutureMonth && dailyCashflowCarryOver) {
+      } else if (isFutureMonth && useCarryOver) {
         openingBalance = computeCarryOverOpeningBalance(activeMonthKey, sysMonth, bankBalanceNow);
       }
 
@@ -5729,7 +5760,7 @@
             running = +(running + bucket.plannedIn - bucket.plannedOut).toFixed(2);
           }
         } else if (isFutureMonth) {
-          if (dailyCashflowCarryOver) {
+          if (useCarryOver) {
             running = +(running + bucket.plannedIn - bucket.plannedOut).toFixed(2);
           } else {
             running = +(running + bucket.totalIn - bucket.totalOut).toFixed(2);
@@ -5761,6 +5792,31 @@
         totalOutMonth,
         minDay: minDay || { day: 1, endBalance: openingBalance },
         days
+      };
+    }
+
+    function getMonthlyComparisonMetrics(ym, sysMonth, ownTotal) {
+      const mObj = state.months[ym] || { incomes: [], provisions: [] };
+      const incCash = (mObj.incomes || [])
+        .filter(i => i.target !== 'vr' && i.target !== 'flash')
+        .reduce((a, i) => a + Number(i.budgeted || 0), 0);
+      const provTotal = (mObj.provisions || [])
+        .reduce((a, p) => a + Number(p.budgeted || 0), 0);
+      const ccMonth = getMonthCreditCardSpend(ym);
+      const budgetedBalance = +(incCash - provTotal).toFixed(2);
+      const projectedAccumulated = buildDailyCashflow(ym, ownTotal, { carryOver: true }).closingBalance;
+      const projectedMonth = buildDailyCashflow(ym, ownTotal, { carryOver: false }).closingBalance;
+      return {
+        ym,
+        incCash: +incCash.toFixed(2),
+        provTotal: +provTotal.toFixed(2),
+        ccMonth: +ccMonth.toFixed(2),
+        budgetedBalance,
+        projectedAccumulated,
+        projectedMonth,
+        isPast: ym < sysMonth,
+        isCurrent: ym === sysMonth,
+        isFuture: ym > sysMonth
       };
     }
 
@@ -6339,29 +6395,64 @@
       }
 
       // Renderiza Comparativo Mensal (Out/26 a Jan/27+)
+      const compSubtitleEl = document.getElementById('monthly-comp-subtitle');
+      const btnCompAcc = document.getElementById('monthly-comp-mode-accumulated');
+      const btnCompMonth = document.getElementById('monthly-comp-mode-month');
+      const btnCompBudget = document.getElementById('monthly-comp-mode-budgeted');
+      const activeProjectedCls = 'keep-white-text px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-600 text-white transition';
+      const activeBudgetedCls = 'keep-white-text px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-600 text-white transition';
+      const idleCompCls = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-300 hover:text-white transition';
+
+      if (btnCompAcc) btnCompAcc.className = monthlyComparisonMode === 'projected_accumulated' ? activeProjectedCls : idleCompCls;
+      if (btnCompMonth) btnCompMonth.className = monthlyComparisonMode === 'projected_month' ? activeProjectedCls : idleCompCls;
+      if (btnCompBudget) btnCompBudget.className = monthlyComparisonMode === 'budgeted' ? activeBudgetedCls : idleCompCls;
+
+      if (compSubtitleEl) {
+        if (monthlyComparisonMode === 'projected_accumulated') {
+          compSubtitleEl.textContent = 'Saldo final projetado acumulado (igual ao gráfico diário, carregando o saldo previsto mês a mês a partir das contas atuais).';
+        } else if (monthlyComparisonMode === 'projected_month') {
+          compSubtitleEl.textContent = 'Saldo final projetado isolado de cada mês (igual ao modo "Apenas do Mês" do gráfico diário).';
+        } else {
+          compSubtitleEl.textContent = 'Comparativo simples do planejamento mensal (Entradas previstas − Total orçado).';
+        }
+      }
+
       const compEl = document.getElementById('analytics-monthly-comparison');
       if (compEl) {
+        const sysMonth = getSystemDefaultMonth();
         let compHtml = '';
         Object.keys(state.months).sort().forEach(ym => {
-          const mObj = state.months[ym];
           const meta = getMonthMeta(ym);
-          const incCash = mObj.incomes.filter(i => i.target !== 'vr' && i.target !== 'flash').reduce((a, i) => a + Number(i.budgeted || 0), 0);
-          const provTotal = mObj.provisions.reduce((a, p) => a + Number(p.budgeted || 0), 0);
-          const ccMonth = getMonthCreditCardSpend(ym);
-          const netMonth = incCash - provTotal;
+          const metrics = getMonthlyComparisonMetrics(ym, sysMonth, ownTotal);
           const isCur = (ym === activeMonthKey);
 
+          let displayBalance = metrics.projectedAccumulated;
+          let balanceLabel = metrics.isPast ? 'Realizado:' : 'Saldo Acum.:';
+          if (monthlyComparisonMode === 'projected_month') {
+            displayBalance = metrics.projectedMonth;
+            balanceLabel = metrics.isPast ? 'Realizado:' : 'Saldo Mês:';
+          } else if (monthlyComparisonMode === 'budgeted') {
+            displayBalance = metrics.budgetedBalance;
+            balanceLabel = 'Saldo Orç.:';
+          }
+
+          const rowTooltip = `Acumulado: ${formatBRL(metrics.projectedAccumulated)} | Apenas do Mês: ${formatBRL(metrics.projectedMonth)} | Orçado: ${formatBRL(metrics.budgetedBalance)}`;
+          const pastBadge = (metrics.isPast && monthlyComparisonMode !== 'budgeted')
+            ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">Encerrado</span>'
+            : '';
+
           compHtml += `
-            <div onclick="changeMonth('${ym}')" class="cursor-pointer p-2.5 rounded-xl border ${isCur ? 'border-emerald-500/60 bg-emerald-950/20' : 'border-slate-800 bg-slate-900/70'} hover:bg-slate-800/70 flex flex-wrap items-center justify-between gap-2 transition">
+            <div onclick="changeMonth('${ym}')" title="${escapeHtml(rowTooltip)}" class="cursor-pointer p-2.5 rounded-xl border ${isCur ? 'border-emerald-500/60 bg-emerald-950/20' : 'border-slate-800 bg-slate-900/70'} hover:bg-slate-800/70 flex flex-wrap items-center justify-between gap-2 transition">
               <div class="flex items-center gap-2">
                 <span class="font-bold text-white">${meta.short}</span>
                 ${isCur ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Ativo</span>' : ''}
+                ${pastBadge}
               </div>
-              <div class="flex items-center gap-3 text-[11px]">
-                <span class="text-sky-400">Entradas: <strong>${formatBRL(incCash)}</strong></span>
-                <span class="text-amber-400">Orçado: <strong>${formatBRL(provTotal)}</strong></span>
-                <span class="text-violet-300">Cartão: <strong>${formatBRL(ccMonth)}</strong></span>
-                <span class="${netMonth >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-bold">Saldo: ${formatBRL(netMonth)}</span>
+              <div class="flex items-center gap-3 text-[11px] flex-wrap">
+                <span class="text-sky-400">Entradas: <strong>${formatBRL(metrics.incCash)}</strong></span>
+                <span class="text-amber-400">Orçado: <strong>${formatBRL(metrics.provTotal)}</strong></span>
+                <span class="text-violet-300">Cartão: <strong>${formatBRL(metrics.ccMonth)}</strong></span>
+                <span class="${displayBalance >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-bold">${balanceLabel} ${formatBRL(displayBalance)}</span>
               </div>
             </div>`;
         });
@@ -7267,6 +7358,7 @@
       clearAnalyticsCategoryFilter,
       setDailyCashflowViewMode,
       setDailyCashflowCarryOver,
+      setMonthlyComparisonMode,
       renderAll,
       installPWA,
       confirmFirebaseSync,
