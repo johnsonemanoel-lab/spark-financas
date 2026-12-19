@@ -1227,11 +1227,17 @@
               <span class="text-xs text-slate-400 font-semibold">2. Margem de Sobra Livre</span>
               <i class="fa-solid fa-piggy-bank text-emerald-400 text-sm"></i>
             </div>
-            <div id="ind-savings-val" class="text-2xl font-bold text-emerald-400">0%</div>
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <div id="ind-savings-val" class="text-2xl font-bold text-emerald-400">0%</div>
+              <div class="text-right">
+                <div class="text-[10px] uppercase tracking-wider text-emerald-400 font-semibold">Benefícios</div>
+                <div id="ind-savings-benefits" class="text-sm font-bold text-emerald-300">R$ 0,00</div>
+              </div>
+            </div>
             <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
               <div id="ind-savings-bar" class="bg-emerald-500 h-full transition-all duration-300" style="width:0%"></div>
             </div>
-            <p id="ind-savings-sub" class="text-[11px] text-slate-400">Sobra projetada livre sobre as entradas em conta</p>
+            <p id="ind-savings-sub" class="text-[11px] text-slate-400">Sobra projetada das contas sobre as entradas em conta</p>
           </div>
 
           <!-- Ind 3: Execução do Orçamento (Realizado vs Orçado) -->
@@ -1325,24 +1331,48 @@
 
           <div data-collapse-body="ind-daily-cashflow" class="space-y-4">
           <!-- Mini-KPIs do Fluxo Diário -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
             <div class="bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2">
-              <div id="daily-cf-start-label" class="text-[10px] text-slate-400 uppercase">Saldo Atual em Contas</div>
-              <div id="daily-cf-start-val" class="text-sm font-bold text-white">R$ 0,00</div>
-              <div id="daily-cf-start-sub" class="text-[10px] text-slate-400 truncate"></div>
+              <div id="daily-cf-start-label" class="text-[10px] text-slate-400 uppercase">Saldo Atual (Contas)</div>
+              <div class="flex items-baseline justify-between gap-2">
+                <div id="daily-cf-start-val" class="text-sm font-bold text-white">R$ 0,00</div>
+                <div class="text-right shrink-0">
+                  <span class="text-[9px] uppercase tracking-wider text-emerald-400 font-semibold block leading-tight">Benefícios</span>
+                  <span id="daily-cf-start-ben-val" class="text-xs font-bold text-emerald-300">R$ 0,00</span>
+                </div>
+              </div>
+              <div id="daily-cf-start-sub" class="text-[10px] text-slate-400 truncate mt-0.5"></div>
             </div>
             <div class="bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2">
               <div class="text-[10px] text-slate-400 uppercase">Entradas no Mês</div>
-              <div id="daily-cf-in-val" class="text-sm font-bold text-emerald-400">+R$ 0,00</div>
+              <div class="flex items-baseline justify-between gap-2">
+                <div id="daily-cf-in-val" class="text-sm font-bold text-emerald-400">+R$ 0,00</div>
+                <div class="text-right shrink-0">
+                  <span class="text-[9px] uppercase tracking-wider text-emerald-400 font-semibold block leading-tight">Benefícios</span>
+                  <span id="daily-cf-in-ben-val" class="text-xs font-bold text-emerald-300">+R$ 0,00</span>
+                </div>
+              </div>
             </div>
             <div class="bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2">
               <div class="text-[10px] text-slate-400 uppercase">Saídas e Faturas</div>
-              <div id="daily-cf-out-val" class="text-sm font-bold text-rose-400">-R$ 0,00</div>
+              <div class="flex items-baseline justify-between gap-2">
+                <div id="daily-cf-out-val" class="text-sm font-bold text-rose-400">-R$ 0,00</div>
+                <div class="text-right shrink-0">
+                  <span class="text-[9px] uppercase tracking-wider text-emerald-400 font-semibold block leading-tight">Benefícios</span>
+                  <span id="daily-cf-out-ben-val" class="text-xs font-bold text-emerald-300">-R$ 0,00</span>
+                </div>
+              </div>
             </div>
             <div class="bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2">
               <div class="text-[10px] text-slate-400 uppercase">Menor Saldo / Final</div>
-              <div id="daily-cf-min-val" class="text-sm font-bold text-emerald-400">R$ 0,00</div>
-              <div id="daily-cf-min-sub" class="text-[10px] text-slate-400 truncate">Fechamento: R$ 0,00</div>
+              <div class="flex items-baseline justify-between gap-2">
+                <div id="daily-cf-min-val" class="text-sm font-bold text-emerald-400">R$ 0,00</div>
+                <div class="text-right shrink-0">
+                  <span class="text-[9px] uppercase tracking-wider text-emerald-400 font-semibold block leading-tight">Benefícios</span>
+                  <span id="daily-cf-close-ben-val" class="text-xs font-bold text-emerald-300">R$ 0,00</span>
+                </div>
+              </div>
+              <div id="daily-cf-min-sub" class="text-[10px] text-slate-400 truncate mt-0.5">Fechamento: R$ 0,00</div>
             </div>
           </div>
 
@@ -5615,7 +5645,12 @@
       const analyticsSaidas = analyticsScopedTxs.filter(tx => tx.type === 'saida' && !tx.isInvoicePayment);
       const analyticsEntradas = analyticsScopedTxs.filter(tx => tx.type === 'entrada');
 
-      renderAnalyticsIndicators(m, monthData, analyticsScopedTxs, analyticsSaidas, analyticsEntradas, freeBalance, projectedCloseCash, ownTotal, analyticsGroupScopedTxs);
+      renderAnalyticsIndicators(m, monthData, analyticsScopedTxs, analyticsSaidas, analyticsEntradas, freeBalance, projectedCloseBank, ownTotal, analyticsGroupScopedTxs, {
+        projectedCloseBank,
+        projectedCloseBenefits,
+        projectedCloseCash,
+        benefitsBalance
+      });
     }
 
     let chartAccountsInstance = null;
@@ -5846,10 +5881,11 @@
       return perCard;
     }
 
-    function getMonthNetCashProjection(ym, sysMonth, ownTotal) {
+    function getMonthNetCashProjection(ym, sysMonth, bankTotal) {
       const mObj = state.months[ym];
       if (!mObj) return 0;
-      const pendingInAll = (mObj.incomes || [])
+      const pendingInBank = (mObj.incomes || [])
+        .filter(i => !isBenefitAccountKey(i.target))
         .reduce((a, i) => a + Math.max(0, Number(i.remaining || 0)), 0);
       const pendingOutAll = (mObj.provisions || [])
         .reduce((a, p) => a + Math.max(0, Number(p.remaining || 0)), 0);
@@ -5857,24 +5893,49 @@
         .reduce((a, c) => a + c.amount, 0);
 
       if (ym === sysMonth) {
-        return +(ownTotal + pendingInAll - pendingOutAll - unpaidCards).toFixed(2);
+        return +(bankTotal + pendingInBank - pendingOutAll - unpaidCards).toFixed(2);
       }
-      return +(pendingInAll - pendingOutAll - unpaidCards).toFixed(2);
+      return +(pendingInBank - pendingOutAll - unpaidCards).toFixed(2);
     }
 
-    function computeCarryOverOpeningBalance(targetYM, sysMonth, ownTotal) {
+    function getMonthNetBenefitProjection(ym, sysMonth, benefitTotal) {
+      const mObj = state.months[ym];
+      if (!mObj) return 0;
+      const pendingInBenefits = (mObj.incomes || [])
+        .filter(i => isBenefitAccountKey(i.target))
+        .reduce((a, i) => a + Math.max(0, Number(i.remaining || 0)), 0);
+
+      if (ym === sysMonth) {
+        return +(benefitTotal + pendingInBenefits).toFixed(2);
+      }
+      return +pendingInBenefits.toFixed(2);
+    }
+
+    function computeCarryOverOpeningBalance(targetYM, sysMonth, bankTotal) {
       if (targetYM <= sysMonth) return 0;
-      let running = getMonthNetCashProjection(sysMonth, sysMonth, ownTotal);
+      let running = getMonthNetCashProjection(sysMonth, sysMonth, bankTotal);
       const sortedIntermediate = Object.keys(state.months || {})
         .filter(ym => ym > sysMonth && ym < targetYM)
         .sort();
       sortedIntermediate.forEach(ym => {
-        running = +(running + getMonthNetCashProjection(ym, sysMonth, ownTotal)).toFixed(2);
+        running = +(running + getMonthNetCashProjection(ym, sysMonth, bankTotal)).toFixed(2);
       });
       return running;
     }
 
-    function buildDailyCashflow(activeMonthKey, ownTotal, options = {}) {
+    function computeCarryOverBenefitOpeningBalance(targetYM, sysMonth, benefitTotal) {
+      if (targetYM <= sysMonth) return 0;
+      let running = getMonthNetBenefitProjection(sysMonth, sysMonth, benefitTotal);
+      const sortedIntermediate = Object.keys(state.months || {})
+        .filter(ym => ym > sysMonth && ym < targetYM)
+        .sort();
+      sortedIntermediate.forEach(ym => {
+        running = +(running + getMonthNetBenefitProjection(ym, sysMonth, benefitTotal)).toFixed(2);
+      });
+      return running;
+    }
+
+    function buildDailyCashflow(activeMonthKey, bankTotalArg, options = {}) {
       const daysInMonth = getDaysInMonth(activeMonthKey);
       const sysMonth = getSystemDefaultMonth();
       const todayDay = Math.min(daysInMonth, new Date().getDate());
@@ -5886,8 +5947,11 @@
         : dailyCashflowCarryOver;
       const monthData = state.months[activeMonthKey] || { label: activeMonthKey, incomes: [], provisions: [] };
       const bankBalanceNow = Object.keys(state.accounts || {}).length
-        ? getCashAccountsTotal()
-        : +Number(ownTotal || 0).toFixed(2);
+        ? getBankAccountsTotal()
+        : +Number(bankTotalArg || 0).toFixed(2);
+      const benefitBalanceNow = (options && options.benefitTotal !== undefined)
+        ? +Number(options.benefitTotal || 0).toFixed(2)
+        : (Object.keys(state.accounts || {}).length ? getBenefitAccountsTotal() : 0);
 
       const dayBuckets = {};
       for (let d = 1; d <= daysInMonth; d++) {
@@ -5895,21 +5959,33 @@
           day: d,
           inflows: [],
           outflows: [],
+          benefitInflows: [],
+          benefitOutflows: [],
           realizedIn: 0,
           realizedOut: 0,
           plannedIn: 0,
           plannedOut: 0,
           totalIn: 0,
           totalOut: 0,
+          benefitRealizedIn: 0,
+          benefitRealizedOut: 0,
+          benefitPlannedIn: 0,
+          benefitTotalIn: 0,
+          benefitTotalOut: 0,
           bankAnchorBalance: null,
-          endBalance: 0
+          benefitAnchorBalance: null,
+          endBalance: 0,
+          endBenefitBalance: 0
         };
       }
 
       let realizedNetUpToToday = 0;
+      let realizedBenefitNetUpToToday = 0;
       const monthTxs = (state.transactions || []).filter(tx => (tx.month || '2026-10') === activeMonthKey);
       monthTxs.forEach(tx => {
-        if (!isCashAccountKey(tx.accountKey)) return;
+        const isBankTx = isBankAccountKey(tx.accountKey);
+        const isBenTx = isBenefitAccountKey(tx.accountKey);
+        if (!isBankTx && !isBenTx) return;
         const amt = Number(tx.amount || 0);
         if (!(amt > 0)) return;
         const d = Math.min(daysInMonth, Math.max(1, getDayFromBRDate(tx.date)));
@@ -5917,6 +5993,7 @@
         const alreadyInBankBalance = (isCurrentMonth && d > todayDay) || (isFutureMonth && useCarryOver);
         const item = {
           kind: 'realized',
+          isBenefit: isBenTx,
           txId: tx.id,
           label: tx.desc || tx.category || 'Lançamento',
           sublabel: tx.isInvoicePayment || tx.type === 'pagamento_fatura'
@@ -5927,48 +6004,84 @@
           alreadyInBankBalance
         };
 
-        if (tx.type === 'entrada') {
-          dayBuckets[d].inflows.push(item);
-          dayBuckets[d].realizedIn = +(dayBuckets[d].realizedIn + amt).toFixed(2);
-          dayBuckets[d].totalIn = +(dayBuckets[d].totalIn + amt).toFixed(2);
-          if (isCurrentMonth && d <= todayDay) {
-            realizedNetUpToToday = +(realizedNetUpToToday + amt).toFixed(2);
+        if (isBenTx) {
+          if (tx.type === 'entrada') {
+            dayBuckets[d].benefitInflows.push(item);
+            dayBuckets[d].benefitRealizedIn = +(dayBuckets[d].benefitRealizedIn + amt).toFixed(2);
+            dayBuckets[d].benefitTotalIn = +(dayBuckets[d].benefitTotalIn + amt).toFixed(2);
+            if (isCurrentMonth && d <= todayDay) {
+              realizedBenefitNetUpToToday = +(realizedBenefitNetUpToToday + amt).toFixed(2);
+            }
+          } else {
+            dayBuckets[d].benefitOutflows.push(item);
+            dayBuckets[d].benefitRealizedOut = +(dayBuckets[d].benefitRealizedOut + amt).toFixed(2);
+            dayBuckets[d].benefitTotalOut = +(dayBuckets[d].benefitTotalOut + amt).toFixed(2);
+            if (isCurrentMonth && d <= todayDay) {
+              realizedBenefitNetUpToToday = +(realizedBenefitNetUpToToday - amt).toFixed(2);
+            }
           }
         } else {
-          dayBuckets[d].outflows.push(item);
-          dayBuckets[d].realizedOut = +(dayBuckets[d].realizedOut + amt).toFixed(2);
-          dayBuckets[d].totalOut = +(dayBuckets[d].totalOut + amt).toFixed(2);
-          if (isCurrentMonth && d <= todayDay) {
-            realizedNetUpToToday = +(realizedNetUpToToday - amt).toFixed(2);
+          if (tx.type === 'entrada') {
+            dayBuckets[d].inflows.push(item);
+            dayBuckets[d].realizedIn = +(dayBuckets[d].realizedIn + amt).toFixed(2);
+            dayBuckets[d].totalIn = +(dayBuckets[d].totalIn + amt).toFixed(2);
+            if (isCurrentMonth && d <= todayDay) {
+              realizedNetUpToToday = +(realizedNetUpToToday + amt).toFixed(2);
+            }
+          } else {
+            dayBuckets[d].outflows.push(item);
+            dayBuckets[d].realizedOut = +(dayBuckets[d].realizedOut + amt).toFixed(2);
+            dayBuckets[d].totalOut = +(dayBuckets[d].totalOut + amt).toFixed(2);
+            if (isCurrentMonth && d <= todayDay) {
+              realizedNetUpToToday = +(realizedNetUpToToday - amt).toFixed(2);
+            }
           }
         }
       });
 
       let openingBalance = 0;
+      let openingBenefitBalance = 0;
       if (isCurrentMonth) {
         openingBalance = +(bankBalanceNow - realizedNetUpToToday).toFixed(2);
+        openingBenefitBalance = +(benefitBalanceNow - realizedBenefitNetUpToToday).toFixed(2);
       } else if (isFutureMonth && useCarryOver) {
         openingBalance = computeCarryOverOpeningBalance(activeMonthKey, sysMonth, bankBalanceNow);
+        openingBenefitBalance = computeCarryOverBenefitOpeningBalance(activeMonthKey, sysMonth, benefitBalanceNow);
       }
 
       if (!isPastMonth) {
         (monthData.incomes || []).forEach(inc => {
           const rem = Math.max(0, Number(inc.remaining || 0));
           if (rem <= 0.009) return;
+          const isBenInc = isBenefitAccountKey(inc.target);
           const resolved = resolvePlanItemDay(inc, 'income', activeMonthKey);
           const effectiveDay = (isCurrentMonth && resolved.day < todayDay) ? todayDay : resolved.day;
           const shiftedNote = (isCurrentMonth && resolved.day < todayDay)
             ? ` (em aberto • prev. dia ${String(resolved.day).padStart(2, '0')})`
             : '';
-          dayBuckets[effectiveDay].inflows.push({
-            kind: 'planned_income',
-            itemId: inc.id,
-            label: inc.name,
-            shiftedNote,
-            amount: +rem.toFixed(2)
-          });
-          dayBuckets[effectiveDay].plannedIn = +(dayBuckets[effectiveDay].plannedIn + rem).toFixed(2);
-          dayBuckets[effectiveDay].totalIn = +(dayBuckets[effectiveDay].totalIn + rem).toFixed(2);
+          if (isBenInc) {
+            dayBuckets[effectiveDay].benefitInflows.push({
+              kind: 'planned_income',
+              isBenefit: true,
+              itemId: inc.id,
+              label: inc.name,
+              shiftedNote,
+              amount: +rem.toFixed(2)
+            });
+            dayBuckets[effectiveDay].benefitPlannedIn = +(dayBuckets[effectiveDay].benefitPlannedIn + rem).toFixed(2);
+            dayBuckets[effectiveDay].benefitTotalIn = +(dayBuckets[effectiveDay].benefitTotalIn + rem).toFixed(2);
+          } else {
+            dayBuckets[effectiveDay].inflows.push({
+              kind: 'planned_income',
+              isBenefit: false,
+              itemId: inc.id,
+              label: inc.name,
+              shiftedNote,
+              amount: +rem.toFixed(2)
+            });
+            dayBuckets[effectiveDay].plannedIn = +(dayBuckets[effectiveDay].plannedIn + rem).toFixed(2);
+            dayBuckets[effectiveDay].totalIn = +(dayBuckets[effectiveDay].totalIn + rem).toFixed(2);
+          }
         });
 
         (monthData.provisions || []).forEach(prov => {
@@ -6008,8 +6121,11 @@
 
       const days = [];
       let running = openingBalance;
+      let runningBenefit = openingBenefitBalance;
       let totalInMonth = 0;
       let totalOutMonth = 0;
+      let totalBenefitInMonth = 0;
+      let totalBenefitOutMonth = 0;
       let minDay = null;
 
       for (let d = 1; d <= daysInMonth; d++) {
@@ -6017,24 +6133,34 @@
         if (isCurrentMonth) {
           if (d < todayDay) {
             running = +(running + bucket.realizedIn - bucket.realizedOut).toFixed(2);
+            runningBenefit = +(runningBenefit + bucket.benefitRealizedIn - bucket.benefitRealizedOut).toFixed(2);
           } else if (d === todayDay) {
             bucket.bankAnchorBalance = bankBalanceNow;
+            bucket.benefitAnchorBalance = benefitBalanceNow;
             running = +(bankBalanceNow + bucket.plannedIn - bucket.plannedOut).toFixed(2);
+            runningBenefit = +(benefitBalanceNow + bucket.benefitPlannedIn).toFixed(2);
           } else {
             running = +(running + bucket.plannedIn - bucket.plannedOut).toFixed(2);
+            runningBenefit = +(runningBenefit + bucket.benefitPlannedIn).toFixed(2);
           }
         } else if (isFutureMonth) {
           if (useCarryOver) {
             running = +(running + bucket.plannedIn - bucket.plannedOut).toFixed(2);
+            runningBenefit = +(runningBenefit + bucket.benefitPlannedIn).toFixed(2);
           } else {
             running = +(running + bucket.totalIn - bucket.totalOut).toFixed(2);
+            runningBenefit = +(runningBenefit + bucket.benefitTotalIn - bucket.benefitTotalOut).toFixed(2);
           }
         } else {
           running = +(running + bucket.realizedIn - bucket.realizedOut).toFixed(2);
+          runningBenefit = +(runningBenefit + bucket.benefitRealizedIn - bucket.benefitRealizedOut).toFixed(2);
         }
         bucket.endBalance = running;
+        bucket.endBenefitBalance = runningBenefit;
         totalInMonth = +(totalInMonth + bucket.totalIn).toFixed(2);
         totalOutMonth = +(totalOutMonth + bucket.totalOut).toFixed(2);
+        totalBenefitInMonth = +(totalBenefitInMonth + bucket.benefitTotalIn).toFixed(2);
+        totalBenefitOutMonth = +(totalBenefitOutMonth + bucket.benefitTotalOut).toFixed(2);
         if (!minDay || bucket.endBalance < minDay.endBalance) {
           minDay = { day: d, endBalance: bucket.endBalance };
         }
@@ -6050,41 +6176,57 @@
         isFutureMonth,
         isPastMonth,
         currentBankBalance: bankBalanceNow,
+        currentBenefitBalance: benefitBalanceNow,
         openingBalance,
+        openingBenefitBalance,
         closingBalance: running,
+        closingBenefitBalance: runningBenefit,
         totalInMonth,
         totalOutMonth,
+        totalBenefitInMonth,
+        totalBenefitOutMonth,
         minDay: minDay || { day: 1, endBalance: openingBalance },
         days
       };
     }
 
-    function getMonthlyComparisonMetrics(ym, sysMonth, ownTotal) {
+    function getMonthlyComparisonMetrics(ym, sysMonth, bankTotal, benefitTotal) {
       const mObj = state.months[ym] || { incomes: [], provisions: [] };
-      const incCash = (mObj.incomes || [])
+      const incBank = (mObj.incomes || [])
+        .filter(i => !isBenefitAccountKey(i.target))
         .reduce((a, i) => a + Number(i.budgeted || 0), 0);
+      const incBenefits = (mObj.incomes || [])
+        .filter(i => isBenefitAccountKey(i.target))
+        .reduce((a, i) => a + Number(i.budgeted || 0), 0);
+      const incCash = +(incBank + incBenefits).toFixed(2);
       const provTotal = (mObj.provisions || [])
         .reduce((a, p) => a + Number(p.budgeted || 0), 0);
       const ccMonth = getMonthCreditCardSpend(ym);
-      const budgetedBalance = +(incCash - provTotal).toFixed(2);
-      const projectedAccumulated = buildDailyCashflow(ym, ownTotal, { carryOver: true }).closingBalance;
-      const projectedMonth = buildDailyCashflow(ym, ownTotal, { carryOver: false }).closingBalance;
+      const budgetedBalance = +(incBank - provTotal).toFixed(2);
+      const budgetedBenefits = +incBenefits.toFixed(2);
+      const cfAcc = buildDailyCashflow(ym, bankTotal, { carryOver: true, benefitTotal });
+      const cfMonth = buildDailyCashflow(ym, bankTotal, { carryOver: false, benefitTotal });
       return {
         ym,
-        incCash: +incCash.toFixed(2),
+        incBank: +incBank.toFixed(2),
+        incBenefits: +incBenefits.toFixed(2),
+        incCash,
         provTotal: +provTotal.toFixed(2),
         ccMonth: +ccMonth.toFixed(2),
         budgetedBalance,
-        projectedAccumulated,
-        projectedMonth,
+        budgetedBenefits,
+        projectedAccumulated: cfAcc.closingBalance,
+        projectedBenefitsAccumulated: cfAcc.closingBenefitBalance,
+        projectedMonth: cfMonth.closingBalance,
+        projectedBenefitsMonth: cfMonth.closingBenefitBalance,
         isPast: ym < sysMonth,
         isCurrent: ym === sysMonth,
         isFuture: ym > sysMonth
       };
     }
 
-    function renderDailyCashflowSection(activeMonthKey, monthData, ownTotal) {
-      const cf = buildDailyCashflow(activeMonthKey, ownTotal);
+    function renderDailyCashflowSection(activeMonthKey, monthData, freeBalance, benefitsBalance) {
+      const cf = buildDailyCashflow(activeMonthKey, freeBalance, { benefitTotal: benefitsBalance });
 
       const monthLblEl = document.getElementById('daily-cf-month-label');
       if (monthLblEl) monthLblEl.textContent = cf.monthLabel;
@@ -6106,28 +6248,34 @@
 
       const startLblEl = document.getElementById('daily-cf-start-label');
       const startEl = document.getElementById('daily-cf-start-val');
+      const startBenEl = document.getElementById('daily-cf-start-ben-val');
       const startSubEl = document.getElementById('daily-cf-start-sub');
       const inEl = document.getElementById('daily-cf-in-val');
+      const inBenEl = document.getElementById('daily-cf-in-ben-val');
       const outEl = document.getElementById('daily-cf-out-val');
+      const outBenEl = document.getElementById('daily-cf-out-ben-val');
       const minEl = document.getElementById('daily-cf-min-val');
+      const closeBenEl = document.getElementById('daily-cf-close-ben-val');
       const minSubEl = document.getElementById('daily-cf-min-sub');
 
       if (cf.isCurrentMonth) {
-        if (startLblEl) startLblEl.textContent = 'Saldo Atual (Contas + Benef.)';
+        if (startLblEl) startLblEl.textContent = 'Saldo Atual (Contas)';
         if (startEl) {
           startEl.textContent = formatBRL(cf.currentBankBalance);
           startEl.className = `text-sm font-bold ${cf.currentBankBalance < 0 ? 'text-rose-400' : 'text-white'}`;
         }
-        if (startSubEl) startSubEl.textContent = `Contas: ${formatBRL(getBankAccountsTotal())} • Benef.: ${formatBRL(getBenefitAccountsTotal())}`;
+        if (startBenEl) startBenEl.textContent = formatBRL(cf.currentBenefitBalance);
+        if (startSubEl) startSubEl.textContent = `Total: ${formatBRL(cf.currentBankBalance + cf.currentBenefitBalance)}`;
       } else if (cf.isFutureMonth) {
         if (startLblEl) startLblEl.textContent = 'Saldo Inicial (Dia 01)';
         if (startEl) {
           startEl.textContent = formatBRL(cf.openingBalance);
           startEl.className = `text-sm font-bold ${cf.openingBalance < 0 ? 'text-rose-400' : 'text-white'}`;
         }
+        if (startBenEl) startBenEl.textContent = formatBRL(cf.openingBenefitBalance);
         if (startSubEl) {
           startSubEl.textContent = dailyCashflowCarryOver
-            ? `Baseado nas contas + benef. hoje (${formatBRL(cf.currentBankBalance)})`
+            ? `Contas hoje: ${formatBRL(cf.currentBankBalance)} • Benef.: ${formatBRL(cf.currentBenefitBalance)}`
             : 'Visão isolada do mês';
         }
       } else {
@@ -6136,17 +6284,22 @@
           startEl.textContent = formatBRL(0);
           startEl.className = 'text-sm font-bold text-white';
         }
+        if (startBenEl) startBenEl.textContent = formatBRL(0);
         if (startSubEl) startSubEl.textContent = 'Mês encerrado (apenas realizados)';
       }
 
       if (inEl) inEl.textContent = `+${formatBRL(cf.totalInMonth)}`;
+      if (inBenEl) inBenEl.textContent = `+${formatBRL(cf.totalBenefitInMonth)}`;
       if (outEl) outEl.textContent = `-${formatBRL(cf.totalOutMonth)}`;
+      if (outBenEl) outBenEl.textContent = `-${formatBRL(cf.totalBenefitOutMonth)}`;
       if (minEl) {
         minEl.textContent = `${formatBRL(cf.minDay.endBalance)} (dia ${String(cf.minDay.day).padStart(2, '0')})`;
         minEl.className = `text-sm font-bold ${cf.minDay.endBalance < 0 ? 'text-rose-400' : 'text-emerald-400'}`;
       }
+      if (closeBenEl) closeBenEl.textContent = formatBRL(cf.closingBenefitBalance);
       if (minSubEl) {
-        minSubEl.textContent = `Fechamento dia ${String(cf.daysInMonth).padStart(2, '0')}: ${formatBRL(cf.closingBalance)}`;
+        const closingTotal = +(cf.closingBalance + cf.closingBenefitBalance).toFixed(2);
+        minSubEl.textContent = `Fechamento dia ${String(cf.daysInMonth).padStart(2, '0')}: ${formatBRL(cf.closingBalance)} • Total: ${formatBRL(closingTotal)}`;
       }
 
       if (typeof Chart !== 'undefined' && currentView === 'indicadores' && indicadoresPage === 'fluxo') {
@@ -6158,6 +6311,7 @@
 
           const labels = cf.days.map(d => String(d.day).padStart(2, '0'));
           const balanceSeries = cf.days.map(d => d.endBalance);
+          const benefitBalanceSeries = cf.days.map(d => d.endBenefitBalance);
           const inflowSeries = cf.days.map(d => d.totalIn);
           const outflowSeries = cf.days.map(d => (d.totalOut > 0 ? -d.totalOut : 0));
           const pointColors = cf.days.map(d => (d.endBalance < 0 ? '#f43f5e' : '#38bdf8'));
@@ -6168,7 +6322,7 @@
               datasets: [
                 {
                   type: 'line',
-                  label: 'Saldo Previsto',
+                  label: 'Saldo Previsto (Contas)',
                   data: balanceSeries,
                   borderColor: '#38bdf8',
                   backgroundColor: 'rgba(56, 189, 248, 0.12)',
@@ -6182,20 +6336,36 @@
                   order: 1
                 },
                 {
-                  type: 'bar',
-                  label: 'Entradas (+)',
-                  data: inflowSeries,
-                  backgroundColor: 'rgba(16, 185, 129, 0.78)',
-                  borderRadius: 4,
+                  type: 'line',
+                  label: 'Benefícios (VR/Flash)',
+                  data: benefitBalanceSeries,
+                  borderColor: '#10b981',
+                  backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                  pointBackgroundColor: '#10b981',
+                  pointBorderColor: '#10b981',
+                  pointRadius: 2.5,
+                  pointHoverRadius: 4,
+                  borderWidth: 2,
+                  borderDash: [5, 4],
+                  tension: 0.25,
+                  fill: false,
                   order: 2
                 },
                 {
                   type: 'bar',
-                  label: 'Saídas (-)',
+                  label: 'Entradas Contas (+)',
+                  data: inflowSeries,
+                  backgroundColor: 'rgba(16, 185, 129, 0.78)',
+                  borderRadius: 4,
+                  order: 3
+                },
+                {
+                  type: 'bar',
+                  label: 'Saídas e Faturas (-)',
                   data: outflowSeries,
                   backgroundColor: 'rgba(244, 63, 94, 0.78)',
                   borderRadius: 4,
-                  order: 3
+                  order: 4
                 }
               ]
             },
@@ -6241,7 +6411,7 @@
       if (listEl) {
         const visibleDays = dailyCashflowViewMode === 'all_days'
           ? cf.days
-          : cf.days.filter(d => d.inflows.length > 0 || d.outflows.length > 0 || d.day === cf.todayDay || d.day === 1 || d.day === cf.daysInMonth);
+          : cf.days.filter(d => d.inflows.length > 0 || d.outflows.length > 0 || d.benefitInflows.length > 0 || d.benefitOutflows.length > 0 || d.day === cf.todayDay || d.day === 1 || d.day === cf.daysInMonth);
 
         if (!visibleDays.length) {
           listEl.innerHTML = '<p class="text-xs text-slate-500 py-4 text-center">Nenhuma movimentação ou previsão registrada neste mês.</p>';
@@ -6259,26 +6429,27 @@
             ? 'border-rose-500/60 bg-rose-950/25'
             : (isToday ? 'border-emerald-500/70 bg-emerald-950/20' : 'border-slate-800 bg-slate-900/70');
 
-          const inflowPills = d.inflows.map(ev => {
+          const buildInflowPill = (ev) => {
             const isPlanned = ev.kind === 'planned_income' && ev.itemId;
             const clickAttr = isPlanned
               ? `onclick="openPlanItemModal('income', '${escapeHtml(ev.itemId)}')" title="Clique para editar valor ou dia previsto"`
               : (ev.txId ? `onclick="openEditTransactionModal('${escapeHtml(ev.txId)}')" title="Clique para editar data ou valor do lançamento"` : '');
             const cursorCls = (isPlanned || ev.txId) ? 'cursor-pointer hover:brightness-110' : '';
-            const tag = ev.kind === 'realized'
+            const baseTag = ev.kind === 'realized'
               ? (ev.alreadyInBankBalance ? 'Já no saldo' : 'Realizado')
               : 'Previsto <i class="fa-solid fa-pen text-[8px] ml-0.5 opacity-80"></i>';
+            const tag = ev.isBenefit ? `Benef. • ${baseTag}` : baseTag;
             const shifted = ev.shiftedNote ? `<span class="text-[9px] opacity-75">${escapeHtml(ev.shiftedNote)}</span>` : '';
             return `
-              <div ${clickAttr} class="${cursorCls} inline-flex items-center gap-1.5 text-[11px] px-2 py-1 rounded-lg bg-emerald-950/80 border border-emerald-700/50 text-emerald-300">
+              <div ${clickAttr} class="${cursorCls} inline-flex items-center gap-1.5 text-[11px] px-2 py-1 rounded-lg bg-emerald-950/80 border ${ev.isBenefit ? 'border-emerald-500/60' : 'border-emerald-700/50'} text-emerald-300">
                 <span class="font-bold">+${formatBRL(ev.amount)}</span>
                 <span class="truncate max-w-[180px]">${escapeHtml(ev.label)}</span>
                 ${shifted}
                 <span class="text-[9px] px-1 rounded border border-emerald-500/30 uppercase font-semibold">${tag}</span>
               </div>`;
-          }).join('');
+          };
 
-          const outflowPills = d.outflows.map(ev => {
+          const buildOutflowPill = (ev) => {
             let clickAttr = ev.txId ? `onclick="openEditTransactionModal('${escapeHtml(ev.txId)}')" title="Clique para editar data ou valor do lançamento"` : '';
             let cursorCls = ev.txId ? 'cursor-pointer hover:brightness-110' : '';
             let pillCls = 'bg-rose-950/80 border-rose-700/50 text-rose-300';
@@ -6298,6 +6469,8 @@
             } else if (ev.isInvoicePayment) {
               pillCls = 'daily-cf-pill-sky bg-sky-950/70 border-sky-700/50 text-sky-300';
               tag = ev.alreadyInBankBalance ? 'Já no saldo' : 'Pago';
+            } else if (ev.isBenefit) {
+              tag = `Benef. • ${tag}`;
             }
 
             return `
@@ -6307,14 +6480,17 @@
                 ${shifted}
                 <span class="text-[9px] px-1 rounded border border-current/25 opacity-85 uppercase font-semibold">${tag}</span>
               </div>`;
-          }).join('');
+          };
+
+          const inflowPills = [...d.inflows, ...d.benefitInflows].map(buildInflowPill).join('');
+          const outflowPills = [...d.outflows, ...d.benefitOutflows].map(buildOutflowPill).join('');
 
           const itemsBlock = (inflowPills || outflowPills)
             ? `<div class="flex flex-wrap gap-1.5 mt-2 pt-2 border-t border-slate-800/80">${inflowPills}${outflowPills}</div>`
             : `<div class="text-[11px] text-slate-500 mt-1">Sem movimentações ou previsões neste dia.</div>`;
 
           const todayBankBadge = isToday
-            ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 inline-flex items-center gap-1"><i class="fa-solid fa-building-columns text-[9px]"></i> Contas + benef. agora: ${formatBRL(cf.currentBankBalance)}</span>`
+            ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 inline-flex items-center gap-1"><i class="fa-solid fa-building-columns text-[9px]"></i> Contas agora: ${formatBRL(cf.currentBankBalance)} • Benef.: ${formatBRL(cf.currentBenefitBalance)}</span>`
             : '';
 
           return `
@@ -6327,11 +6503,17 @@
                   ${d.totalIn > 0 ? `<span class="text-[11px] font-semibold text-emerald-400">+${formatBRL(d.totalIn)}</span>` : ''}
                   ${d.totalOut > 0 ? `<span class="text-[11px] font-semibold text-rose-400">-${formatBRL(d.totalOut)}</span>` : ''}
                 </div>
-                <div class="text-right">
-                  <span class="text-[10px] uppercase tracking-wider text-slate-400 mr-1.5">Saldo Previsto</span>
-                  <span class="text-sm font-bold ${isNegative ? 'text-rose-400' : 'text-emerald-400'}">
-                    ${isNegative ? '<i class="fa-solid fa-triangle-exclamation text-xs mr-1"></i>' : ''}${formatBRL(d.endBalance)}
-                  </span>
+                <div class="flex items-center gap-3 text-right shrink-0">
+                  <div>
+                    <span class="text-[9px] uppercase tracking-wider text-slate-400 block leading-tight">Saldo Previsto</span>
+                    <span class="text-sm font-bold ${isNegative ? 'text-rose-400' : 'text-emerald-400'}">
+                      ${isNegative ? '<i class="fa-solid fa-triangle-exclamation text-xs mr-1"></i>' : ''}${formatBRL(d.endBalance)}
+                    </span>
+                  </div>
+                  <div class="border-l border-slate-700/70 pl-3">
+                    <span class="text-[9px] uppercase tracking-wider text-emerald-400 font-semibold block leading-tight">Benefícios</span>
+                    <span class="text-xs font-bold text-emerald-300">${formatBRL(d.endBenefitBalance)}</span>
+                  </div>
                 </div>
               </div>
               ${itemsBlock}
@@ -6424,9 +6606,13 @@
       renderAll();
     }
 
-    function renderAnalyticsIndicators(activeMonthKey, monthData, filteredAllTxs, saidasTxs, entradasTxs, freeBalance, projectedCloseCash, ownTotal, groupScopedAllTxs = filteredAllTxs) {
+    function renderAnalyticsIndicators(activeMonthKey, monthData, filteredAllTxs, saidasTxs, entradasTxs, freeBalance, projectedCloseCash, ownTotal, groupScopedAllTxs = filteredAllTxs, projectedSummary = {}) {
       updateIndicadoresPageUI();
-      renderDailyCashflowSection(activeMonthKey, monthData, ownTotal);
+      const projBank = projectedSummary.projectedCloseBank !== undefined ? projectedSummary.projectedCloseBank : projectedCloseCash;
+      const projBenefits = projectedSummary.projectedCloseBenefits !== undefined ? projectedSummary.projectedCloseBenefits : getBenefitAccountsTotal();
+      const projTotal = projectedSummary.projectedCloseCash !== undefined ? projectedSummary.projectedCloseCash : +(projBank + projBenefits).toFixed(2);
+      const benBalanceNow = projectedSummary.benefitsBalance !== undefined ? projectedSummary.benefitsBalance : getBenefitAccountsTotal();
+      renderDailyCashflowSection(activeMonthKey, monthData, freeBalance, benBalanceNow);
       const accFilter = analyticsFilter.group || '';
       const catFilter = analyticsFilter.category || '';
       const dateFilter = '';
@@ -6469,6 +6655,7 @@
       // 1. Cálculos base de Orçamento e Renda do Mês Ativo (ou todos os meses)
       const monthsToAnalyze = showAllMonthsTx ? Object.values(state.months) : [monthData];
       let totalBudgetedIncomesCash = 0;
+      let totalBudgetedIncomesBank = 0;
       let totalBudgetedProvisions = 0;
       let totalRemainingProvisions = 0;
       let totalOverbudgetMonth = 0;
@@ -6476,7 +6663,9 @@
       monthsToAnalyze.forEach(mObj => {
         if (!mObj) return;
         mObj.incomes.forEach(inc => {
-          totalBudgetedIncomesCash += Number(inc.budgeted || 0);
+          const b = Number(inc.budgeted || 0);
+          totalBudgetedIncomesCash += b;
+          if (!isBenefitAccountKey(inc.target)) totalBudgetedIncomesBank += b;
         });
         mObj.provisions.forEach(prov => {
           if (catFilter && prov.name !== catFilter) return;
@@ -6521,19 +6710,23 @@
         indCommSub.textContent = `Comprometido: ${formatBRL(totalCommitted)} de ${formatBRL(totalBudgetedIncomesCash)} previstos`;
       }
 
-      // Indicador 2: Margem de Sobra Livre Projetada
-      const savingsPct = totalBudgetedIncomesCash > 0
-        ? Math.max(0, Math.round((projectedCloseCash / totalBudgetedIncomesCash) * 100))
+      // Indicador 2: Margem de Sobra Livre Projetada (Contas + Benefícios separados)
+      const savingsBase = totalBudgetedIncomesBank > 0 ? totalBudgetedIncomesBank : totalBudgetedIncomesCash;
+      const savingsPct = savingsBase > 0
+        ? Math.max(0, Math.round((projBank / savingsBase) * 100))
         : 0;
       const indSavVal = document.getElementById('ind-savings-val');
+      const indSavBenefits = document.getElementById('ind-savings-benefits');
       const indSavBar = document.getElementById('ind-savings-bar');
       const indSavSub = document.getElementById('ind-savings-sub');
       if (indSavVal) {
-        indSavVal.textContent = `${savingsPct}% (${formatBRL(projectedCloseCash)})`;
+        indSavVal.textContent = `${savingsPct}% (${formatBRL(projBank)})`;
+        indSavVal.className = `text-2xl font-bold ${projBank < 0 ? 'text-rose-400' : 'text-emerald-400'}`;
+        if (indSavBenefits) indSavBenefits.textContent = formatBRL(projBenefits);
         indSavBar.style.width = `${Math.min(100, savingsPct)}%`;
-        indSavSub.textContent = projectedCloseCash >= 0
-          ? `Sobra projetada livre após quitar todas as provisões e faturas do mês`
-          : `Déficit projetado de ${formatBRL(Math.abs(projectedCloseCash))} no mês`;
+        indSavSub.textContent = projBank >= 0
+          ? `Contas após provisões e faturas • Total c/ Benef.: ${formatBRL(projTotal)}`
+          : `Déficit projetado em contas de ${formatBRL(Math.abs(projBank))} • Total c/ Benef.: ${formatBRL(projTotal)}`;
       }
 
       // Indicador 3: Execução do Orçamento (Realizado vs Orçado)
@@ -6759,11 +6952,11 @@
 
       if (compSubtitleEl) {
         if (monthlyComparisonMode === 'projected_accumulated') {
-          compSubtitleEl.textContent = 'Saldo final projetado acumulado (igual ao gráfico diário, carregando o saldo previsto mês a mês a partir das contas atuais).';
+          compSubtitleEl.textContent = 'Saldo final projetado acumulado separado entre Contas e Benefícios (igual ao Saldo Final Projetado e ao gráfico diário).';
         } else if (monthlyComparisonMode === 'projected_month') {
-          compSubtitleEl.textContent = 'Saldo final projetado isolado de cada mês (igual ao modo "Apenas do Mês" do gráfico diário).';
+          compSubtitleEl.textContent = 'Saldo final projetado isolado de cada mês separado entre Contas e Benefícios (igual ao modo "Apenas do Mês" do gráfico diário).';
         } else {
-          compSubtitleEl.textContent = 'Comparativo simples do planejamento mensal (Entradas previstas − Total orçado).';
+          compSubtitleEl.textContent = 'Comparativo do planejamento mensal separado entre Contas (Entradas em conta − Total orçado) e Benefícios previstos.';
         }
       }
 
@@ -6773,22 +6966,28 @@
         let compHtml = '';
         Object.keys(state.months).sort().forEach(ym => {
           const meta = getMonthMeta(ym);
-          const metrics = getMonthlyComparisonMetrics(ym, sysMonth, ownTotal);
+          const metrics = getMonthlyComparisonMetrics(ym, sysMonth, freeBalance, benBalanceNow);
           const isCur = (ym === activeMonthKey);
 
           let displayBalance = metrics.projectedAccumulated;
+          let displayBenefits = metrics.projectedBenefitsAccumulated;
           let balanceLabel = metrics.isPast ? 'Realizado:' : 'Saldo Acum.:';
           if (monthlyComparisonMode === 'projected_month') {
             displayBalance = metrics.projectedMonth;
+            displayBenefits = metrics.projectedBenefitsMonth;
             balanceLabel = metrics.isPast ? 'Realizado:' : 'Saldo Mês:';
           } else if (monthlyComparisonMode === 'budgeted') {
             displayBalance = metrics.budgetedBalance;
+            displayBenefits = metrics.budgetedBenefits;
             balanceLabel = 'Saldo Orç.:';
           }
 
-          const rowTooltip = `Acumulado: ${formatBRL(metrics.projectedAccumulated)} | Apenas do Mês: ${formatBRL(metrics.projectedMonth)} | Orçado: ${formatBRL(metrics.budgetedBalance)}`;
+          const rowTooltip = `Acumulado: ${formatBRL(metrics.projectedAccumulated)} (Benef.: ${formatBRL(metrics.projectedBenefitsAccumulated)}) | Apenas do Mês: ${formatBRL(metrics.projectedMonth)} (Benef.: ${formatBRL(metrics.projectedBenefitsMonth)}) | Orçado: ${formatBRL(metrics.budgetedBalance)} (Benef.: ${formatBRL(metrics.budgetedBenefits)})`;
           const pastBadge = (metrics.isPast && monthlyComparisonMode !== 'budgeted')
             ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">Encerrado</span>'
+            : '';
+          const benIncomeNote = metrics.incBenefits > 0
+            ? ` <span class="text-emerald-300/90">(+ Benef. ${formatBRL(metrics.incBenefits)})</span>`
             : '';
 
           compHtml += `
@@ -6799,10 +6998,11 @@
                 ${pastBadge}
               </div>
               <div class="flex items-center gap-3 text-[11px] flex-wrap">
-                <span class="text-sky-400">Entradas: <strong>${formatBRL(metrics.incCash)}</strong></span>
+                <span class="text-sky-400">Entradas: <strong>${formatBRL(metrics.incBank)}</strong>${benIncomeNote}</span>
                 <span class="text-amber-400">Orçado: <strong>${formatBRL(metrics.provTotal)}</strong></span>
                 <span class="text-violet-300">Cartão: <strong>${formatBRL(metrics.ccMonth)}</strong></span>
                 <span class="${displayBalance >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-bold">${balanceLabel} ${formatBRL(displayBalance)}</span>
+                <span class="text-emerald-300 font-semibold px-1.5 py-0.5 rounded bg-emerald-950/60 border border-emerald-700/40">Benefícios: ${formatBRL(displayBenefits)}</span>
               </div>
             </div>`;
         });
