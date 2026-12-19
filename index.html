@@ -85,6 +85,9 @@
       body.sidebar-collapsed #sidebar-open-btn {
         display: flex !important;
       }
+      body.sidebar-collapsed #app-bottom-dock {
+        left: 0 !important;
+      }
     }
 
     .pulse-mic { animation: pulseRed 1.4s infinite; }
@@ -319,7 +322,7 @@
           title="Fechar menu"
           aria-label="Fechar menu"
         >
-          ✕
+          <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
@@ -443,7 +446,7 @@
           onclick="openManualModal('saida', 'credit_card')"
           class="w-full text-xs bg-violet-950/80 hover:bg-violet-900 text-violet-300 py-2 px-3 rounded-xl border border-violet-800/70 font-semibold transition flex items-center justify-center gap-1.5"
         >
-          💳 Compra no Cartão
+          <i class="fa-regular fa-credit-card mr-1"></i>Compra no Cartão
         </button>
       </div>
     </div>
@@ -467,7 +470,7 @@
   <!-- ==========================================
        CONTEÚDO PRINCIPAL (CLEAN & FOCADO)
        ========================================== -->
-  <div class="flex-1 flex flex-col min-w-0 pb-16">
+  <div class="flex-1 flex flex-col min-w-0 pb-36 sm:pb-24">
 
     <!-- Topbar Enxuta -->
     <header class="border-b border-slate-800 bg-slate-900 sticky top-0 z-30">
@@ -538,7 +541,7 @@
             Configurar Firebase Agora
           </button>
           <button type="button" onclick="dismissFirebaseSetupBanner()" class="text-xs text-slate-400 hover:text-white px-2 py-1.5 rounded-lg" title="Ocultar aviso">
-            ✕
+            <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
       </section>
@@ -550,7 +553,7 @@
             <input
               id="ai-input"
               type="text"
-              placeholder='🎙️ Fale ou digite: "Comprei 300 de fraldas em 2x no Nubank" ou "Comprei 50 no VR"'
+              placeholder='Fale ou digite: "Comprei 300 de fraldas em 2x no Nubank" ou "Comprei 50 no VR"'
               class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-4 pr-12 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
               onkeydown="if(event.key === 'Enter') processAIInput()"
             />
@@ -584,7 +587,7 @@
               onchange="if(this.value) changeMonth(this.value)"
               class="bg-slate-900 border border-slate-700 text-amber-300 text-xs font-semibold rounded-xl px-2.5 py-1 focus:outline-none focus:border-amber-500 cursor-pointer"
             >
-              <option value="">⏮️ Meses Anteriores...</option>
+              <option value="">Meses Anteriores...</option>
             </select>
             <div id="active-months-buttons" class="flex items-center gap-1.5 flex-wrap"></div>
             <select
@@ -592,7 +595,7 @@
               onchange="if(this.value) changeMonth(this.value)"
               class="hidden bg-slate-900 border border-slate-700 text-sky-300 text-xs font-semibold rounded-xl px-2.5 py-1 focus:outline-none focus:border-sky-500 cursor-pointer"
             >
-              <option value="">⏭️ Mais Meses...</option>
+              <option value="">Mais Meses...</option>
             </select>
           </div>
 
@@ -617,43 +620,55 @@
         <!-- KPIs Executivos -->
         <section id="section-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           <div class="glass rounded-2xl p-4">
-            <div class="text-slate-400 text-xs mb-1">Saldo Próprio (Contas + Reservas)</div>
-            <div id="kpi-own-balance" class="text-2xl font-bold text-white">R$ 153,47</div>
-            <div id="kpi-free-vs-reserves" class="text-[11px] text-slate-400 mt-1">Livre: R$ 153,47 | Reservas: R$ 0,00</div>
+            <div class="text-slate-400 text-xs mb-1">Saldo das Contas</div>
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <div id="kpi-own-balance" class="text-2xl font-bold text-white">R$ 0,00</div>
+              <div class="text-right">
+                <div class="text-[10px] uppercase tracking-wider text-emerald-400 font-semibold">Benefícios</div>
+                <div id="kpi-benefits-balance" class="text-sm font-bold text-emerald-300">R$ 0,00</div>
+              </div>
+            </div>
+            <div id="kpi-free-vs-reserves" class="text-[11px] text-slate-400 mt-1">VR: R$ 0,00 | Flash: R$ 0,00</div>
           </div>
 
           <div class="glass rounded-2xl p-4">
             <div class="text-slate-400 text-xs mb-1">Entradas Previstas (<span class="current-month-label">Novembro/2026</span>)</div>
-            <div id="kpi-pending-in" class="text-2xl font-bold text-sky-400">+R$ 6.530,35</div>
-            <div id="kpi-leandra-status" class="text-[11px] text-slate-400 mt-1">Exclusivo Conta Livre (Sem VR/Flash)</div>
+            <div id="kpi-pending-in" class="text-2xl font-bold text-sky-400">+R$ 0,00</div>
+            <div id="kpi-leandra-status" class="text-[11px] text-slate-400 mt-1">Contas + Benefícios (VR / Flash)</div>
           </div>
 
           <div class="glass rounded-2xl p-4">
             <div class="text-slate-400 text-xs mb-1">Provisões a Pagar (<span class="current-month-label">Novembro/2026</span>)</div>
-            <div id="kpi-pending-out" class="text-2xl font-bold text-amber-400">-R$ 4.788,70</div>
+            <div id="kpi-pending-out" class="text-2xl font-bold text-amber-400">-R$ 0,00</div>
             <div id="kpi-overbudget-summary" class="text-[11px] text-slate-400 mt-1">Abatimento automático por categoria</div>
           </div>
 
           <div class="glass rounded-2xl p-4 border border-emerald-500/30 bg-emerald-950/20">
-            <div class="text-emerald-300 text-xs mb-1">Saldo Final Livre Projetado</div>
-            <div id="kpi-projected-close" class="text-2xl font-bold text-emerald-400">R$ 1.895,12</div>
-            <div id="kpi-projected-patrimony" class="text-[11px] text-slate-400 mt-1">100% Livre em Contas (Sem Benefícios)</div>
+            <div class="text-emerald-300 text-xs mb-1">Saldo Final Projetado</div>
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <div id="kpi-projected-close" class="text-2xl font-bold text-emerald-400">R$ 0,00</div>
+              <div class="text-right">
+                <div class="text-[10px] uppercase tracking-wider text-emerald-400 font-semibold">Benefícios</div>
+                <div id="kpi-projected-benefits" class="text-sm font-bold text-emerald-300">R$ 0,00</div>
+              </div>
+            </div>
+            <div id="kpi-projected-patrimony" class="text-[11px] text-slate-400 mt-1">Total: R$ 0,00</div>
           </div>
         </section>
 
-        <!-- Contas Bancárias, Reservas & Benefícios -->
+        <!-- Contas Bancárias & Benefícios -->
         <section id="section-accounts" class="glass rounded-2xl p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
                 <i class="fa-solid fa-building-columns text-emerald-400"></i>
-                Contas Bancárias, Reservas & Benefícios
+                Contas Bancárias & Benefícios
               </h2>
               <p class="text-xs text-slate-400">Clique em qualquer conta para ajustar o saldo manualmente</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="changeView('cartoes')" class="text-xs bg-violet-950/80 hover:bg-violet-900 text-violet-300 px-3 py-1.5 rounded-lg border border-violet-700/60 transition font-semibold">
-                💳 Faturas: <span id="home-cards-summary-val">R$ 0,00</span>
+              <button type="button" onclick="changeView('cartoes')" class="text-xs bg-violet-950/80 hover:bg-violet-900 text-violet-300 px-3 py-1.5 rounded-lg border border-violet-700/60 transition font-semibold inline-flex items-center gap-1.5">
+                <i class="fa-regular fa-credit-card"></i> Faturas: <span id="home-cards-summary-val">R$ 0,00</span>
               </button>
               <button type="button" onclick="openManualModal('entrada')" class="text-xs bg-emerald-950 hover:bg-emerald-900 text-emerald-300 px-3 py-1.5 rounded-lg border border-emerald-800 font-semibold">
                 + Entrada
@@ -661,9 +676,15 @@
               <button type="button" onclick="openManualModal('saida')" class="text-xs bg-rose-950 hover:bg-rose-900 text-rose-300 px-3 py-1.5 rounded-lg border border-rose-800 font-semibold">
                 + Saída
               </button>
+              <button type="button" data-collapse-btn="home-accounts" onclick="toggleCollapsibleSection('home-accounts')" aria-expanded="true" title="Recolher seção" class="collapse-toggle-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-[11px] font-semibold transition shrink-0">
+                <span class="hidden sm:inline" data-collapse-label>Recolher</span>
+                <i class="fa-solid fa-chevron-up text-[10px] transition-transform duration-200" data-collapse-icon></i>
+              </button>
             </div>
           </div>
-          <div id="accounts-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+          <div data-collapse-body="home-accounts">
+            <div id="accounts-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+          </div>
         </section>
 
         <!-- Registros Gerais: Apenas Todas as Entradas e Saídas -->
@@ -686,9 +707,14 @@
               <span id="home-net-total" class="text-xs font-bold bg-slate-800 text-slate-200 border border-slate-700 px-2.5 py-1 rounded-lg">
                 Líquido: R$ 0,00
               </span>
+              <button type="button" data-collapse-btn="home-transactions" onclick="toggleCollapsibleSection('home-transactions')" aria-expanded="true" title="Recolher seção" class="collapse-toggle-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-[11px] font-semibold transition shrink-0">
+                <span class="hidden sm:inline" data-collapse-label>Recolher</span>
+                <i class="fa-solid fa-chevron-up text-[10px] transition-transform duration-200" data-collapse-icon></i>
+              </button>
             </div>
           </div>
 
+          <div data-collapse-body="home-transactions" class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-slate-800/80">
             <div class="flex items-center gap-1.5 flex-wrap">
               <button type="button" id="home-tab-all" onclick="setHomeTypeFilter('all')" class="keep-white-text px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white transition">
@@ -725,6 +751,7 @@
           </div>
 
           <div id="home-transactions-list" class="space-y-2.5"></div>
+          </div>
         </section>
       </div>
 
@@ -742,15 +769,22 @@
               </h3>
               <p class="text-[11px] text-slate-400">Combine vários tipos, contas, cartões, categorias e datas ao mesmo tempo</p>
             </div>
-            <button
-              type="button"
-              onclick="clearAllFilters()"
-              class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl border border-slate-700 text-xs font-semibold transition flex items-center gap-1.5"
-            >
-              <i class="fa-solid fa-filter-circle-xmark"></i> Limpar Filtros
-            </button>
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onclick="clearAllFilters()"
+                class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl border border-slate-700 text-xs font-semibold transition flex items-center gap-1.5"
+              >
+                <i class="fa-solid fa-filter-circle-xmark"></i> Limpar Filtros
+              </button>
+              <button type="button" data-collapse-btn="mov-filters" onclick="toggleCollapsibleSection('mov-filters')" aria-expanded="true" title="Recolher seção" class="collapse-toggle-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-[11px] font-semibold transition shrink-0">
+                <span class="hidden sm:inline" data-collapse-label>Recolher</span>
+                <i class="fa-solid fa-chevron-up text-[10px] transition-transform duration-200" data-collapse-icon></i>
+              </button>
+            </div>
           </div>
 
+          <div data-collapse-body="mov-filters" class="space-y-4">
           <!-- Linha 1: Filtro Multi-Seleção por Tipo de Lançamento -->
           <div class="space-y-1.5">
             <div class="text-[11px] font-semibold text-slate-400">
@@ -758,7 +792,7 @@
             </div>
             <div class="flex flex-wrap gap-2">
               <button type="button" id="ms-type-saida_cash" onclick="toggleMultiTypeFilter('saida_cash')" class="text-xs px-3 py-1.5 rounded-xl font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:text-white transition flex items-center gap-1.5">
-                <i class="fa-solid fa-arrow-up text-rose-400"></i> Saídas (Conta / VR / Reserva)
+                <i class="fa-solid fa-arrow-up text-rose-400"></i> Saídas (Conta / Benefícios)
               </button>
               <button type="button" id="ms-type-saida_cc" onclick="toggleMultiTypeFilter('saida_cc')" class="text-xs px-3 py-1.5 rounded-xl font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:text-white transition flex items-center gap-1.5">
                 <i class="fa-regular fa-credit-card text-violet-400"></i> Compras no Cartão
@@ -798,7 +832,7 @@
                 onclick="toggleMultiDropdown('accounts', event)"
                 class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 flex items-center justify-between gap-2 hover:border-emerald-500 transition"
               >
-                <span id="ms-accounts-label" class="truncate">💳 Todas as Contas / Cartões</span>
+                <span id="ms-accounts-label" class="truncate inline-flex items-center gap-1.5"><i class="fa-regular fa-credit-card text-slate-400"></i>Todas as Contas / Cartões</span>
                 <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 shrink-0"></i>
               </button>
               <div id="ms-accounts-panel" class="ms-popover hidden absolute left-0 right-0 mt-1.5 rounded-2xl p-3 z-40 space-y-2.5 max-h-80 overflow-y-auto">
@@ -806,7 +840,6 @@
                   <button type="button" onclick="selectAccountGroupPreset('free')" class="text-[10px] px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 font-semibold">+ Caixa Livre</button>
                   <button type="button" onclick="selectAccountGroupPreset('credit')" class="text-[10px] px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-violet-300 border border-slate-700 font-semibold">+ Cartões</button>
                   <button type="button" onclick="selectAccountGroupPreset('benefit')" class="text-[10px] px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-lime-300 border border-slate-700 font-semibold">+ VR/Flash</button>
-                  <button type="button" onclick="selectAccountGroupPreset('reserve')" class="text-[10px] px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-purple-300 border border-slate-700 font-semibold">+ Reservas</button>
                   <button type="button" onclick="clearMultiAccounts()" class="text-[10px] px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">Limpar</button>
                 </div>
                 <div id="ms-accounts-list" class="space-y-1"></div>
@@ -822,7 +855,7 @@
                 onclick="toggleMultiDropdown('categories', event)"
                 class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 flex items-center justify-between gap-2 hover:border-emerald-500 transition"
               >
-                <span id="ms-categories-label" class="truncate">🏷️ Todas as Categorias</span>
+                <span id="ms-categories-label" class="truncate inline-flex items-center gap-1.5"><i class="fa-solid fa-tag text-slate-400"></i>Todas as Categorias</span>
                 <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 shrink-0"></i>
               </button>
               <div id="ms-categories-panel" class="ms-popover hidden absolute left-0 right-0 mt-1.5 rounded-2xl p-3 z-40 space-y-2 max-h-80 overflow-y-auto">
@@ -897,6 +930,7 @@
             </div>
           </div>
           <div id="mov-sort-sequence-bar" class="flex flex-wrap items-center gap-1.5 pt-1"></div>
+          </div>
         </section>
 
         <!-- Lista Consolidada de Movimentações Filtradas -->
@@ -907,7 +941,7 @@
                 <i class="fa-solid fa-clock-rotate-left text-emerald-400"></i>
                 Entradas e Saídas (<span class="tx-filter-scope-label">Novembro/2026</span>)
               </h2>
-              <p class="text-xs text-slate-400">Clique em ✏️ para editar ou 🗑️ para excluir qualquer registro.</p>
+              <p class="text-xs text-slate-400">Clique em <i class="fa-regular fa-pen-to-square"></i> para editar ou <i class="fa-regular fa-trash-can"></i> para excluir qualquer registro.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" onclick="openManualModal('entrada')" class="text-xs bg-emerald-950 hover:bg-emerald-900 text-emerald-300 px-2.5 py-1 rounded-lg border border-emerald-800 font-semibold">
@@ -917,11 +951,16 @@
                 + Saída
               </button>
               <button type="button" onclick="openManualModal('saida', 'credit_card')" class="text-xs bg-violet-950 hover:bg-violet-900 text-violet-300 px-2.5 py-1 rounded-lg border border-violet-800 font-semibold">
-                💳 Cartão
+                <i class="fa-regular fa-credit-card mr-1"></i>Cartão
+              </button>
+              <button type="button" data-collapse-btn="mov-transactions" onclick="toggleCollapsibleSection('mov-transactions')" aria-expanded="true" title="Recolher seção" class="collapse-toggle-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-[11px] font-semibold transition shrink-0">
+                <span class="hidden sm:inline" data-collapse-label>Recolher</span>
+                <i class="fa-solid fa-chevron-up text-[10px] transition-transform duration-200" data-collapse-icon></i>
               </button>
             </div>
           </div>
 
+          <div data-collapse-body="mov-transactions" class="space-y-4">
           <!-- Resumo Numérico do Filtro Atual -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <div class="bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2">
@@ -946,6 +985,7 @@
           </div>
 
           <div id="transactions-list" class="space-y-2.5"></div>
+          </div>
         </section>
       </div>
 
@@ -1001,14 +1041,19 @@
             </div>
             <div class="flex items-center gap-2 flex-wrap">
               <button type="button" onclick="openReplicateProvisionsModal('provisions')" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 px-3 py-1.5 rounded-lg font-semibold transition">
-                📋 Replicar p/ Próximos Meses
+                <i class="fa-regular fa-clone mr-1"></i>Replicar p/ Próximos Meses
               </button>
               <button type="button" onclick="openPlanItemModal('provision', null)" class="text-xs bg-amber-600 hover:bg-amber-500 text-white keep-white-text px-3 py-1.5 rounded-lg font-semibold transition">
                 + Nova Provisão
               </button>
+              <button type="button" data-collapse-btn="prov-saidas" onclick="toggleCollapsibleSection('prov-saidas')" aria-expanded="true" title="Recolher seção" class="collapse-toggle-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-[11px] font-semibold transition shrink-0">
+                <span class="hidden sm:inline" data-collapse-label>Recolher</span>
+                <i class="fa-solid fa-chevron-up text-[10px] transition-transform duration-200" data-collapse-icon></i>
+              </button>
             </div>
           </div>
 
+          <div data-collapse-body="prov-saidas" class="space-y-4">
           <div id="provisions-summary-bar" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <div class="bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2">
               <div class="text-[10px] text-slate-400 uppercase">Total Orçado</div>
@@ -1029,6 +1074,7 @@
           </div>
 
           <div id="provisions-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
         </section>
 
         <!-- Previsões de Receitas -->
@@ -1043,14 +1089,20 @@
             </div>
             <div class="flex items-center gap-2 flex-wrap">
               <button type="button" onclick="openReplicateProvisionsModal('incomes')" class="text-xs bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/40 px-3 py-1.5 rounded-lg font-semibold transition">
-                📋 Replicar p/ Próximos Meses
+                <i class="fa-regular fa-clone mr-1"></i>Replicar p/ Próximos Meses
               </button>
               <button type="button" onclick="openPlanItemModal('income', null)" class="text-xs bg-sky-600 hover:bg-sky-500 text-white keep-white-text px-3 py-1.5 rounded-lg font-semibold transition">
                 + Nova Previsão
               </button>
+              <button type="button" data-collapse-btn="prov-entradas" onclick="toggleCollapsibleSection('prov-entradas')" aria-expanded="true" title="Recolher seção" class="collapse-toggle-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-[11px] font-semibold transition shrink-0">
+                <span class="hidden sm:inline" data-collapse-label>Recolher</span>
+                <i class="fa-solid fa-chevron-up text-[10px] transition-transform duration-200" data-collapse-icon></i>
+              </button>
             </div>
           </div>
-          <div id="incomes-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          <div data-collapse-body="prov-entradas">
+            <div id="incomes-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
         </section>
       </div>
 
@@ -1070,7 +1122,7 @@
             </div>
             <div class="flex items-center gap-2 flex-wrap">
               <button type="button" onclick="openManualModal('saida', 'credit_card')" class="text-xs bg-violet-600 hover:bg-violet-500 text-white keep-white-text px-3 py-1.5 rounded-lg font-semibold transition">
-                💳 Compra no Cartão
+                <i class="fa-regular fa-credit-card mr-1"></i>Compra no Cartão
               </button>
               <button type="button" onclick="openNewCardModal()" class="text-xs bg-slate-800 hover:bg-slate-700 text-violet-300 px-3 py-1.5 rounded-lg border border-slate-700 transition font-semibold">
                 + Novo Cartão
@@ -1078,9 +1130,15 @@
               <button type="button" onclick="openPayInvoiceModal()" class="text-xs bg-violet-950 hover:bg-violet-900 text-violet-300 px-3 py-1.5 rounded-lg border border-violet-700/80 transition font-semibold">
                 Baixar / Pagar Fatura
               </button>
+              <button type="button" data-collapse-btn="cards-list" onclick="toggleCollapsibleSection('cards-list')" aria-expanded="true" title="Recolher seção" class="collapse-toggle-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-[11px] font-semibold transition shrink-0">
+                <span class="hidden sm:inline" data-collapse-label>Recolher</span>
+                <i class="fa-solid fa-chevron-up text-[10px] transition-transform duration-200" data-collapse-icon></i>
+              </button>
             </div>
           </div>
-          <div id="credit-cards-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+          <div data-collapse-body="cards-list">
+            <div id="credit-cards-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+          </div>
         </section>
 
         <section class="glass rounded-2xl p-5 space-y-4">
@@ -1091,12 +1149,18 @@
               </h2>
               <p class="text-xs text-slate-400">Compras parceladas, à vista e pagamentos de fatura vinculados aos seus cartões</p>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <span id="cards-tx-total" class="text-xs font-bold bg-violet-950/80 text-violet-300 border border-violet-800/60 px-3 py-1 rounded-lg">Total Compras: R$ 0,00</span>
               <span id="cards-tx-count" class="text-xs bg-slate-800 text-slate-300 border border-slate-700 px-2.5 py-1 rounded-lg">0 lançamentos</span>
+              <button type="button" data-collapse-btn="cards-transactions" onclick="toggleCollapsibleSection('cards-transactions')" aria-expanded="true" title="Recolher seção" class="collapse-toggle-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-[11px] font-semibold transition shrink-0">
+                <span class="hidden sm:inline" data-collapse-label>Recolher</span>
+                <i class="fa-solid fa-chevron-up text-[10px] transition-transform duration-200" data-collapse-icon></i>
+              </button>
             </div>
           </div>
-          <div id="cards-transactions-list" class="space-y-2.5"></div>
+          <div data-collapse-body="cards-transactions">
+            <div id="cards-transactions-list" class="space-y-2.5"></div>
+          </div>
         </section>
       </div>
 
@@ -1106,7 +1170,7 @@
       <div id="panel-indicadores" class="hidden space-y-5">
 
         <!-- Barra de Pílulas de Filtro Rápido de Escopo Analítico -->
-        <section class="glass rounded-2xl p-4 border border-slate-800 space-y-3">
+        <section id="ind-filters-section" class="glass rounded-2xl p-4 border border-slate-800 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
@@ -1119,30 +1183,29 @@
                 Escopo: Todos os lançamentos
               </span>
               <button type="button" id="ind-clear-cat-btn" onclick="clearAnalyticsCategoryFilter()" class="hidden text-[11px] bg-rose-950/70 hover:bg-rose-900 text-rose-300 border border-rose-700/60 px-2.5 py-1 rounded-lg font-semibold">
-                ✕ Limpar categoria
+                <i class="fa-solid fa-xmark mr-1"></i>Limpar categoria
               </button>
             </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="ind-chip-all" onclick="setAnalyticsQuickGroup('')" class="keep-white-text text-xs px-3 py-1.5 rounded-xl font-bold bg-emerald-600 text-white transition">
-              📊 Todos os Meios
+              <i class="fa-solid fa-chart-pie mr-1"></i>Todos os Meios
             </button>
             <button type="button" id="ind-chip-free" onclick="setAnalyticsQuickGroup('__FREE_CASH__')" class="text-xs px-3 py-1.5 rounded-xl font-semibold bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition">
-              💵 Caixa Livre (MP / Itaú / Espécie)
+              <i class="fa-solid fa-money-bill-wave mr-1"></i>Caixa Livre (MP / Itaú / Espécie)
             </button>
             <button type="button" id="ind-chip-credit" onclick="setAnalyticsQuickGroup('__ALL_CREDIT_CARDS__')" class="text-xs px-3 py-1.5 rounded-xl font-semibold bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition">
-              💳 Apenas Cartões de Crédito
+              <i class="fa-regular fa-credit-card mr-1"></i>Apenas Cartões de Crédito
             </button>
-            <button type="button" id="ind-chip-benefits" onclick="setAnalyticsQuickGroup('__BENEFITS_ONLY__')" class="text-xs px-3 py-1.5 rounded-xl font-semibold bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition">
-              🥗 Apenas Benefícios (VR / Flash)
-            </button>
-            <button type="button" id="ind-chip-reserves" onclick="setAnalyticsQuickGroup('__RESERVES_ONLY__')" class="text-xs px-3 py-1.5 rounded-xl font-semibold bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition">
-              🟣 Reservas MP (Life / Oferta)
+            <button type="button" id="ind-chip-benefits" onclick="setAnalyticsQuickGroup('__BENEFITS_ONLY__')" class="text-xs px-3 py-1.5 rounded-xl font-semibold bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition inline-flex items-center gap-1.5">
+              <i class="fa-solid fa-utensils"></i> Apenas Benefícios (VR / Flash)
             </button>
           </div>
         </section>
 
+        <!-- Página 1 dos Indicadores: Resumo (6 Cards) -->
+        <div id="ind-page-resumo" class="space-y-5">
         <!-- 6 Cards de Indicadores Estratégicos de Saúde Financeira -->
         <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
           <!-- Ind 1: Taxa de Comprometimento da Renda -->
@@ -1221,7 +1284,10 @@
             <p id="ind-benefit-cov-sub" class="text-[11px] text-slate-400">Mercantil + Combustível cobertos por VR/Flash</p>
           </div>
         </section>
+        </div>
 
+        <!-- Página 2 dos Indicadores: Saldo Diário -->
+        <div id="ind-page-fluxo" class="hidden space-y-5">
         <!-- Saldo Previsto por Dia (Fluxo de Caixa Diário do Mês Selecionado) -->
         <section id="analytics-daily-cashflow-section" class="glass rounded-2xl p-5 space-y-4">
           <div class="flex flex-wrap items-start justify-between gap-3">
@@ -1250,9 +1316,14 @@
                   Apenas do Mês
                 </button>
               </div>
+              <button type="button" data-collapse-btn="ind-daily-cashflow" onclick="toggleCollapsibleSection('ind-daily-cashflow')" aria-expanded="true" title="Recolher seção" class="collapse-toggle-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-[11px] font-semibold transition shrink-0">
+                <span class="hidden sm:inline" data-collapse-label>Recolher</span>
+                <i class="fa-solid fa-chevron-up text-[10px] transition-transform duration-200" data-collapse-icon></i>
+              </button>
             </div>
           </div>
 
+          <div data-collapse-body="ind-daily-cashflow" class="space-y-4">
           <!-- Mini-KPIs do Fluxo Diário -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <div class="bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2">
@@ -1282,73 +1353,95 @@
 
           <!-- Lista Dia a Dia com Entradas, Saídas e Saldo Previsto -->
           <div id="analytics-daily-cashflow-list" class="space-y-2 max-h-[28rem] overflow-y-auto pr-1"></div>
+          </div>
         </section>
+        </div>
 
-        <!-- Gráficos Visuais: Por Categoria e Por Conta/Meio de Pagamento -->
+        <!-- Página 3 dos Indicadores: Gastos & Contas (Ranking + Saídas por Conta) -->
+        <div id="ind-page-ranking" class="hidden space-y-5">
         <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Ranking Detalhado de Categorias (Clique para filtrar) -->
           <div class="glass rounded-2xl p-5 space-y-3">
-            <div class="flex items-center justify-between">
-              <div>
-                <h3 class="text-xs font-bold uppercase tracking-wider text-rose-400 flex items-center gap-1.5">
-                  <i class="fa-solid fa-chart-bar"></i> Despesas por Categoria (Filtro Atual)
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                  <i class="fa-solid fa-ranking-star"></i> Ranking de Gastos & Orçado vs. Realizado
                 </h3>
-                <p class="text-[11px] text-slate-400">Top categorias que mais consumiram recursos na seleção</p>
+                <p class="text-[11px] text-slate-400">Clique em uma categoria para ver os gastos listados abaixo e filtrar os indicadores</p>
               </div>
+              <button type="button" data-collapse-btn="ind-ranking" onclick="toggleCollapsibleSection('ind-ranking')" aria-expanded="true" title="Recolher seção" class="collapse-toggle-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-[11px] font-semibold transition shrink-0">
+                <span class="hidden sm:inline" data-collapse-label>Recolher</span>
+                <i class="fa-solid fa-chevron-up text-[10px] transition-transform duration-200" data-collapse-icon></i>
+              </button>
             </div>
-            <div class="relative h-64">
-              <canvas id="chart-categories-canvas"></canvas>
+            <div data-collapse-body="ind-ranking">
+              <div id="analytics-category-ranking" class="space-y-2.5 max-h-96 overflow-y-auto pr-1"></div>
             </div>
           </div>
 
+          <!-- Saídas por Conta / Cartão -->
           <div class="glass rounded-2xl p-5 space-y-3">
-            <div class="flex items-center justify-between">
-              <div>
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
                   <i class="fa-solid fa-chart-pie"></i> Saídas por Conta / Cartão
                 </h3>
                 <p class="text-[11px] text-slate-400">De onde está saindo o dinheiro no período filtrado</p>
               </div>
+              <button type="button" data-collapse-btn="ind-accounts-chart" onclick="toggleCollapsibleSection('ind-accounts-chart')" aria-expanded="true" title="Recolher seção" class="collapse-toggle-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-[11px] font-semibold transition shrink-0">
+                <span class="hidden sm:inline" data-collapse-label>Recolher</span>
+                <i class="fa-solid fa-chevron-up text-[10px] transition-transform duration-200" data-collapse-icon></i>
+              </button>
             </div>
-            <div class="relative h-64">
-              <canvas id="chart-accounts-canvas"></canvas>
+            <div data-collapse-body="ind-accounts-chart">
+              <div class="relative h-64">
+                <canvas id="chart-accounts-canvas"></canvas>
+              </div>
             </div>
           </div>
         </section>
 
-        <!-- Diagnóstico de Desvios de Orçamento & Ranking Interativo de Categorias -->
-        <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <!-- Ranking Detalhado de Categorias (Clique para filtrar) -->
-          <div class="glass rounded-2xl p-5 space-y-3">
-            <div class="flex items-center justify-between">
-              <div>
-                <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-                  <i class="fa-solid fa-ranking-star"></i> Ranking de Gastos & Orçado vs. Realizado
-                </h3>
-                <p class="text-[11px] text-slate-400">Clique em uma categoria para filtrar os indicadores por ela</p>
-              </div>
-            </div>
-            <div id="analytics-category-ranking" class="space-y-2.5 max-h-96 overflow-y-auto pr-1"></div>
-          </div>
-
-          <!-- Radar de Alertas + Comparativo Multi-Mês -->
-          <div class="space-y-4">
-            <div class="glass rounded-2xl p-5 space-y-3">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-rose-400 flex items-center gap-1.5">
-                <i class="fa-solid fa-triangle-exclamation"></i> Diagnóstico & Alertas do Mês (<span class="current-month-label">Novembro/2026</span>)
+        <!-- Gastos Detalhados da Categoria Selecionada no Ranking -->
+        <section id="analytics-category-expenses-section" class="hidden glass rounded-2xl p-5 space-y-4 border border-emerald-500/30">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="min-w-0">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5 flex-wrap">
+                <i class="fa-solid fa-receipt"></i>
+                <span>Gastos da Categoria:</span>
+                <span id="analytics-cat-exp-name" class="text-white"></span>
               </h3>
-              <div id="analytics-alerts-list" class="space-y-2 text-xs"></div>
+              <p id="analytics-cat-exp-summary" class="text-[11px] text-slate-400 mt-0.5"></p>
             </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="clearAnalyticsCategoryFilter()" class="text-[11px] bg-rose-950/70 hover:bg-rose-900 text-rose-300 border border-rose-700/60 px-2.5 py-1 rounded-lg font-semibold inline-flex items-center gap-1 transition">
+                <i class="fa-solid fa-xmark"></i> Fechar
+              </button>
+              <button type="button" data-collapse-btn="ind-category-expenses" onclick="toggleCollapsibleSection('ind-category-expenses')" aria-expanded="true" title="Recolher seção" class="collapse-toggle-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-[11px] font-semibold transition shrink-0">
+                <span class="hidden sm:inline" data-collapse-label>Recolher</span>
+                <i class="fa-solid fa-chevron-up text-[10px] transition-transform duration-200" data-collapse-icon></i>
+              </button>
+            </div>
+          </div>
+          <div data-collapse-body="ind-category-expenses" class="space-y-2.5">
+            <div id="analytics-category-expenses-note" class="hidden text-[11px] text-amber-300 bg-amber-950/40 border border-amber-700/50 rounded-xl px-3 py-2"></div>
+            <div id="analytics-category-expenses-list" class="space-y-2.5"></div>
+          </div>
+        </section>
+        </div>
 
-            <div class="glass rounded-2xl p-5 space-y-3">
-              <div class="flex flex-wrap items-start justify-between gap-2">
-                <div>
-                  <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-                    <i class="fa-solid fa-calendar-check"></i> Comparativo Mensal (Entradas x Orçado x Cartão)
-                  </h3>
-                  <p id="monthly-comp-subtitle" class="text-[11px] text-slate-400 mt-0.5">
-                    Saldo final projetado acumulado a partir das contas bancárias atuais.
-                  </p>
-                </div>
+        <!-- Página 4 dos Indicadores: Comparativo Mensal -->
+        <div id="ind-page-comparativo" class="hidden space-y-5">
+          <div class="glass rounded-2xl p-5 space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                  <i class="fa-solid fa-calendar-check"></i> Comparativo Mensal (Entradas x Orçado x Cartão)
+                </h3>
+                <p id="monthly-comp-subtitle" class="text-[11px] text-slate-400 mt-0.5">
+                  Saldo final projetado acumulado a partir das contas bancárias atuais.
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
                 <div class="flex items-center gap-1 bg-slate-900/90 border border-slate-800 rounded-xl p-1 flex-wrap">
                   <button type="button" id="monthly-comp-mode-accumulated" onclick="setMonthlyComparisonMode('projected_accumulated')" class="keep-white-text px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-600 text-white transition">
                     Saldo Acumulado
@@ -1360,14 +1453,60 @@
                     Orçado
                   </button>
                 </div>
+                <button type="button" data-collapse-btn="ind-monthly-comparison" onclick="toggleCollapsibleSection('ind-monthly-comparison')" aria-expanded="true" title="Recolher seção" class="collapse-toggle-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-[11px] font-semibold transition shrink-0">
+                  <span class="hidden sm:inline" data-collapse-label>Recolher</span>
+                  <i class="fa-solid fa-chevron-up text-[10px] transition-transform duration-200" data-collapse-icon></i>
+                </button>
               </div>
+            </div>
+            <div data-collapse-body="ind-monthly-comparison">
               <div id="analytics-monthly-comparison" class="space-y-2 text-xs"></div>
             </div>
           </div>
-        </section>
+        </div>
       </div>
 
     </main>
+  </div>
+
+  <!-- Barra Inferior Fixa: Paginação dos Indicadores + Seletor de Mês Fixo no Canto Inferior Direito -->
+  <div id="app-bottom-dock" class="fixed bottom-0 right-0 left-0 lg:left-72 z-30 pointer-events-none px-3 sm:px-4" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom));">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center sm:items-end justify-between gap-2">
+      <!-- Seletor de Páginas dos Indicadores (visível apenas em Indicadores) -->
+      <nav id="indicadores-bottom-nav" aria-label="Páginas dos Indicadores" class="hidden pointer-events-auto glass shadow-xl border border-slate-700/80 rounded-2xl p-1.5 grid-cols-4 sm:items-center gap-1 w-full sm:w-auto">
+        <button type="button" id="ind-page-btn-resumo" onclick="setIndicadoresPage('resumo')" class="keep-white-text px-1.5 sm:px-3 py-1.5 rounded-xl text-[10px] sm:text-xs font-bold bg-emerald-600 text-white whitespace-nowrap transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 leading-tight">
+          <i class="fa-solid fa-gauge-high text-[11px]"></i><span>Resumo</span>
+        </button>
+        <button type="button" id="ind-page-btn-fluxo" onclick="setIndicadoresPage('fluxo')" class="px-1.5 sm:px-3 py-1.5 rounded-xl text-[10px] sm:text-xs font-semibold text-slate-300 hover:text-white whitespace-nowrap transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 leading-tight">
+          <i class="fa-solid fa-calendar-day text-[11px]"></i><span><span class="sm:hidden">Diário</span><span class="hidden sm:inline">Saldo Diário</span></span>
+        </button>
+        <button type="button" id="ind-page-btn-ranking" onclick="setIndicadoresPage('ranking')" class="px-1.5 sm:px-3 py-1.5 rounded-xl text-[10px] sm:text-xs font-semibold text-slate-300 hover:text-white whitespace-nowrap transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 leading-tight">
+          <i class="fa-solid fa-ranking-star text-[11px]"></i><span><span class="sm:hidden">Gastos</span><span class="hidden sm:inline">Gastos & Contas</span></span>
+        </button>
+        <button type="button" id="ind-page-btn-comparativo" onclick="setIndicadoresPage('comparativo')" class="px-1.5 sm:px-3 py-1.5 rounded-xl text-[10px] sm:text-xs font-semibold text-slate-300 hover:text-white whitespace-nowrap transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 leading-tight">
+          <i class="fa-solid fa-calendar-check text-[11px]"></i><span>Comparativo</span>
+        </button>
+      </nav>
+
+      <!-- Seletor de Meses Fixo no Canto Inferior Direito (visível em todas as telas) -->
+      <div id="bottom-month-dock" class="pointer-events-auto ml-auto glass shadow-xl border border-slate-700/80 rounded-2xl px-2 py-1.5 flex items-center gap-1.5">
+        <button type="button" id="bottom-month-prev" onclick="stepMonth(-1)" title="Mês anterior" aria-label="Mês anterior" class="w-7 h-7 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center justify-center text-xs transition shrink-0">
+          <i class="fa-solid fa-chevron-left text-[10px]"></i>
+        </button>
+        <div class="flex items-center gap-1.5">
+          <i class="fa-solid fa-calendar-days text-emerald-400 text-xs shrink-0 pl-0.5"></i>
+          <select
+            id="bottom-month-select"
+            onchange="onBottomMonthSelectChange(this.value)"
+            aria-label="Selecionar mês"
+            class="bg-slate-900 border border-slate-700 text-white text-xs font-bold rounded-xl px-2 py-1 focus:outline-none focus:border-emerald-500 cursor-pointer max-w-[150px]"
+          ></select>
+        </div>
+        <button type="button" id="bottom-month-next" onclick="stepMonth(1)" title="Próximo mês" aria-label="Próximo mês" class="w-7 h-7 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center justify-center text-xs transition shrink-0">
+          <i class="fa-solid fa-chevron-right text-[10px]"></i>
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- Modal Lançamento Manual / Edição de Transação -->
@@ -1375,7 +1514,7 @@
     <div class="glass rounded-2xl max-w-md w-full p-5 border border-slate-700 max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-4">
         <h3 id="manual-modal-title" class="font-bold text-base">Novo Lançamento</h3>
-        <button type="button" onclick="closeManualModal()" class="text-slate-400 hover:text-white">✕</button>
+        <button type="button" onclick="closeManualModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="space-y-3 text-sm">
         <input type="hidden" id="edit-tx-id" value="" />
@@ -1445,9 +1584,9 @@
           <div>
             <label class="block text-[11px] text-slate-300 mb-1">Regra de Virada da Fatura (1ª Parcela):</label>
             <select id="manual-invoice-rollover" onchange="onManualDateChange()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
-              <option value="auto">⚡ Automático pelo dia de fechamento do cartão</option>
-              <option value="current">📅 Forçar 1ª parcela no mês da data da compra</option>
-              <option value="next">⏭️ Forçar 1ª parcela para o mês seguinte</option>
+              <option value="auto">Automático pelo dia de fechamento do cartão</option>
+              <option value="current">Forçar 1ª parcela no mês da data da compra</option>
+              <option value="next">Forçar 1ª parcela para o mês seguinte</option>
             </select>
           </div>
 
@@ -1462,9 +1601,9 @@
           <div>
             <label class="block text-[11px] text-slate-300 mb-1">Em qual fatura aplicar este estorno?</label>
             <select id="manual-refund-month-mode" onchange="onManualDateChange()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
-              <option value="current">📅 Aplicar na fatura do mês da data</option>
-              <option value="next">⏭️ Aplicar na fatura do mês seguinte</option>
-              <option value="auto">⚡ Automático pelo dia de fechamento do cartão</option>
+              <option value="current">Aplicar na fatura do mês da data</option>
+              <option value="next">Aplicar na fatura do mês seguinte</option>
+              <option value="auto">Automático pelo dia de fechamento do cartão</option>
             </select>
           </div>
           <div id="refund-month-info" class="text-[11px] bg-slate-900/90 border border-slate-800 rounded-lg p-2 text-slate-300 leading-snug"></div>
@@ -1486,7 +1625,7 @@
     <div class="glass rounded-2xl max-w-md w-full p-5 border border-slate-700 max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-4">
         <h3 id="plan-modal-title" class="font-bold text-base">Editar Previsão</h3>
-        <button type="button" onclick="closePlanItemModal()" class="text-slate-400 hover:text-white">✕</button>
+        <button type="button" onclick="closePlanItemModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="space-y-3 text-sm">
         <input type="hidden" id="plan-item-kind" value="income" />
@@ -1537,7 +1676,7 @@
         <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-3 space-y-2">
           <label class="flex items-center gap-2 cursor-pointer text-xs font-semibold text-amber-300">
             <input id="plan-item-replicate-check" type="checkbox" onchange="onPlanItemReplicateToggle()" class="rounded border-slate-600 bg-slate-800 text-emerald-500 focus:ring-emerald-500" />
-            <span>📋 Replicar este item para os próximos meses</span>
+            <span><i class="fa-regular fa-clone mr-1"></i>Replicar este item para os próximos meses</span>
           </label>
           <div id="plan-item-replicate-options" class="hidden pt-2 space-y-2 border-t border-slate-800/80">
             <div>
@@ -1574,7 +1713,7 @@
 
         <div class="flex gap-2 pt-2">
           <button type="button" id="btn-delete-plan-item" onclick="deletePlanItem()" class="bg-rose-950 hover:bg-rose-900 text-rose-300 border border-rose-800 font-semibold px-4 py-2.5 rounded-xl text-xs">
-            🗑️ Excluir
+            <i class="fa-regular fa-trash-can mr-1"></i>Excluir
           </button>
           <button type="button" onclick="savePlanItem()" class="keep-white-text flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-xl">
             Salvar Alterações
@@ -1588,8 +1727,8 @@
   <div id="replicate-provisions-modal" class="fixed inset-0 bg-black/75 hidden items-center justify-center z-50 p-4">
     <div class="glass rounded-2xl max-w-lg w-full p-5 border border-slate-700 max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-3">
-        <h3 class="font-bold text-base">📋 Replicar para os Próximos Meses</h3>
-        <button type="button" onclick="closeReplicateProvisionsModal()" class="text-slate-400 hover:text-white">✕</button>
+        <h3 class="font-bold text-base"><i class="fa-regular fa-clone text-emerald-400 mr-1.5"></i>Replicar para os Próximos Meses</h3>
+        <button type="button" onclick="closeReplicateProvisionsModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="space-y-3 text-sm">
         <div class="bg-slate-900/70 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
@@ -1672,7 +1811,7 @@
     <div class="glass rounded-2xl max-w-md w-full p-5 border border-slate-700">
       <div class="flex justify-between items-center mb-3">
         <h3 id="balance-modal-title" class="font-bold text-base">Ajustar Saldo</h3>
-        <button type="button" onclick="closeBalanceModal()" class="text-slate-400 hover:text-white">✕</button>
+        <button type="button" onclick="closeBalanceModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="space-y-3 text-sm">
         <input type="hidden" id="balance-modal-key" value="" />
@@ -1711,13 +1850,13 @@
 
         <div id="balance-modal-credit-actions" class="hidden pt-1">
           <button type="button" onclick="openPayInvoiceFromCardModal()" class="w-full bg-violet-950 hover:bg-violet-900 text-violet-200 border border-violet-700 font-semibold py-2 rounded-xl text-xs">
-            💳 Pagar / Baixar Fatura deste Cartão
+            <i class="fa-regular fa-credit-card mr-1"></i>Pagar / Baixar Fatura deste Cartão
           </button>
         </div>
 
         <div class="flex gap-2 pt-2">
           <button type="button" id="btn-delete-card" onclick="deleteCreditCardModal()" class="hidden bg-rose-950 hover:bg-rose-900 text-rose-300 border border-rose-800 px-3 py-2 rounded-xl text-xs font-semibold">
-            🗑️
+            <i class="fa-regular fa-trash-can"></i>
           </button>
           <button type="button" onclick="closeBalanceModal()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 py-2 rounded-xl text-xs font-semibold">
             Cancelar
@@ -1737,7 +1876,7 @@
         <h3 class="font-bold text-base text-violet-300 flex items-center gap-2">
           <i class="fa-regular fa-credit-card"></i> Pagar Fatura do Cartão
         </h3>
-        <button type="button" onclick="closePayInvoiceModal()" class="text-slate-400 hover:text-white">✕</button>
+        <button type="button" onclick="closePayInvoiceModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="space-y-3 text-sm">
         <div>
@@ -1821,7 +1960,7 @@
         <h3 class="font-bold text-base text-emerald-300 flex items-center gap-2">
           <i class="fa-solid fa-database"></i> Firebase Firestore & Backup
         </h3>
-        <button type="button" onclick="closeFirebaseModal()" class="text-slate-400 hover:text-white">✕</button>
+        <button type="button" onclick="closeFirebaseModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
       <!-- Resumo de Conexão -->
@@ -1847,13 +1986,13 @@
       <!-- Alerta de Dados Legados da Planilha/Cache -->
       <div id="fb-legacy-migration-box" class="hidden bg-sky-950/40 border border-sky-700/60 rounded-xl p-3 space-y-2">
         <div class="text-xs font-bold text-sky-300">
-          📥 Dados salvos localmente detectados (cache anterior)
+          <i class="fa-solid fa-file-import mr-1"></i>Dados salvos localmente detectados (cache anterior)
         </div>
         <p class="text-[11px] text-slate-300 leading-relaxed">
           Encontramos lançamentos e saldos salvos no cache antigo deste navegador (<span id="fb-legacy-summary"></span>). Você pode enviar tudo para o Firebase com 1 clique.
         </p>
         <button type="button" onclick="migrateLegacyCacheToFirebase()" class="keep-white-text w-full bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold py-2 rounded-xl transition">
-          📥 Migrar Dados Antigos do Navegador para o Firebase
+          <i class="fa-solid fa-file-import mr-1"></i>Migrar Dados Antigos do Navegador para o Firebase
         </button>
       </div>
 
@@ -1871,7 +2010,7 @@
               placeholder="Ex: spark_johnson_2026"
             />
             <button type="button" onclick="copyWorkspaceShareLink()" class="bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 px-3 py-2 rounded-xl text-xs font-semibold shrink-0" title="Copiar link com ?ws= para abrir no celular">
-              🔗 Copiar Link
+              <i class="fa-solid fa-link mr-1"></i>Copiar Link
             </button>
           </div>
           <p class="text-[11px] text-slate-400 mt-1">
@@ -2074,8 +2213,6 @@
       currentMonth: getSystemDefaultMonth(),
       accounts: {
         especie: { name: 'Dinheiro em Espécie', balance: 0.00, type: 'free' },
-        res_oferta: { name: 'Reserva MP (Oferta)', balance: 0.00, type: 'reserve' },
-        res_lifegroup: { name: 'Reserva MP (Life Group)', balance: 72.00, type: 'reserve' },
         mp_livre: { name: 'Mercado Pago (Livre)', balance: 404.70, type: 'free' },
         leandra: { name: 'A Repassar (Leandra)', balance: 0.00, type: 'receivable' },
         vr: { name: 'Cartão VR (VA)', balance: 97.35, type: 'benefit' },
@@ -2106,12 +2243,12 @@
             { id: 'energia', name: 'Energia Elétrica (Enel)', budgeted: 96.13, remaining: 96.13, keywords: ['energia', 'enel', 'luz'] },
             { id: 'inter', name: 'Dívida Banco Inter (dia 26 | 10/10 Quitação!)', budgeted: 180.64, remaining: 180.64, keywords: ['inter', 'banco inter'] },
             { id: 'luke', name: 'Ração do Luke', budgeted: 145, remaining: 145, keywords: ['luke', 'ração', 'racao'] },
-            { id: 'lifegroup', name: 'Life Group', budgeted: 90, remaining: 68.01, keywords: ['life group', 'célula', 'celula'], coveredByReserve: true, reserveAccount: 'res_lifegroup' },
+            { id: 'lifegroup', name: 'Life Group', budgeted: 90, remaining: 68.01, keywords: ['life group', 'célula', 'celula'] },
             { id: 'agua_cagece', name: 'Água Encanada (Cagece)', budgeted: 154.32, remaining: 154.32, keywords: ['cagece', 'água encanada'] },
             { id: 'internet', name: 'Internet (dia 10)', budgeted: 85, remaining: 85, keywords: ['internet'] },
             { id: 'recarga', name: 'Recargas de Celular (Johnson + Leandra)', budgeted: 60, remaining: 0, keywords: ['recarga', 'celular', 'créditos'] },
             { id: 'agua_mineral', name: 'Água Mineral (Bebedouro)', budgeted: 90, remaining: 60, keywords: ['água mineral', 'agua mineral', 'garrafão', 'água', 'agua'] },
-            { id: 'oferta', name: 'Oferta Igreja', budgeted: 40, remaining: 40, keywords: ['oferta'], coveredByReserve: true, reserveAccount: 'res_oferta' },
+            { id: 'oferta', name: 'Oferta Igreja', budgeted: 40, remaining: 40, keywords: ['oferta'] },
             { id: 'google_one', name: 'Google One (dia 05)', budgeted: 35.99, remaining: 35.99, keywords: ['google one'] },
             { id: 'corte', name: 'Corte de Cabelo', budgeted: 20, remaining: 0, keywords: ['corte', 'cabelo'] },
             { id: 'prov_1793050067815', name: 'Licenciamento moto', budgeted: 189, remaining: 189, keywords: ['licenciamento'] },
@@ -2246,7 +2383,7 @@
       date: {
         label: 'Data',
         shortLabel: 'Data',
-        icon: '📅',
+        icon: '<i class="fa-regular fa-calendar text-slate-400"></i>',
         dirs: [
           { dir: 'desc', label: 'Mais recentes', arrow: '↓' },
           { dir: 'asc', label: 'Mais antigos', arrow: '↑' }
@@ -2255,7 +2392,7 @@
       amount: {
         label: 'Valor',
         shortLabel: 'Valor',
-        icon: '💰',
+        icon: '<i class="fa-solid fa-dollar-sign text-slate-400"></i>',
         dirs: [
           { dir: 'desc', label: 'Maior → Menor', arrow: '↓' },
           { dir: 'asc', label: 'Menor → Maior', arrow: '↑' }
@@ -2264,7 +2401,7 @@
       account: {
         label: 'Conta',
         shortLabel: 'Conta',
-        icon: '🏦',
+        icon: '<i class="fa-solid fa-building-columns text-slate-400"></i>',
         dirs: [
           { dir: 'asc', label: 'A → Z', arrow: '↑' },
           { dir: 'desc', label: 'Z → A', arrow: '↓' }
@@ -2273,7 +2410,7 @@
       category: {
         label: 'Categoria',
         shortLabel: 'Categoria',
-        icon: '🏷️',
+        icon: '<i class="fa-solid fa-tag text-slate-400"></i>',
         dirs: [
           { dir: 'asc', label: 'A → Z', arrow: '↑' },
           { dir: 'desc', label: 'Z → A', arrow: '↓' }
@@ -2282,7 +2419,7 @@
       desc: {
         label: 'Descrição',
         shortLabel: 'Desc.',
-        icon: '📝',
+        icon: '<i class="fa-regular fa-note-sticky text-slate-400"></i>',
         dirs: [
           { dir: 'asc', label: 'A → Z', arrow: '↑' },
           { dir: 'desc', label: 'Z → A', arrow: '↓' }
@@ -2460,10 +2597,9 @@
     function selectAccountGroupPreset(group) {
       const keysToAdd = Object.entries(state.accounts || {})
         .filter(([k, acc]) => {
-          if (group === 'free') return ['mp_livre', 'itau', 'especie'].includes(k);
+          if (group === 'free') return isBankAccountKey(k);
           if (group === 'credit') return isCreditCardAccount(k);
-          if (group === 'benefit') return k === 'vr' || k === 'flash';
-          if (group === 'reserve') return ['res_lifegroup', 'res_oferta', 'leandra'].includes(k);
+          if (group === 'benefit') return isBenefitAccountKey(k);
           return false;
         })
         .map(([k]) => k);
@@ -2631,22 +2767,22 @@
       Object.entries(state.accounts).forEach(([key, acc]) => {
         if (isCreditCardAccount(key)) {
           creditCards.push([key, acc]);
-        } else {
+        } else if (!isReserveAccount(key)) {
           regularAccounts.push([key, acc]);
         }
       });
 
-      let html = '<optgroup label="Contas, Benefícios e Reservas">';
+      let html = '<optgroup label="Contas Bancárias e Benefícios">';
       regularAccounts.forEach(([key, acc]) => {
         html += `<option value="${key}">${acc.name}</option>`;
       });
       html += '</optgroup>';
 
       if (creditCards.length > 0) {
-        html += '<optgroup label="💳 Cartões de Crédito (Fatura)">';
+        html += '<optgroup label="Cartões de Crédito (Fatura)">';
         creditCards.forEach(([key, acc]) => {
           const closeTxt = acc.closingDay ? ` (Fecha dia ${String(acc.closingDay).padStart(2, '0')})` : '';
-          html += `<option value="${key}">💳 ${acc.name}${closeTxt}</option>`;
+          html += `<option value="${key}">${acc.name}${closeTxt}</option>`;
         });
         html += '</optgroup>';
       }
@@ -2677,7 +2813,7 @@
 
       const selected = movFilterState.accounts;
       if (selected.length === 0) {
-        labelEl.textContent = '💳 Todas as Contas / Cartões';
+        labelEl.innerHTML = '<i class="fa-regular fa-credit-card text-slate-400 mr-1.5"></i>Todas as Contas / Cartões';
       } else if (selected.length === 1) {
         const name = state.accounts[selected[0]]?.name || selected[0];
         labelEl.textContent = name;
@@ -2689,7 +2825,7 @@
       const cards = [];
       Object.entries(state.accounts || {}).forEach(([k, acc]) => {
         if (isCreditCardAccount(k)) cards.push([k, acc]);
-        else regular.push([k, acc]);
+        else if (!isReserveAccount(k)) regular.push([k, acc]);
       });
 
       const buildRow = ([key, acc], isCard) => {
@@ -2698,11 +2834,11 @@
         return `
           <label class="ms-option-row flex items-center gap-2 px-2 py-1.5 rounded-lg cursor-pointer text-xs text-slate-200 transition">
             <input type="checkbox" ${checked} onchange="toggleMultiAccount('${safeKey}')" class="rounded border-slate-600 accent-emerald-500" />
-            <span class="truncate">${isCard ? '💳 ' : ''}${acc.name}</span>
+            <span class="truncate">${isCard ? '<i class="fa-regular fa-credit-card text-violet-300 mr-1"></i>' : ''}${acc.name}</span>
           </label>`;
       };
 
-      let html = '<div class="text-[10px] uppercase tracking-wider text-slate-400 px-2 pt-1 font-semibold">Contas, Reservas e Benefícios</div>';
+      let html = '<div class="text-[10px] uppercase tracking-wider text-slate-400 px-2 pt-1 font-semibold">Contas Bancárias e Benefícios</div>';
       html += regular.map(e => buildRow(e, false)).join('');
       if (cards.length) {
         html += '<div class="text-[10px] uppercase tracking-wider text-violet-300 px-2 pt-2 font-semibold">Cartões de Crédito</div>';
@@ -2718,7 +2854,7 @@
 
       const selected = movFilterState.categories;
       if (selected.length === 0) {
-        labelEl.textContent = '🏷️ Todas as Categorias';
+        labelEl.innerHTML = '<i class="fa-solid fa-tag text-slate-400 mr-1.5"></i>Todas as Categorias';
       } else if (selected.length === 1) {
         labelEl.textContent = selected[0];
       } else {
@@ -2786,24 +2922,24 @@
 
       const chips = [];
       movFilterState.types.forEach(t => {
-        chips.push(`<button type="button" onclick="toggleMultiTypeFilter('${t}')" class="text-[11px] px-2 py-0.5 rounded-lg bg-emerald-950/70 text-emerald-300 border border-emerald-700/60 hover:bg-rose-950/70 hover:text-rose-200 transition">Tipo: ${typeNames[t] || t} ✕</button>`);
+        chips.push(`<button type="button" onclick="toggleMultiTypeFilter('${t}')" class="text-[11px] px-2 py-0.5 rounded-lg bg-emerald-950/70 text-emerald-300 border border-emerald-700/60 hover:bg-rose-950/70 hover:text-rose-200 transition">Tipo: ${typeNames[t] || t} <i class="fa-solid fa-xmark ml-1 opacity-75"></i></button>`);
       });
       movFilterState.accounts.forEach(k => {
         const name = state.accounts[k]?.name || k;
         const safeK = k.replace(/'/g, "\\'");
-        chips.push(`<button type="button" onclick="toggleMultiAccount('${safeK}')" class="text-[11px] px-2 py-0.5 rounded-lg bg-violet-950/70 text-violet-200 border border-violet-700/60 hover:bg-rose-950/70 hover:text-rose-200 transition">Conta: ${name} ✕</button>`);
+        chips.push(`<button type="button" onclick="toggleMultiAccount('${safeK}')" class="text-[11px] px-2 py-0.5 rounded-lg bg-violet-950/70 text-violet-200 border border-violet-700/60 hover:bg-rose-950/70 hover:text-rose-200 transition">Conta: ${name} <i class="fa-solid fa-xmark ml-1 opacity-75"></i></button>`);
       });
       movFilterState.categories.forEach(c => {
         const safeC = c.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-        chips.push(`<button type="button" onclick="toggleMultiCategory('${safeC}')" class="text-[11px] px-2 py-0.5 rounded-lg bg-amber-950/60 text-amber-300 border border-amber-700/60 hover:bg-rose-950/70 hover:text-rose-200 transition">Cat: ${c} ✕</button>`);
+        chips.push(`<button type="button" onclick="toggleMultiCategory('${safeC}')" class="text-[11px] px-2 py-0.5 rounded-lg bg-amber-950/60 text-amber-300 border border-amber-700/60 hover:bg-rose-950/70 hover:text-rose-200 transition">Cat: ${c} <i class="fa-solid fa-xmark ml-1 opacity-75"></i></button>`);
       });
       if (movFilterState.dateFrom || movFilterState.dateTo) {
         const fromTxt = movFilterState.dateFrom ? isoDateToBR(movFilterState.dateFrom) : '...';
         const toTxt = movFilterState.dateTo ? isoDateToBR(movFilterState.dateTo) : '...';
-        chips.push(`<button type="button" onclick="clearMovDateRange()" class="text-[11px] px-2 py-0.5 rounded-lg bg-sky-950/70 text-sky-300 border border-sky-700/60 hover:bg-rose-950/70 hover:text-rose-200 transition">Data: ${fromTxt} → ${toTxt} ✕</button>`);
+        chips.push(`<button type="button" onclick="clearMovDateRange()" class="text-[11px] px-2 py-0.5 rounded-lg bg-sky-950/70 text-sky-300 border border-sky-700/60 hover:bg-rose-950/70 hover:text-rose-200 transition">Data: ${fromTxt} → ${toTxt} <i class="fa-solid fa-xmark ml-1 opacity-75"></i></button>`);
       }
       if (movFilterState.search) {
-        chips.push(`<button type="button" onclick="clearMovSearch()" class="text-[11px] px-2 py-0.5 rounded-lg bg-slate-800 text-slate-200 border border-slate-700 hover:bg-rose-950/70 hover:text-rose-200 transition">Busca: "${movFilterState.search}" ✕</button>`);
+        chips.push(`<button type="button" onclick="clearMovSearch()" class="text-[11px] px-2 py-0.5 rounded-lg bg-slate-800 text-slate-200 border border-slate-700 hover:bg-rose-950/70 hover:text-rose-200 transition">Busca: "${movFilterState.search}" <i class="fa-solid fa-xmark ml-1 opacity-75"></i></button>`);
       }
 
       chipsEl.innerHTML = chips.length
@@ -2856,7 +2992,7 @@
                     <div class="flex items-center gap-1 shrink-0">
                       <button type="button" onclick="moveSortRule('${r.field}', -1)" class="px-1 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] ${disableUp}" title="Subir prioridade">▲</button>
                       <button type="button" onclick="moveSortRule('${r.field}', 1)" class="px-1 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] ${disableDown}" title="Descer prioridade">▼</button>
-                      <button type="button" onclick="removeSortRule('${r.field}')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-rose-950/80 text-rose-300 text-[10px]" title="Remover critério">✕</button>
+                      <button type="button" onclick="removeSortRule('${r.field}')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-rose-950/80 text-rose-300 text-[10px]" title="Remover critério"><i class="fa-solid fa-xmark"></i></button>
                     </div>
                   </div>
                 `;
@@ -2913,7 +3049,7 @@
                 <button type="button" onclick="toggleSortRuleDir('${r.field}')" class="hover:underline font-semibold" title="Clique para inverter direção">
                   ${i + 1}º ${cfg?.icon || ''} ${cfg?.shortLabel || r.field} ${dirInfo?.arrow || ''}
                 </button>
-                <button type="button" onclick="removeSortRule('${r.field}')" class="text-slate-400 hover:text-rose-300 ml-0.5" title="Remover critério">✕</button>
+                <button type="button" onclick="removeSortRule('${r.field}')" class="text-slate-400 hover:text-rose-300 ml-0.5" title="Remover critério"><i class="fa-solid fa-xmark"></i></button>
               </span>
             `;
           }).join('<span class="text-[10px] text-slate-500">→</span>');
@@ -3044,7 +3180,7 @@
       },
       indicadores: {
         title: 'Indicadores e Análise Financeira',
-        subtitle: 'Comprometimento de renda, execução do orçamento, uso de cartões e ranking por categoria'
+        subtitle: 'Resumo de saúde financeira, saldo diário, gastos por conta e comparativo mensal'
       }
     };
 
@@ -3093,6 +3229,7 @@
         if (el) el.classList.toggle('hidden', key !== viewName);
       });
 
+      updateIndicadoresPageUI();
       renderAll();
     }
 
@@ -3189,33 +3326,33 @@
       if (badgeEl && syncLabel) {
         if (firebaseRuntime.mode !== 'firebase') {
           badgeEl.className = 'inline-block mt-0.5 text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 cursor-pointer';
-          badgeEl.textContent = '⚙️ Configurar Firebase';
+          badgeEl.innerHTML = '<i class="fa-solid fa-gear mr-1"></i>Configurar Firebase';
           syncLabel.className = 'truncate text-amber-300';
           syncLabel.textContent = 'Modo Local (sem Firebase)';
         } else if (firebaseRuntime.error) {
           badgeEl.className = 'inline-block mt-0.5 text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40';
-          badgeEl.textContent = '⚠️ Erro Firebase';
+          badgeEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1"></i>Erro Firebase';
           syncLabel.className = 'truncate text-rose-300';
           syncLabel.textContent = 'Erro de conexão/permissão';
         } else if (firebaseRuntime.hasPendingWrites) {
           badgeEl.className = 'inline-block mt-0.5 text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40';
-          badgeEl.textContent = '⏳ Sincronizando...';
+          badgeEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i>Sincronizando...';
           syncLabel.className = 'truncate text-amber-300';
           syncLabel.textContent = 'Enviando para o Firebase...';
         } else if (typeof navigator !== 'undefined' && !navigator.onLine) {
           badgeEl.className = 'inline-block mt-0.5 text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40';
-          badgeEl.textContent = '🟠 Offline (Fila Local)';
+          badgeEl.innerHTML = '<i class="fa-solid fa-wifi mr-1"></i>Offline (Fila Local)';
           syncLabel.className = 'truncate text-amber-300';
           syncLabel.textContent = 'Salvo offline (aguardando rede)';
         } else if (firebaseRuntime.allLoaded && !firebaseRuntime.fromCache) {
           badgeEl.className = 'inline-block mt-0.5 text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-          badgeEl.textContent = '● Firebase Online';
+          badgeEl.innerHTML = '<i class="fa-solid fa-circle text-[7px] mr-1"></i>Firebase Online';
           syncLabel.className = 'truncate text-emerald-400';
           const timeStr = (firebaseRuntime.lastSyncedAt || new Date()).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
           syncLabel.textContent = `Firebase sincronizado às ${timeStr}`;
         } else {
           badgeEl.className = 'inline-block mt-0.5 text-[10px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40';
-          badgeEl.textContent = '● Cache Local Ativo';
+          badgeEl.innerHTML = '<i class="fa-solid fa-circle text-[7px] mr-1"></i>Cache Local Ativo';
           syncLabel.className = 'truncate text-sky-300';
           syncLabel.textContent = 'Carregado do cache offline';
         }
@@ -3299,7 +3436,7 @@
         firebaseRuntime.error = err;
         firebaseRuntime.hasPendingWrites = false;
         updateFirebaseStatusUI();
-        showFeedback(`⚠️ Erro ao gravar no Firebase (${err.code || err.message}). Verifique sua conexão e as Security Rules.`, 'error');
+        showFeedback(`Erro ao gravar no Firebase (${err.code || err.message}). Verifique sua conexão e as Security Rules.`, 'error');
       }
     }
 
@@ -3319,9 +3456,9 @@
         firebaseRuntime.lastSyncedAt = new Date();
         firebaseRuntime.error = null;
         updateFirebaseStatusUI();
-        showFeedback('✅ Todos os dados estão confirmados e sincronizados no Firebase Firestore!', 'success');
+        showFeedback('Todos os dados estão confirmados e sincronizados no Firebase Firestore!', 'success');
       } catch (err) {
-        showFeedback(`⚠️ Ainda há pendências locais ou erro de rede: ${err.message}`, 'error');
+        showFeedback(`Ainda há pendências locais ou erro de rede: ${err.message}`, 'error');
       }
     }
 
@@ -3336,7 +3473,8 @@
     function showFirebaseModalFeedback(msg, kind) {
       const el = document.getElementById('fb-modal-feedback');
       if (!el) return;
-      el.textContent = msg;
+      const iconCls = kind === 'success' ? 'fa-solid fa-circle-check text-emerald-400' : 'fa-solid fa-triangle-exclamation text-rose-400';
+      el.innerHTML = `<span class="inline-flex items-start gap-2"><i class="${iconCls} mt-0.5 shrink-0"></i><span>${escapeHtml(msg)}</span></span>`;
       el.className = 'text-xs rounded-xl p-2.5 border ' + (kind === 'success'
         ? 'bg-emerald-950/80 border-emerald-700 text-emerald-200'
         : 'bg-rose-950/80 border-rose-700 text-rose-200');
@@ -3373,8 +3511,8 @@
         saveRuntimeFirebaseConfig(parsedCfg, cleanWs);
         showFirebaseModalFeedback('Conectando ao Firebase Firestore...', 'success');
         await connectToFirebase(parsedCfg, cleanWs, 'localStorage');
-        showFirebaseModalFeedback(`✅ Conectado ao projeto "${parsedCfg.projectId}" (workspace: ${cleanWs})!`, 'success');
-        showFeedback(`🔥 Firebase conectado ao projeto "${parsedCfg.projectId}"!`, 'success');
+        showFirebaseModalFeedback(`Conectado ao projeto "${parsedCfg.projectId}" (workspace: ${cleanWs})!`, 'success');
+        showFeedback(`Firebase conectado ao projeto "${parsedCfg.projectId}"!`, 'success');
       } catch (err) {
         showFirebaseModalFeedback(err.message || 'Erro ao salvar configuração.', 'error');
       }
@@ -3409,7 +3547,7 @@
       const url = `${window.location.origin}${window.location.pathname}?ws=${encodeURIComponent(rawWs)}`;
       try {
         await navigator.clipboard.writeText(url);
-        showFirebaseModalFeedback(`🔗 Link copiado! Abra no outro aparelho: ${url}`, 'success');
+        showFirebaseModalFeedback(`Link copiado! Abra no outro aparelho: ${url}`, 'success');
       } catch (e) {
         showFirebaseModalFeedback(`Copie este link para abrir no outro aparelho: ${url}`, 'success');
       }
@@ -3433,8 +3571,8 @@
         upgradeStateSchema();
         safeSetPreviewCache(state);
         renderAll();
-        showFirebaseModalFeedback('✅ Dados antigos migrados com sucesso para o Firebase Firestore!', 'success');
-        showFeedback('✅ Dados anteriores migrados com sucesso para o Firebase!', 'success');
+        showFirebaseModalFeedback('Dados antigos migrados com sucesso para o Firebase Firestore!', 'success');
+        showFeedback('Dados anteriores migrados com sucesso para o Firebase!', 'success');
       } catch (err) {
         showFirebaseModalFeedback(`Erro na migração: ${err.message}`, 'error');
       }
@@ -3489,11 +3627,11 @@
 
         if (firebaseRuntime.mode === 'firebase') {
           await dbService.importStateToWorkspace(firebaseRuntime.workspaceId, state, { replaceExisting: true });
-          showFirebaseModalFeedback('✅ Backup importado e gravado no Firebase Firestore!', 'success');
-          showFeedback('✅ Backup restaurado no Firebase com sucesso!', 'success');
+          showFirebaseModalFeedback('Backup importado e gravado no Firebase Firestore!', 'success');
+          showFeedback('Backup restaurado no Firebase com sucesso!', 'success');
         } else {
-          showFirebaseModalFeedback('✅ Backup importado no modo local! Conecte o Firebase para sincronizar na nuvem.', 'success');
-          showFeedback('✅ Backup importado localmente!', 'success');
+          showFirebaseModalFeedback('Backup importado no modo local! Conecte o Firebase para sincronizar na nuvem.', 'success');
+          showFeedback('Backup importado localmente!', 'success');
         }
       } catch (err) {
         showFirebaseModalFeedback(`Erro ao importar backup: ${err.message}`, 'error');
@@ -3559,7 +3697,7 @@
                 try {
                   const res = await dbService.seedWorkspaceIfEmpty(workspaceId, legacy);
                   if (res.seededNow) {
-                    showFeedback('📥 Seus dados salvos localmente foram migrados automaticamente para o Firebase!', 'success');
+                    showFeedback('Seus dados salvos localmente foram migrados automaticamente para o Firebase!', 'success');
                   }
                 } catch (err) {
                   console.warn('[Spark Firebase] Migração automática falhou:', err);
@@ -3608,11 +3746,11 @@
       const pastSelect = document.getElementById('past-months-select');
       if (pastKeys.length > 0) {
         pastSelect.classList.remove('hidden');
-        let opts = `<option value="">⏮️ Meses Anteriores (${pastKeys.length})</option>`;
+        let opts = `<option value="">Meses Anteriores (${pastKeys.length})</option>`;
         pastKeys.forEach(k => {
           const sel = (!showAllMonthsTx && activeMonth === k) ? 'selected' : '';
           const meta = getMonthMeta(k);
-          opts += `<option value="${k}" ${sel}>📅 ${meta.label}</option>`;
+          opts += `<option value="${k}" ${sel}>${meta.label}</option>`;
         });
         pastSelect.innerHTML = opts;
         pastSelect.className = (!showAllMonthsTx && pastKeys.includes(activeMonth))
@@ -3649,11 +3787,11 @@
       if (futureSelect) {
         if (overflowKeys.length > 0) {
           futureSelect.classList.remove('hidden');
-          let fOpts = `<option value="">⏭️ Mais Meses (${overflowKeys.length})</option>`;
+          let fOpts = `<option value="">Mais Meses (${overflowKeys.length})</option>`;
           overflowKeys.forEach(k => {
             const sel = (!showAllMonthsTx && activeMonth === k) ? 'selected' : '';
             const meta = getMonthMeta(k);
-            fOpts += `<option value="${k}" ${sel}>📅 ${meta.label}</option>`;
+            fOpts += `<option value="${k}" ${sel}>${meta.label}</option>`;
           });
           futureSelect.innerHTML = fOpts;
           futureSelect.className = (!showAllMonthsTx && overflowKeys.includes(activeMonth))
@@ -3673,11 +3811,63 @@
         btnAll.className = 'px-2.5 py-1 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:text-white transition flex items-center gap-1.5';
         lblAll.textContent = 'Ver Todos os Meses';
       }
+
+      const bottomSelect = document.getElementById('bottom-month-select');
+      if (bottomSelect) {
+        let bOpts = '';
+        allKeys.forEach(k => {
+          const meta = getMonthMeta(k);
+          const isCurSys = (k === sysMonth);
+          bOpts += `<option value="${k}">${meta.short}${isCurSys ? ' (Atual)' : ''}</option>`;
+        });
+        bOpts += `<option value="__ALL__">Todos os Meses</option>`;
+        bottomSelect.innerHTML = bOpts;
+        bottomSelect.value = showAllMonthsTx ? '__ALL__' : (allKeys.includes(activeMonth) ? activeMonth : (allKeys[allKeys.length - 1] || activeMonth));
+      }
+
+      const curIdx = allKeys.indexOf(activeMonth);
+      const prevBtn = document.getElementById('bottom-month-prev');
+      const nextBtn = document.getElementById('bottom-month-next');
+      if (prevBtn) {
+        const disablePrev = !showAllMonthsTx && curIdx <= 0;
+        prevBtn.disabled = disablePrev;
+        prevBtn.classList.toggle('opacity-40', disablePrev);
+        prevBtn.classList.toggle('cursor-not-allowed', disablePrev);
+      }
+      if (nextBtn) {
+        const disableNext = !showAllMonthsTx && (curIdx === -1 || curIdx >= allKeys.length - 1);
+        nextBtn.disabled = disableNext;
+        nextBtn.classList.toggle('opacity-40', disableNext);
+        nextBtn.classList.toggle('cursor-not-allowed', disableNext);
+      }
+    }
+
+    function onBottomMonthSelectChange(val) {
+      if (val === '__ALL__') {
+        showAllMonthsTx = true;
+        renderAll();
+        return;
+      }
+      if (val) {
+        changeMonth(val);
+      }
+    }
+
+    function stepMonth(delta) {
+      const allKeys = Object.keys(state.months || {}).sort();
+      if (!allKeys.length) return;
+      const cur = state.currentMonth || getSystemDefaultMonth();
+      let idx = allKeys.indexOf(cur);
+      if (idx === -1) idx = allKeys.length - 1;
+      const nextIdx = idx + Number(delta || 0);
+      if (nextIdx >= 0 && nextIdx < allKeys.length) {
+        changeMonth(allKeys[nextIdx]);
+      }
     }
 
     function openNewCardModal() {
       document.getElementById('balance-modal-key').value = '__NEW_CARD__';
-      document.getElementById('balance-modal-title').textContent = '💳 Adicionar Novo Cartão de Crédito';
+      document.getElementById('balance-modal-title').innerHTML = '<i class="fa-regular fa-credit-card text-violet-300 mr-1.5"></i>Adicionar Novo Cartão de Crédito';
       document.getElementById('balance-modal-desc').textContent = 'Configure o nome, o dia de fechamento, o vencimento e a fatura inicial do novo cartão.';
       document.getElementById('balance-modal-card-name-wrap').classList.remove('hidden');
       document.getElementById('balance-modal-card-name').value = '';
@@ -3699,8 +3889,8 @@
       const isCC = isCreditCardAccount(accKey);
 
       document.getElementById('balance-modal-key').value = accKey;
-      document.getElementById('balance-modal-title').textContent = isCC
-        ? '💳 Configurar ' + acc.name
+      document.getElementById('balance-modal-title').innerHTML = isCC
+        ? '<i class="fa-regular fa-credit-card text-violet-300 mr-1.5"></i>Configurar ' + escapeHtml(acc.name)
         : 'Ajustar Saldo: ' + acc.name;
       document.getElementById('balance-modal-desc').textContent = isCC
         ? 'Ajuste o saldo da fatura acumulada, o dia de fechamento para virada automática ou o limite.'
@@ -3748,7 +3938,7 @@
         false,
         () => {
           delete state.accounts[accKey];
-          persistChanges({ accountsDelete: [accKey] }, `🗑️ Cartão "${cardName}" removido!`);
+          persistChanges({ accountsDelete: [accKey] }, `Cartão "${cardName}" removido!`);
         }
       );
     }
@@ -3775,7 +3965,7 @@
         closeBalanceModal();
         persistChanges(
           { accountsUpsert: { [newKey]: state.accounts[newKey] } },
-          `💳 Cartão "${rawName}" (Fecha dia ${closingDay} / Vence dia ${dueDay}) adicionado!`
+          `Cartão "${rawName}" (Fecha dia ${closingDay} / Vence dia ${dueDay}) adicionado!`
         );
         return;
       }
@@ -3793,7 +3983,7 @@
         closeBalanceModal();
         persistChanges(
           { accountsUpsert: { [accKey]: state.accounts[accKey] } },
-          `✅ Saldo de "${acc.name}" atualizado com sucesso!`
+          `Saldo de "${acc.name}" atualizado com sucesso!`
         );
       }
     }
@@ -3851,7 +4041,7 @@
       let opts = '';
       cards.forEach(([key, acc]) => {
         const sel = (key === preselectedCardKey) ? 'selected' : '';
-        opts += `<option value="${key}" ${sel}>💳 ${acc.name} (Fatura: ${formatBRL(acc.balance)})</option>`;
+        opts += `<option value="${key}" ${sel}>${acc.name} (Fatura: ${formatBRL(acc.balance)})</option>`;
       });
       cardSelect.innerHTML = opts;
       if (preselectedCardKey && state.accounts[preselectedCardKey]) {
@@ -3876,7 +4066,7 @@
       document.getElementById('pay-invoice-total-label').textContent = formatBRL(totalInvoice);
       const refundSuffix = monthRefunds > 0 ? ` (estornos: -${formatBRL(monthRefunds)})` : '';
       document.getElementById('pay-invoice-month-label').textContent = (monthGross > 0 && monthUnpaid === 0)
-        ? `Quitada ✅${refundSuffix}`
+        ? `Quitada${refundSuffix}`
         : (monthSpend > monthUnpaid
           ? `${formatBRL(monthUnpaid)} pendente (de ${formatBRL(monthSpend)})${refundSuffix}`
           : `${formatBRL(monthSpend)}${refundSuffix}`);
@@ -3918,7 +4108,7 @@
         amount: +amount.toFixed(2),
         type: 'pagamento_fatura',
         accountKey: sourceKey,
-        account: `${state.accounts[sourceKey].name} ➔ ${cardObj.name}`,
+        account: `${state.accounts[sourceKey].name} → ${cardObj.name}`,
         targetId: null,
         category: `Quitação Fatura`,
         provisionDelta: 0,
@@ -3937,7 +4127,7 @@
           ...(monthCreated ? { monthsUpsert: buildMonthsUpsertMap([targetMonthKey]) } : {}),
           transactionsUpsert: [{ ...payTx, _isNew: true }]
         },
-        `✅ Fatura do ${cardObj.name} baixada (${formatBRL(amount)}) via ${state.accounts[sourceKey].name} (sem duplicar nas suas despesas!). Saldo devedor do cartão: ${formatBRL(cardObj.balance)}.`
+        `Fatura do ${cardObj.name} baixada (${formatBRL(amount)}) via ${state.accounts[sourceKey].name} (sem duplicar nas suas despesas!). Saldo devedor do cartão: ${formatBRL(cardObj.balance)}.`
       );
     }
 
@@ -4139,7 +4329,7 @@
       const dueMsg = dueDay !== null ? ` (dia previsto: ${String(dueDay).padStart(2, '0')})` : '';
       persistChanges(
         { monthsUpsert: buildMonthsUpsertMap(touchedMonths) },
-        `✏️ ${kind === 'income' ? 'Previsão de Entrada' : 'Provisão de Saída'} "${savedItem ? savedItem.name : name}"${dueMsg} salva com sucesso!${repMsg}`
+        `${kind === 'income' ? 'Previsão de Entrada' : 'Provisão de Saída'} "${savedItem ? savedItem.name : name}"${dueMsg} salva com sucesso!${repMsg}`
       );
     }
 
@@ -4515,7 +4705,7 @@
           ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30 font-semibold">Receita</span>'
           : '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold">Provisão</span>';
         const dueBadge = item.dueDay
-          ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">📅 Dia ${String(item.dueDay).padStart(2, '0')}</span>`
+          ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700"><i class="fa-regular fa-calendar mr-1 text-[9px]"></i>Dia ${String(item.dueDay).padStart(2, '0')}</span>`
           : '';
         return `
           <label class="flex items-center justify-between gap-2 bg-slate-900/80 hover:bg-slate-800/80 border border-slate-800 rounded-xl px-3 py-2 cursor-pointer transition">
@@ -4606,7 +4796,7 @@
       closeReplicateProvisionsModal();
 
       if (!res.touchedMonths.length) {
-        showFeedback(`ℹ️ Nenhum novo item criado: todos os ${selectedSpec.length} itens já existiam nos meses de destino.`, 'info');
+        showFeedback(`Nenhum novo item criado: todos os ${selectedSpec.length} itens já existiam nos meses de destino.`, 'info');
         return;
       }
 
@@ -4620,7 +4810,7 @@
 
       persistChanges(
         { monthsUpsert: buildMonthsUpsertMap(res.touchedMonths) },
-        `📋 ${modeLabel} para ${targetPreview}: ${parts.join(', ')}!`
+        `${modeLabel} para ${targetPreview}: ${parts.join(', ')}!`
       );
     }
 
@@ -4672,7 +4862,7 @@
           closePlanItemModal();
           persistChanges(
             { monthsUpsert: { [activeMonthKey]: monthData } },
-            `🗑️ Item "${itemName}" removido do planejamento do mês.`
+            `Item "${itemName}" removido do planejamento do mês.`
           );
         }
       );
@@ -4790,7 +4980,7 @@
                 monthsUpsert: buildMonthsUpsertMap(touchedMonths),
                 transactionsDelete: deletedIds
               },
-              `🗑️ Todas as ${toDelete.length} parcelas da compra foram excluídas e os saldos restaurados!`
+              `Todas as ${toDelete.length} parcelas da compra foram excluídas e os saldos restaurados!`
             );
           } else {
             revertTransactionEffects(tx, touchedAccounts, touchedMonths);
@@ -4802,7 +4992,7 @@
                 monthsUpsert: buildMonthsUpsertMap(touchedMonths),
                 transactionsDelete: [txId]
               },
-              '🗑️ Lançamento excluído e saldos recalculados!'
+              'Lançamento excluído e saldos recalculados!'
             );
           }
         }
@@ -4863,9 +5053,9 @@
 
       if (rolloverMode === 'auto') {
         if (day >= closingDay) {
-          infoEl.innerHTML = `<span class="text-amber-300 font-semibold">⏭️ Virada Automática Ativa:</span> Compra dia <strong>${String(day).padStart(2, '0')}</strong> (fechamento do ${card.name} é dia <strong>${String(closingDay).padStart(2, '0')}</strong>, venc. dia ${String(dueDay).padStart(2, '0')}). A 1ª parcela cairá na fatura de <strong class="text-violet-300 underline">${firstMonthLabel}</strong>.`;
+          infoEl.innerHTML = `<span class="text-amber-300 font-semibold"><i class="fa-solid fa-forward mr-1"></i>Virada Automática Ativa:</span> Compra dia <strong>${String(day).padStart(2, '0')}</strong> (fechamento do ${card.name} é dia <strong>${String(closingDay).padStart(2, '0')}</strong>, venc. dia ${String(dueDay).padStart(2, '0')}). A 1ª parcela cairá na fatura de <strong class="text-violet-300 underline">${firstMonthLabel}</strong>.`;
         } else {
-          infoEl.innerHTML = `<span class="text-emerald-300 font-semibold">📅 Antes do Fechamento:</span> Compra dia <strong>${String(day).padStart(2, '0')}</strong> (antes do fechamento dia <strong>${String(closingDay).padStart(2, '0')}</strong>). A 1ª parcela entrará na fatura de <strong class="text-violet-300 underline">${firstMonthLabel}</strong>.`;
+          infoEl.innerHTML = `<span class="text-emerald-300 font-semibold"><i class="fa-regular fa-calendar-check mr-1"></i>Antes do Fechamento:</span> Compra dia <strong>${String(day).padStart(2, '0')}</strong> (antes do fechamento dia <strong>${String(closingDay).padStart(2, '0')}</strong>). A 1ª parcela entrará na fatura de <strong class="text-violet-300 underline">${firstMonthLabel}</strong>.`;
         }
       } else {
         infoEl.innerHTML = `1ª parcela configurada manualmente para cair na fatura de <strong class="text-violet-300 underline">${firstMonthLabel}</strong>.`;
@@ -4959,7 +5149,7 @@
     function buildTransactionCardHTML(tx) {
       const isPayCC = tx.type === 'pagamento_fatura' || tx.isInvoicePayment;
       const isCCRefund = isCreditCardRefund(tx);
-      const sign = isCCRefund ? '↩️ ' : (tx.type === 'entrada' ? '+' : (isPayCC ? '⇄ ' : '-'));
+      const sign = isCCRefund ? '<i class="fa-solid fa-rotate-left text-[10px] mr-1"></i>' : (tx.type === 'entrada' ? '+' : (isPayCC ? '<i class="fa-solid fa-right-left text-[10px] mr-1"></i>' : '-'));
       const isCC = isCreditCardAccount(tx.accountKey);
       const color = (tx.type === 'entrada' || isCCRefund)
         ? 'text-emerald-400'
@@ -4973,10 +5163,10 @@
             : (isCC ? 'bg-violet-950/70 border-violet-700/60 text-violet-300' : 'bg-rose-950/60 border-rose-800/50 text-rose-300')));
       const mShort = getMonthMeta(tx.month).short;
       const labelType = isCCRefund
-        ? '↩️ Estorno Fatura ' + mShort
+        ? '<i class="fa-solid fa-rotate-left text-[9px] mr-1"></i>Estorno Fatura ' + mShort
         : (tx.type === 'entrada'
           ? 'Entrada'
-          : (isPayCC ? '🔄 Baixa de Fatura' : (isCC ? '💳 Fatura ' + mShort : 'Saída')));
+          : (isPayCC ? '<i class="fa-solid fa-arrows-rotate text-[9px] mr-1"></i>Baixa de Fatura' : (isCC ? '<i class="fa-regular fa-credit-card text-[9px] mr-1"></i>Fatura ' + mShort : 'Saída')));
       const formattedValNoSpace = 'R$' + Number(tx.amount || 0).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
       return `
         <div class="bg-slate-900/90 hover:bg-slate-900 border ${isCC ? 'border-violet-800/40' : 'border-slate-800'} rounded-xl p-3 flex items-center justify-between gap-3 text-xs transition">
@@ -4993,8 +5183,8 @@
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="openEditTransactionModal('${tx.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-sky-900 text-slate-300 transition" title="Editar data, valor ou categoria">✏️</button>
-            <button type="button" onclick="deleteTransaction('${tx.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-900 text-slate-300 transition" title="Excluir">🗑️</button>
+            <button type="button" onclick="openEditTransactionModal('${tx.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-sky-900 text-slate-300 transition" title="Editar data, valor ou categoria"><i class="fa-regular fa-pen-to-square"></i></button>
+            <button type="button" onclick="deleteTransaction('${tx.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-900 text-slate-300 transition" title="Excluir"><i class="fa-regular fa-trash-can"></i></button>
           </div>
         </div>`;
     }
@@ -5013,22 +5203,18 @@
         el.textContent = showAllMonthsTx ? 'Todos os Meses' : monthData.label;
       });
 
-      const freeBalance = (state.accounts.itau?.balance || 0) + (state.accounts.mp_livre?.balance || 0) + (state.accounts.especie?.balance || 0);
-      const reservesBalance = (state.accounts.res_oferta?.balance || 0) + (state.accounts.res_lifegroup?.balance || 0);
+      const freeBalance = getBankAccountsTotal();
+      const benefitsBalance = getBenefitAccountsTotal();
+      const vrBalance = Number(state.accounts.vr?.balance || 0);
+      const flashBalance = Number(state.accounts.flash?.balance || 0);
       const ownTotal = getCashAccountsTotal();
 
-      const isBenefitTarget = (t) => t === 'flash' || t === 'vr';
-      const pendingInCash = monthData.incomes.filter(i => !isBenefitTarget(i.target)).reduce((a, i) => a + Math.max(0, i.remaining), 0);
-      const pendingInVR = monthData.incomes.filter(i => i.target === 'vr').reduce((a, i) => a + Math.max(0, i.remaining), 0);
-      const pendingInFlash = monthData.incomes.filter(i => i.target === 'flash').reduce((a, i) => a + Math.max(0, i.remaining), 0);
+      const pendingInBank = monthData.incomes.filter(i => !isBenefitAccountKey(i.target)).reduce((a, i) => a + Math.max(0, Number(i.remaining || 0)), 0);
+      const pendingInVR = monthData.incomes.filter(i => i.target === 'vr').reduce((a, i) => a + Math.max(0, Number(i.remaining || 0)), 0);
+      const pendingInFlash = monthData.incomes.filter(i => i.target === 'flash').reduce((a, i) => a + Math.max(0, Number(i.remaining || 0)), 0);
+      const pendingInAll = monthData.incomes.reduce((a, i) => a + Math.max(0, Number(i.remaining || 0)), 0);
 
-      const pendingOutFreeCash = monthData.provisions
-        .filter(p => !p.coveredByReserve)
-        .reduce((a, p) => a + Math.max(0, p.remaining), 0);
-
-      const pendingOutReserves = monthData.provisions
-        .filter(p => p.coveredByReserve)
-        .reduce((a, p) => a + Math.max(0, p.remaining), 0);
+      const pendingOutAll = monthData.provisions.reduce((a, p) => a + Math.max(0, Number(p.remaining || 0)), 0);
 
       const monthCreditCardSpend = getMonthCreditCardSpend(m);
       const monthCreditCardUnpaid = getMonthUnpaidCreditCardSpend(m);
@@ -5037,15 +5223,23 @@
 
       const sysMonth = getSystemDefaultMonth();
       const unpaidCCInMonth = Math.min(totalCreditCardInvoice, monthCreditCardUnpaid);
-      const projectedCloseCash = (m === sysMonth || m === '2026-10')
-        ? (ownTotal + pendingInCash - pendingOutFreeCash - pendingOutReserves - unpaidCCInMonth)
-        : (pendingInCash - pendingOutFreeCash - pendingOutReserves - monthCreditCardUnpaid);
+      const pendingInBenefits = +(pendingInVR + pendingInFlash).toFixed(2);
+      const isCurrentOrLegacyBase = (m === sysMonth || m === '2026-10');
+      const projectedCloseBank = isCurrentOrLegacyBase
+        ? +(freeBalance + pendingInBank - pendingOutAll - unpaidCCInMonth).toFixed(2)
+        : +(pendingInBank - pendingOutAll - monthCreditCardUnpaid).toFixed(2);
+      const projectedCloseBenefits = isCurrentOrLegacyBase
+        ? +(benefitsBalance + pendingInBenefits).toFixed(2)
+        : +pendingInBenefits.toFixed(2);
+      const projectedVR = isCurrentOrLegacyBase ? +(vrBalance + pendingInVR).toFixed(2) : +pendingInVR.toFixed(2);
+      const projectedFlash = isCurrentOrLegacyBase ? +(flashBalance + pendingInFlash).toFixed(2) : +pendingInFlash.toFixed(2);
+      const projectedCloseCash = +(projectedCloseBank + projectedCloseBenefits).toFixed(2);
 
       // Atualiza mini-resumo da Sidebar e Badges
       const sbFree = document.getElementById('sidebar-free-balance');
       const sbProj = document.getElementById('sidebar-projected-balance');
       if (sbFree) sbFree.textContent = formatBRL(freeBalance);
-      if (sbProj) sbProj.textContent = formatBRL(projectedCloseCash);
+      if (sbProj) sbProj.textContent = formatBRL(projectedCloseBank);
 
       const pendingProvCount = monthData.provisions.filter(p => p.remaining > 0.009).length;
       const pendingIncCount = monthData.incomes.filter(i => i.remaining > 0.009).length;
@@ -5065,31 +5259,41 @@
       const homeCardsValEl = document.getElementById('home-cards-summary-val');
       if (homeCardsValEl) homeCardsValEl.textContent = formatBRL(totalCreditCardInvoice);
 
-      document.getElementById('kpi-own-balance').textContent = formatBRL(ownTotal);
-      document.getElementById('kpi-free-vs-reserves').textContent = `Livre: ${formatBRL(freeBalance)} | Reservas: ${formatBRL(reservesBalance)}`;
-      document.getElementById('kpi-pending-in').textContent = '+' + formatBRL(pendingInCash);
-      document.getElementById('kpi-leandra-status').textContent = `Apenas Conta Livre (À parte -> VR: ${formatBRL(pendingInVR)} | Flash: ${formatBRL(pendingInFlash)})`;
-      document.getElementById('kpi-pending-out').textContent = '-' + formatBRL(pendingOutFreeCash);
+      document.getElementById('kpi-own-balance').textContent = formatBRL(freeBalance);
+      const kpiBenefitsEl = document.getElementById('kpi-benefits-balance');
+      if (kpiBenefitsEl) kpiBenefitsEl.textContent = formatBRL(benefitsBalance);
+      document.getElementById('kpi-free-vs-reserves').textContent = `VR: ${formatBRL(vrBalance)} | Flash: ${formatBRL(flashBalance)}`;
+      document.getElementById('kpi-pending-in').textContent = '+' + formatBRL(pendingInAll);
+      document.getElementById('kpi-leandra-status').textContent = `Contas: ${formatBRL(pendingInBank)} | VR: ${formatBRL(pendingInVR)} | Flash: ${formatBRL(pendingInFlash)}`;
+      document.getElementById('kpi-pending-out').textContent = '-' + formatBRL(pendingOutAll);
       document.getElementById('kpi-overbudget-summary').innerHTML = totalOverbudget > 0
-        ? `<span class="text-rose-400 font-semibold">⚠️ Excedente: +${formatBRL(totalOverbudget)}</span> | Faturas Mês: <strong class="text-violet-300">${formatBRL(monthCreditCardSpend)}</strong>`
-        : `No Caixa: ${formatBRL(pendingOutFreeCash)} | Faturas Mês: <strong class="text-violet-300">${formatBRL(monthCreditCardSpend)}</strong>`;
-      document.getElementById('kpi-projected-close').textContent = formatBRL(projectedCloseCash);
+        ? `<span class="text-rose-400 font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Excedente: +${formatBRL(totalOverbudget)}</span> | Faturas Mês: <strong class="text-violet-300">${formatBRL(monthCreditCardSpend)}</strong>`
+        : `No Caixa: ${formatBRL(pendingOutAll)} | Faturas Mês: <strong class="text-violet-300">${formatBRL(monthCreditCardSpend)}</strong>`;
+      const kpiProjCloseEl = document.getElementById('kpi-projected-close');
+      kpiProjCloseEl.textContent = formatBRL(projectedCloseBank);
+      kpiProjCloseEl.classList.toggle('text-emerald-400', projectedCloseBank >= 0);
+      kpiProjCloseEl.classList.toggle('text-rose-400', projectedCloseBank < 0);
+      const kpiProjBenefitsEl = document.getElementById('kpi-projected-benefits');
+      if (kpiProjBenefitsEl) kpiProjBenefitsEl.textContent = formatBRL(projectedCloseBenefits);
       document.getElementById('kpi-projected-patrimony').textContent = unpaidCCInMonth > 0
-        ? `Já descontando ${formatBRL(unpaidCCInMonth)} das faturas do mês`
-        : 'Saldo 100% Livre em Conta (Benefícios não incluídos)';
+        ? `Total: ${formatBRL(projectedCloseCash)} | Faturas: -${formatBRL(unpaidCCInMonth)}`
+        : `Total: ${formatBRL(projectedCloseCash)} | VR: ${formatBRL(projectedVR)} | Flash: ${formatBRL(projectedFlash)}`;
 
-      document.getElementById('badge-summary-saidas').textContent = `${pendingProvCount} pendentes • Resta ${formatBRL(pendingOutFreeCash)}`;
-      document.getElementById('badge-summary-entradas').textContent = `${pendingIncCount} pendentes • Em Conta: ${formatBRL(pendingInCash)}`;
+      document.getElementById('badge-summary-saidas').textContent = `${pendingProvCount} pendentes • Resta ${formatBRL(pendingOutAll)}`;
+      document.getElementById('badge-summary-entradas').textContent = `${pendingIncCount} pendentes • Total: ${formatBRL(pendingInAll)}`;
 
-      // 1. Contas Regulares (Bancos, Reservas, Benefícios)
+      // 1. Contas Regulares (Bancos e Benefícios — Reservas ocultas/desconsideradas)
       let accHtml = '';
       Object.entries(state.accounts).forEach(([key, acc]) => {
-        if (isCreditCardAccount(key)) return;
-        const isBenefit = key === 'vr' || key === 'flash';
+        if (isCreditCardAccount(key) || isReserveAccount(key)) return;
+        const isBenefit = isBenefitAccountKey(key);
         const borderClass = key === 'vr' ? 'border-lime-500/40' : (key === 'flash' ? 'border-pink-500/40' : 'border-slate-800');
         accHtml += `
           <div onclick="editAccountBalance('${key}')" class="cursor-pointer bg-slate-900 hover:bg-slate-800 border ${borderClass} rounded-xl p-3.5 flex flex-col justify-between transition">
-            <div class="text-xs ${isBenefit ? 'text-emerald-300 font-semibold' : 'text-slate-400'} mb-1 truncate">${acc.name} ✏️</div>
+            <div class="text-xs ${isBenefit ? 'text-emerald-300 font-semibold' : 'text-slate-400'} mb-1 truncate flex items-center justify-between gap-1">
+              <span class="truncate">${acc.name}</span>
+              <i class="fa-solid fa-pen text-[10px] opacity-60 shrink-0"></i>
+            </div>
             <div class="text-base font-bold text-white">${formatBRL(acc.balance)}</div>
           </div>`;
       });
@@ -5114,7 +5318,7 @@
           <div onclick="editAccountBalance('${key}')" class="cursor-pointer bg-violet-950/25 hover:bg-violet-950/40 border border-violet-500/50 rounded-xl p-3.5 flex flex-col justify-between transition shadow-sm">
             <div>
               <div class="flex items-center justify-between gap-2 mb-1">
-                <span class="text-xs font-bold text-violet-300 truncate">💳 ${acc.name} ✏️</span>
+                <span class="text-xs font-bold text-violet-300 truncate inline-flex items-center gap-1.5"><i class="fa-regular fa-credit-card"></i>${acc.name}<i class="fa-solid fa-pen text-[9px] opacity-65"></i></span>
                 <span class="text-[10px] px-2 py-0.5 rounded-full border ${isTurned ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'}">
                   ${isTurned ? 'Fatura Virou (Próx. Mês)' : 'Fatura Aberta'}
                 </span>
@@ -5126,13 +5330,13 @@
                 </div>
                 <div class="text-right">
                   <div class="text-[10px] text-slate-400">Fatura ${getMonthMeta(m).short}</div>
-                  <div class="text-sm font-bold text-violet-300">${cardMonthGross > 0 && cardMonthUnpaid === 0 ? 'Quitada ✅' : formatBRL(cardMonthUnpaid)}</div>
+                  <div class="text-sm font-bold text-violet-300">${cardMonthGross > 0 && cardMonthUnpaid === 0 ? '<i class="fa-solid fa-circle-check mr-1"></i>Quitada' : formatBRL(cardMonthUnpaid)}</div>
                 </div>
               </div>
             </div>
             <div class="mt-2 pt-2 border-t border-slate-800/80 space-y-1.5">
               <div class="flex justify-between text-[10px] text-slate-400">
-                <span>📅 Fecha dia <strong>${String(closingDay).padStart(2, '0')}</strong> • Vence dia <strong>${String(dueDay).padStart(2, '0')}</strong></span>
+                <span><i class="fa-regular fa-calendar mr-1"></i>Fecha dia <strong>${String(closingDay).padStart(2, '0')}</strong> • Vence dia <strong>${String(dueDay).padStart(2, '0')}</strong></span>
                 <span>Disp: <strong class="text-emerald-300">${formatBRL(avail)}</strong></span>
               </div>
               <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
@@ -5179,7 +5383,7 @@
       const pkOvr = document.getElementById('prov-kpi-over');
       if (pkBud) pkBud.textContent = formatBRL(totalBudgetedProvAll);
       if (pkExe) pkExe.textContent = formatBRL(totalExecutedProvAll);
-      if (pkPen) pkPen.textContent = formatBRL(pendingOutFreeCash + pendingOutReserves);
+      if (pkPen) pkPen.textContent = formatBRL(pendingOutAll);
       if (pkOvr) pkOvr.textContent = formatBRL(totalOverbudget);
 
       // Provisões de Saída
@@ -5208,7 +5412,7 @@
         const excessVal = isOver ? Math.abs(p.remaining) : 0;
         const executed = +(p.budgeted - p.remaining).toFixed(2);
         const dueBadge = p.dueDay
-          ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">📅 Dia ${String(p.dueDay).padStart(2, '0')}</span>`
+          ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700"><i class="fa-regular fa-calendar mr-1 text-[9px]"></i>Dia ${String(p.dueDay).padStart(2, '0')}</span>`
           : '';
 
         if (isOver) {
@@ -5221,7 +5425,7 @@
               <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
-                  <span class="font-bold text-sm text-rose-200">${p.name} ✏️</span>
+                  <span class="font-bold text-sm text-rose-200 inline-flex items-center gap-1.5">${p.name}<i class="fa-solid fa-pen text-[10px] opacity-70"></i></span>
                   ${dueBadge}
                 </div>
                 <div class="text-right">
@@ -5244,15 +5448,14 @@
             </div>`;
         } else {
           const pct = p.budgeted > 0 ? Math.min(100, Math.round((Math.max(0, executed) / p.budgeted) * 100)) : 100;
-          const badgeColor = p.coveredByReserve ? 'text-purple-300' : (isDone ? 'text-emerald-400' : 'text-amber-400');
-          const barColor = p.coveredByReserve ? 'bg-purple-500' : (isDone ? 'bg-emerald-500' : 'bg-amber-500');
+          const badgeColor = isDone ? 'text-emerald-400' : 'text-amber-400';
+          const barColor = isDone ? 'bg-emerald-500' : 'bg-amber-500';
 
           provHtml += `
-            <div onclick="openPlanItemModal('provision', '${p.id}')" class="cursor-pointer bg-slate-900/70 hover:bg-slate-800/80 border ${p.coveredByReserve ? 'border-purple-500/30' : 'border-slate-800'} rounded-xl p-3.5 ${isDone ? 'opacity-60' : ''} transition">
+            <div onclick="openPlanItemModal('provision', '${p.id}')" class="cursor-pointer bg-slate-900/70 hover:bg-slate-800/80 border border-slate-800 rounded-xl p-3.5 ${isDone ? 'opacity-60' : ''} transition">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="font-semibold text-sm ${isDone ? 'line-through text-slate-400' : 'text-white'}">${p.name}</span>
-                  ${p.coveredByReserve ? '<span class="text-[10px] bg-purple-950 text-purple-300 px-2 py-0.5 rounded border border-purple-700/50">Reserva MP</span>' : ''}
                   ${dueBadge}
                 </div>
                 <div class="text-right">
@@ -5278,13 +5481,13 @@
           const pct = inc.budgeted > 0 ? Math.min(100, Math.round((receivedVal / inc.budgeted) * 100)) : 100;
           const targetName = state.accounts[inc.target] ? state.accounts[inc.target].name : 'Conta Livre';
           const incDueBadge = inc.dueDay
-            ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">📅 Dia ${String(inc.dueDay).padStart(2, '0')}</span>`
+            ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700"><i class="fa-regular fa-calendar mr-1 text-[9px]"></i>Dia ${String(inc.dueDay).padStart(2, '0')}</span>`
             : '';
 
           incHtml += `
             <div onclick="openPlanItemModal('income', '${inc.id}')" class="cursor-pointer bg-slate-900/70 hover:bg-slate-800/80 border border-slate-800 rounded-xl p-3.5 transition">
               <div class="flex items-center justify-between gap-2 mb-1">
-                <div class="text-sm font-semibold ${isRec ? 'line-through text-slate-500' : 'text-slate-100'} flex items-center gap-2 flex-wrap">${inc.name} ✏️ ${incDueBadge}</div>
+                <div class="text-sm font-semibold ${isRec ? 'line-through text-slate-500' : 'text-slate-100'} flex items-center gap-2 flex-wrap">${inc.name}<i class="fa-solid fa-pen text-[10px] opacity-65"></i>${incDueBadge}</div>
                 <span class="text-xs font-bold ${isRec ? 'text-emerald-400' : 'text-sky-400'} whitespace-nowrap">
                   ${isRec ? 'Recebido (R$ 0,00)' : 'Falta: ' + formatBRL(inc.remaining)}
                 </span>
@@ -5399,42 +5602,71 @@
       }
 
       // 7. Aba Indicadores: calcula usando filtro próprio da aba Indicadores
-      const analyticsScopedTxs = monthScopedTxs.filter(tx => {
+      const analyticsGroupScopedTxs = monthScopedTxs.filter(tx => {
         const g = analyticsFilter.group;
         if (g === '__ALL_CREDIT_CARDS__' && !isCreditCardAccount(tx.accountKey)) return false;
-        if (g === '__FREE_CASH__' && !['mp_livre', 'itau', 'especie'].includes(tx.accountKey)) return false;
-        if (g === '__BENEFITS_ONLY__' && !['vr', 'flash'].includes(tx.accountKey)) return false;
-        if (g === '__RESERVES_ONLY__' && !['res_lifegroup', 'res_oferta', 'leandra'].includes(tx.accountKey)) return false;
-        if (analyticsFilter.category && tx.category !== analyticsFilter.category) return false;
+        if (g === '__FREE_CASH__' && !isBankAccountKey(tx.accountKey)) return false;
+        if (g === '__BENEFITS_ONLY__' && !isBenefitAccountKey(tx.accountKey)) return false;
         return true;
       });
+      const analyticsScopedTxs = analyticsFilter.category
+        ? analyticsGroupScopedTxs.filter(tx => tx.category === analyticsFilter.category)
+        : analyticsGroupScopedTxs;
       const analyticsSaidas = analyticsScopedTxs.filter(tx => tx.type === 'saida' && !tx.isInvoicePayment);
       const analyticsEntradas = analyticsScopedTxs.filter(tx => tx.type === 'entrada');
 
-      renderAnalyticsIndicators(m, monthData, analyticsScopedTxs, analyticsSaidas, analyticsEntradas, freeBalance, projectedCloseCash, ownTotal);
+      renderAnalyticsIndicators(m, monthData, analyticsScopedTxs, analyticsSaidas, analyticsEntradas, freeBalance, projectedCloseCash, ownTotal, analyticsGroupScopedTxs);
     }
 
-    let chartCategoriesInstance = null;
     let chartAccountsInstance = null;
     let chartDailyCashflowInstance = null;
     let dailyCashflowViewMode = 'active_days';
     let dailyCashflowCarryOver = true;
     let monthlyComparisonMode = 'projected_accumulated'; // 'projected_accumulated' | 'projected_month' | 'budgeted'
+    let indicadoresPage = 'resumo'; // 'resumo' | 'fluxo' | 'ranking' | 'comparativo'
 
-    const CASH_ACCOUNT_KEYS = new Set(['mp_livre', 'itau', 'especie', 'res_oferta', 'res_lifegroup']);
+    const BANK_ACCOUNT_KEYS = new Set(['mp_livre', 'itau', 'especie']);
+    const BENEFIT_ACCOUNT_KEYS = new Set(['vr', 'flash']);
+    const CASH_ACCOUNT_KEYS = new Set(['mp_livre', 'itau', 'especie', 'vr', 'flash']);
+
+    function isReserveAccount(accKey) {
+      if (!accKey) return false;
+      if (accKey === 'res_oferta' || accKey === 'res_lifegroup') return true;
+      return state.accounts?.[accKey]?.type === 'reserve';
+    }
+
+    function isBankAccountKey(accKey) {
+      if (!accKey || isReserveAccount(accKey)) return false;
+      if (BANK_ACCOUNT_KEYS.has(accKey)) return true;
+      return state.accounts?.[accKey]?.type === 'free';
+    }
+
+    function isBenefitAccountKey(accKey) {
+      if (!accKey) return false;
+      if (BENEFIT_ACCOUNT_KEYS.has(accKey)) return true;
+      return state.accounts?.[accKey]?.type === 'benefit';
+    }
 
     function isCashAccountKey(accKey) {
-      if (!accKey) return false;
-      if (CASH_ACCOUNT_KEYS.has(accKey)) return true;
-      const acc = state.accounts?.[accKey];
-      return !!(acc && (acc.type === 'free' || acc.type === 'reserve'));
+      return isBankAccountKey(accKey) || isBenefitAccountKey(accKey);
+    }
+
+    function getBankAccountsTotal() {
+      return +Object.entries(state.accounts || {})
+        .filter(([k]) => isBankAccountKey(k))
+        .reduce((sum, [, acc]) => sum + Number(acc?.balance || 0), 0)
+        .toFixed(2);
+    }
+
+    function getBenefitAccountsTotal() {
+      return +Object.entries(state.accounts || {})
+        .filter(([k]) => isBenefitAccountKey(k))
+        .reduce((sum, [, acc]) => sum + Number(acc?.balance || 0), 0)
+        .toFixed(2);
     }
 
     function getCashAccountsTotal() {
-      return +Object.entries(state.accounts || {})
-        .filter(([k]) => isCashAccountKey(k))
-        .reduce((sum, [, acc]) => sum + Number(acc?.balance || 0), 0)
-        .toFixed(2);
+      return +(getBankAccountsTotal() + getBenefitAccountsTotal()).toFixed(2);
     }
     const WEEKDAY_SHORT_PT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
@@ -5464,6 +5696,42 @@
         monthlyComparisonMode = 'projected_accumulated';
       }
       renderAll();
+    }
+
+    function updateIndicadoresPageUI() {
+      const bottomNav = document.getElementById('indicadores-bottom-nav');
+      if (bottomNav) {
+        const showNav = currentView === 'indicadores';
+        bottomNav.classList.toggle('hidden', !showNav);
+        bottomNav.classList.toggle('grid', showNav);
+        bottomNav.classList.toggle('sm:flex', showNav);
+      }
+
+      const filtersSec = document.getElementById('ind-filters-section');
+      if (filtersSec) {
+        filtersSec.classList.toggle('hidden', indicadoresPage !== 'resumo' && indicadoresPage !== 'ranking');
+      }
+
+      const pages = ['resumo', 'fluxo', 'ranking', 'comparativo'];
+      const activeCls = 'keep-white-text px-1.5 sm:px-3 py-1.5 rounded-xl text-[10px] sm:text-xs font-bold bg-emerald-600 text-white whitespace-nowrap transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 leading-tight';
+      const idleCls = 'px-1.5 sm:px-3 py-1.5 rounded-xl text-[10px] sm:text-xs font-semibold text-slate-300 hover:text-white whitespace-nowrap transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 leading-tight';
+
+      pages.forEach(p => {
+        const pageEl = document.getElementById('ind-page-' + p);
+        if (pageEl) pageEl.classList.toggle('hidden', p !== indicadoresPage);
+        const btnEl = document.getElementById('ind-page-btn-' + p);
+        if (btnEl) btnEl.className = (p === indicadoresPage) ? activeCls : idleCls;
+      });
+    }
+
+    function setIndicadoresPage(page) {
+      const allowed = ['resumo', 'fluxo', 'ranking', 'comparativo'];
+      indicadoresPage = allowed.includes(page) ? page : 'resumo';
+      updateIndicadoresPageUI();
+      renderAll();
+      if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
 
     function getDaysInMonth(ym) {
@@ -5581,9 +5849,7 @@
     function getMonthNetCashProjection(ym, sysMonth, ownTotal) {
       const mObj = state.months[ym];
       if (!mObj) return 0;
-      const isBenefitTarget = (t) => t === 'flash' || t === 'vr';
-      const pendingInCash = (mObj.incomes || [])
-        .filter(i => !isBenefitTarget(i.target))
+      const pendingInAll = (mObj.incomes || [])
         .reduce((a, i) => a + Math.max(0, Number(i.remaining || 0)), 0);
       const pendingOutAll = (mObj.provisions || [])
         .reduce((a, p) => a + Math.max(0, Number(p.remaining || 0)), 0);
@@ -5591,9 +5857,9 @@
         .reduce((a, c) => a + c.amount, 0);
 
       if (ym === sysMonth) {
-        return +(ownTotal + pendingInCash - pendingOutAll - unpaidCards).toFixed(2);
+        return +(ownTotal + pendingInAll - pendingOutAll - unpaidCards).toFixed(2);
       }
-      return +(pendingInCash - pendingOutAll - unpaidCards).toFixed(2);
+      return +(pendingInAll - pendingOutAll - unpaidCards).toFixed(2);
     }
 
     function computeCarryOverOpeningBalance(targetYM, sysMonth, ownTotal) {
@@ -5619,7 +5885,6 @@
         ? Boolean(options.carryOver)
         : dailyCashflowCarryOver;
       const monthData = state.months[activeMonthKey] || { label: activeMonthKey, incomes: [], provisions: [] };
-      const isBenefitTarget = (t) => t === 'flash' || t === 'vr';
       const bankBalanceNow = Object.keys(state.accounts || {}).length
         ? getCashAccountsTotal()
         : +Number(ownTotal || 0).toFixed(2);
@@ -5688,7 +5953,6 @@
 
       if (!isPastMonth) {
         (monthData.incomes || []).forEach(inc => {
-          if (isBenefitTarget(inc.target)) return;
           const rem = Math.max(0, Number(inc.remaining || 0));
           if (rem <= 0.009) return;
           const resolved = resolvePlanItemDay(inc, 'income', activeMonthKey);
@@ -5798,7 +6062,6 @@
     function getMonthlyComparisonMetrics(ym, sysMonth, ownTotal) {
       const mObj = state.months[ym] || { incomes: [], provisions: [] };
       const incCash = (mObj.incomes || [])
-        .filter(i => i.target !== 'vr' && i.target !== 'flash')
         .reduce((a, i) => a + Number(i.budgeted || 0), 0);
       const provTotal = (mObj.provisions || [])
         .reduce((a, p) => a + Number(p.budgeted || 0), 0);
@@ -5850,12 +6113,12 @@
       const minSubEl = document.getElementById('daily-cf-min-sub');
 
       if (cf.isCurrentMonth) {
-        if (startLblEl) startLblEl.textContent = 'Saldo Atual em Contas (Hoje)';
+        if (startLblEl) startLblEl.textContent = 'Saldo Atual (Contas + Benef.)';
         if (startEl) {
           startEl.textContent = formatBRL(cf.currentBankBalance);
           startEl.className = `text-sm font-bold ${cf.currentBankBalance < 0 ? 'text-rose-400' : 'text-white'}`;
         }
-        if (startSubEl) startSubEl.textContent = `Início do mês (dia 01): ${formatBRL(cf.openingBalance)}`;
+        if (startSubEl) startSubEl.textContent = `Contas: ${formatBRL(getBankAccountsTotal())} • Benef.: ${formatBRL(getBenefitAccountsTotal())}`;
       } else if (cf.isFutureMonth) {
         if (startLblEl) startLblEl.textContent = 'Saldo Inicial (Dia 01)';
         if (startEl) {
@@ -5864,7 +6127,7 @@
         }
         if (startSubEl) {
           startSubEl.textContent = dailyCashflowCarryOver
-            ? `Baseado nas contas hoje (${formatBRL(cf.currentBankBalance)})`
+            ? `Baseado nas contas + benef. hoje (${formatBRL(cf.currentBankBalance)})`
             : 'Visão isolada do mês';
         }
       } else {
@@ -5886,7 +6149,7 @@
         minSubEl.textContent = `Fechamento dia ${String(cf.daysInMonth).padStart(2, '0')}: ${formatBRL(cf.closingBalance)}`;
       }
 
-      if (typeof Chart !== 'undefined') {
+      if (typeof Chart !== 'undefined' && currentView === 'indicadores' && indicadoresPage === 'fluxo') {
         const cfCtx = document.getElementById('chart-daily-cashflow-canvas');
         if (cfCtx) {
           if (chartDailyCashflowInstance) chartDailyCashflowInstance.destroy();
@@ -6004,7 +6267,7 @@
             const cursorCls = (isPlanned || ev.txId) ? 'cursor-pointer hover:brightness-110' : '';
             const tag = ev.kind === 'realized'
               ? (ev.alreadyInBankBalance ? 'Já no saldo' : 'Realizado')
-              : 'Previsto ✏️';
+              : 'Previsto <i class="fa-solid fa-pen text-[8px] ml-0.5 opacity-80"></i>';
             const shifted = ev.shiftedNote ? `<span class="text-[9px] opacity-75">${escapeHtml(ev.shiftedNote)}</span>` : '';
             return `
               <div ${clickAttr} class="${cursorCls} inline-flex items-center gap-1.5 text-[11px] px-2 py-1 rounded-lg bg-emerald-950/80 border border-emerald-700/50 text-emerald-300">
@@ -6026,12 +6289,12 @@
               clickAttr = `onclick="openPlanItemModal('provision', '${escapeHtml(ev.itemId)}')" title="Clique para editar valor ou dia previsto"`;
               cursorCls = 'cursor-pointer hover:brightness-110';
               pillCls = 'daily-cf-pill-amber bg-amber-950/50 border-amber-700/50 text-amber-300';
-              tag = 'Previsto ✏️';
+              tag = 'Previsto <i class="fa-solid fa-pen text-[8px] ml-0.5 opacity-80"></i>';
             } else if (ev.kind === 'planned_card' && ev.cardKey) {
               clickAttr = `onclick="editAccountBalance('${escapeHtml(ev.cardKey)}')" title="Clique para editar vencimento do cartão"`;
               cursorCls = 'cursor-pointer hover:brightness-110';
               pillCls = 'bg-violet-950/70 border-violet-700/50 text-violet-300';
-              tag = 'Fatura ✏️';
+              tag = 'Fatura <i class="fa-solid fa-pen text-[8px] ml-0.5 opacity-80"></i>';
             } else if (ev.isInvoicePayment) {
               pillCls = 'daily-cf-pill-sky bg-sky-950/70 border-sky-700/50 text-sky-300';
               tag = ev.alreadyInBankBalance ? 'Já no saldo' : 'Pago';
@@ -6051,7 +6314,7 @@
             : `<div class="text-[11px] text-slate-500 mt-1">Sem movimentações ou previsões neste dia.</div>`;
 
           const todayBankBadge = isToday
-            ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">🏦 Em contas agora: ${formatBRL(cf.currentBankBalance)}</span>`
+            ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 inline-flex items-center gap-1"><i class="fa-solid fa-building-columns text-[9px]"></i> Contas + benef. agora: ${formatBRL(cf.currentBankBalance)}</span>`
             : '';
 
           return `
@@ -6067,7 +6330,7 @@
                 <div class="text-right">
                   <span class="text-[10px] uppercase tracking-wider text-slate-400 mr-1.5">Saldo Previsto</span>
                   <span class="text-sm font-bold ${isNegative ? 'text-rose-400' : 'text-emerald-400'}">
-                    ${isNegative ? '⚠️ ' : ''}${formatBRL(d.endBalance)}
+                    ${isNegative ? '<i class="fa-solid fa-triangle-exclamation text-xs mr-1"></i>' : ''}${formatBRL(d.endBalance)}
                   </span>
                 </div>
               </div>
@@ -6077,14 +6340,83 @@
       }
     }
 
+    const COLLAPSED_SECTIONS_KEY = 'spark_collapsed_sections_v1';
+    let collapsedSections = {};
+
+    function loadCollapsedSections() {
+      try {
+        const raw = localStorage.getItem(COLLAPSED_SECTIONS_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        collapsedSections = (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+      } catch (e) {
+        collapsedSections = {};
+      }
+    }
+
+    function saveCollapsedSections() {
+      try {
+        localStorage.setItem(COLLAPSED_SECTIONS_KEY, JSON.stringify(collapsedSections));
+      } catch (e) {}
+    }
+
+    function applyCollapsibleSectionUI(sectionId) {
+      const isCollapsed = !!collapsedSections[sectionId];
+      document.querySelectorAll(`[data-collapse-body="${sectionId}"]`).forEach(bodyEl => {
+        bodyEl.classList.toggle('hidden', isCollapsed);
+      });
+      document.querySelectorAll(`[data-collapse-btn="${sectionId}"]`).forEach(btnEl => {
+        btnEl.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+        btnEl.setAttribute('title', isCollapsed ? 'Expandir seção' : 'Recolher seção');
+        const labelEl = btnEl.querySelector('[data-collapse-label]');
+        if (labelEl) labelEl.textContent = isCollapsed ? 'Expandir' : 'Recolher';
+        const iconEl = btnEl.querySelector('[data-collapse-icon]');
+        if (iconEl) iconEl.classList.toggle('rotate-180', isCollapsed);
+      });
+    }
+
+    function applyAllCollapsibleSectionsUI() {
+      const seen = new Set();
+      document.querySelectorAll('[data-collapse-btn]').forEach(btnEl => {
+        const id = btnEl.getAttribute('data-collapse-btn');
+        if (id && !seen.has(id)) {
+          seen.add(id);
+          applyCollapsibleSectionUI(id);
+        }
+      });
+    }
+
+    function toggleCollapsibleSection(sectionId) {
+      if (!sectionId) return;
+      collapsedSections[sectionId] = !collapsedSections[sectionId];
+      saveCollapsedSections();
+      applyCollapsibleSectionUI(sectionId);
+      if (!collapsedSections[sectionId] && (sectionId === 'ind-accounts-chart' || sectionId === 'ind-daily-cashflow')) {
+        requestAnimationFrame(() => renderAll());
+      }
+    }
+
     function setAnalyticsQuickGroup(groupVal) {
       analyticsFilter.group = groupVal || '';
       renderAll();
     }
 
     function filterByCategoryFromAnalytics(catName) {
-      analyticsFilter.category = (analyticsFilter.category === catName) ? '' : catName;
-      renderAll();
+      const nextCat = (analyticsFilter.category === catName) ? '' : catName;
+      analyticsFilter.category = nextCat;
+      if (nextCat) {
+        collapsedSections['ind-category-expenses'] = false;
+        saveCollapsedSections();
+        applyCollapsibleSectionUI('ind-category-expenses');
+        renderAll();
+        requestAnimationFrame(() => {
+          const sec = document.getElementById('analytics-category-expenses-section');
+          if (sec && !sec.classList.contains('hidden')) {
+            sec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        });
+      } else {
+        renderAll();
+      }
     }
 
     function clearAnalyticsCategoryFilter() {
@@ -6092,7 +6424,8 @@
       renderAll();
     }
 
-    function renderAnalyticsIndicators(activeMonthKey, monthData, filteredAllTxs, saidasTxs, entradasTxs, freeBalance, projectedCloseCash, ownTotal) {
+    function renderAnalyticsIndicators(activeMonthKey, monthData, filteredAllTxs, saidasTxs, entradasTxs, freeBalance, projectedCloseCash, ownTotal, groupScopedAllTxs = filteredAllTxs) {
+      updateIndicadoresPageUI();
       renderDailyCashflowSection(activeMonthKey, monthData, ownTotal);
       const accFilter = analyticsFilter.group || '';
       const catFilter = analyticsFilter.category || '';
@@ -6104,16 +6437,15 @@
         '': 'ind-chip-all',
         '__FREE_CASH__': 'ind-chip-free',
         '__ALL_CREDIT_CARDS__': 'ind-chip-credit',
-        '__BENEFITS_ONLY__': 'ind-chip-benefits',
-        '__RESERVES_ONLY__': 'ind-chip-reserves'
+        '__BENEFITS_ONLY__': 'ind-chip-benefits'
       };
-      ['ind-chip-all', 'ind-chip-free', 'ind-chip-credit', 'ind-chip-benefits', 'ind-chip-reserves'].forEach(id => {
+      ['ind-chip-all', 'ind-chip-free', 'ind-chip-credit', 'ind-chip-benefits'].forEach(id => {
         const btn = document.getElementById(id);
         if (!btn) return;
         const isActive = (chipMap[accFilter] === id);
         btn.className = isActive
-          ? 'keep-white-text text-xs px-3 py-1.5 rounded-xl font-bold bg-emerald-600 text-white shadow transition'
-          : 'text-xs px-3 py-1.5 rounded-xl font-semibold bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition';
+          ? 'keep-white-text text-xs px-3 py-1.5 rounded-xl font-bold bg-emerald-600 text-white shadow transition inline-flex items-center gap-1.5'
+          : 'text-xs px-3 py-1.5 rounded-xl font-semibold bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition inline-flex items-center gap-1.5';
       });
 
       const clearCatBtn = document.getElementById('ind-clear-cat-btn');
@@ -6123,8 +6455,7 @@
       const groupLabels = {
         '__FREE_CASH__': 'Caixa Livre',
         '__ALL_CREDIT_CARDS__': 'Cartões de Crédito',
-        '__BENEFITS_ONLY__': 'Benefícios (VR/Flash)',
-        '__RESERVES_ONLY__': 'Reservas MP'
+        '__BENEFITS_ONLY__': 'Benefícios (VR/Flash)'
       };
       const filterParts = [];
       filterParts.push(showAllMonthsTx ? 'Todos os Meses' : monthData.label);
@@ -6145,9 +6476,7 @@
       monthsToAnalyze.forEach(mObj => {
         if (!mObj) return;
         mObj.incomes.forEach(inc => {
-          if (inc.target !== 'vr' && inc.target !== 'flash') {
-            totalBudgetedIncomesCash += Number(inc.budgeted || 0);
-          }
+          totalBudgetedIncomesCash += Number(inc.budgeted || 0);
         });
         mObj.provisions.forEach(prov => {
           if (catFilter && prov.name !== catFilter) return;
@@ -6204,7 +6533,7 @@
         indSavBar.style.width = `${Math.min(100, savingsPct)}%`;
         indSavSub.textContent = projectedCloseCash >= 0
           ? `Sobra projetada livre após quitar todas as provisões e faturas do mês`
-          : `⚠️ Déficit projetado de ${formatBRL(Math.abs(projectedCloseCash))} no mês`;
+          : `Déficit projetado de ${formatBRL(Math.abs(projectedCloseCash))} no mês`;
       }
 
       // Indicador 3: Execução do Orçamento (Realizado vs Orçado)
@@ -6278,14 +6607,16 @@
       }
 
       // ==========================================
-      // AGRUPAMENTO POR CATEGORIA E POR CONTA
+      // AGRUPAMENTO POR CATEGORIA (usando groupScopedAllTxs para manter todas as categorias visíveis no ranking)
       // ==========================================
+      const rankSaidas = groupScopedAllTxs.filter(t => t.type === 'saida' && !t.isInvoicePayment);
+      const rankCCRefunds = groupScopedAllTxs.filter(isCreditCardRefund);
       const catTotals = {};
-      effectiveSaidas.forEach(t => {
+      rankSaidas.forEach(t => {
         const cat = t.category || 'Avulso';
         catTotals[cat] = (catTotals[cat] || 0) + Number(t.amount || 0);
       });
-      analyticsCCRefunds.forEach(t => {
+      rankCCRefunds.forEach(t => {
         const cat = t.category || '';
         if (cat && catTotals[cat] !== undefined) {
           catTotals[cat] = Math.max(0, +(catTotals[cat] - Number(t.amount || 0)).toFixed(2));
@@ -6295,7 +6626,6 @@
       // Inclui também o executado das provisões do mês quando não há filtro restritivo de data/busca/conta
       if (!accFilter && !dateFilter && !searchVal && !showAllMonthsTx) {
         monthData.provisions.forEach(p => {
-          if (catFilter && p.name !== catFilter) return;
           const execVal = Math.max(0, +(p.budgeted - p.remaining).toFixed(2));
           if (execVal > (catTotals[p.name] || 0)) {
             catTotals[p.name] = execVal;
@@ -6336,13 +6666,17 @@
                 statusBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">${budgetPct}% de ${formatBRL(budgetedVal)}</span>`;
               }
             }
+            const selectedBadge = isSelectedCat
+              ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold">Selecionada</span>'
+              : '';
 
             rankHtml += `
-              <div onclick="filterByCategoryFromAnalytics('${catName.replace(/'/g, "\'")}')" class="cursor-pointer bg-slate-900/80 hover:bg-slate-800/80 border ${isSelectedCat ? 'border-emerald-500' : 'border-slate-800'} rounded-xl p-3 transition">
+              <div data-category="${escapeHtml(catName)}" onclick="filterByCategoryFromAnalytics(this.dataset.category)" class="cursor-pointer ${isSelectedCat ? 'bg-emerald-950/30 border-emerald-500 ring-1 ring-emerald-500/40' : 'bg-slate-900/80 hover:bg-slate-800/80 border-slate-800'} border rounded-xl p-3 transition">
                 <div class="flex items-center justify-between gap-2 mb-1">
-                  <div class="flex items-center gap-2 min-w-0">
+                  <div class="flex items-center gap-2 min-w-0 flex-wrap">
                     <span class="text-[10px] font-bold w-5 h-5 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center shrink-0">${idx + 1}</span>
-                    <span class="text-xs font-semibold text-white truncate">${catName}</span>
+                    <span class="text-xs font-semibold text-white truncate">${escapeHtml(catName)}</span>
+                    ${selectedBadge}
                     ${statusBadge}
                   </div>
                   <div class="text-right shrink-0">
@@ -6359,6 +6693,49 @@
         }
       }
 
+      // Renderiza Gastos Detalhados da Categoria Selecionada (abaixo do gráfico)
+      const catExpSection = document.getElementById('analytics-category-expenses-section');
+      if (catExpSection) {
+        if (!catFilter) {
+          catExpSection.classList.add('hidden');
+        } else {
+          catExpSection.classList.remove('hidden');
+          const catExpNameEl = document.getElementById('analytics-cat-exp-name');
+          const catExpSummaryEl = document.getElementById('analytics-cat-exp-summary');
+          const catExpNoteEl = document.getElementById('analytics-category-expenses-note');
+          const catExpListEl = document.getElementById('analytics-category-expenses-list');
+
+          if (catExpNameEl) catExpNameEl.textContent = catFilter;
+
+          const catExpenses = [...effectiveSaidas, ...analyticsCCRefunds]
+            .sort((a, b) => brDateToSortableNumber(b.date) - brDateToSortableNumber(a.date));
+
+          if (catExpSummaryEl) {
+            const refundText = totalAnalyticsCCRefunds > 0
+              ? ` (abatendo ${formatBRL(totalAnalyticsCCRefunds)} em estornos)`
+              : '';
+            catExpSummaryEl.textContent = `${catExpenses.length} lançamento(s) • Total líquido: ${formatBRL(totalFilteredSaidas)}${refundText}`;
+          }
+
+          const rankTotalForCat = Number(catTotals[catFilter] || 0);
+          if (catExpNoteEl) {
+            if (rankTotalForCat > totalFilteredSaidas + 0.01) {
+              const diffVal = +(rankTotalForCat - totalFilteredSaidas).toFixed(2);
+              catExpNoteEl.innerHTML = `<i class="fa-solid fa-circle-info mr-1.5"></i>A diferença de <strong>${formatBRL(diffVal)}</strong> entre o total do ranking (${formatBRL(rankTotalForCat)}) e os lançamentos listados (${formatBRL(totalFilteredSaidas)}) foi abatida diretamente na provisão sem lançamento individual.`;
+              catExpNoteEl.classList.remove('hidden');
+            } else {
+              catExpNoteEl.classList.add('hidden');
+            }
+          }
+
+          if (catExpListEl) {
+            catExpListEl.innerHTML = catExpenses.length
+              ? catExpenses.map(buildTransactionCardHTML).join('')
+              : '<p class="text-xs text-slate-500 py-4 text-center">Nenhum lançamento individual encontrado para esta categoria no filtro atual.</p>';
+          }
+        }
+      }
+
       // Agrupamento por Conta / Cartão
       const accTotals = {};
       effectiveSaidas.forEach(t => {
@@ -6366,33 +6743,6 @@
         accTotals[accLabel] = (accTotals[accLabel] || 0) + Number(t.amount || 0);
       });
       const sortedAccounts = Object.entries(accTotals).sort((a, b) => b[1] - a[1]);
-
-      // Renderiza Diagnóstico e Alertas do Mês
-      const alertsEl = document.getElementById('analytics-alerts-list');
-      if (alertsEl) {
-        const alerts = [];
-        const overProvs = monthData.provisions.filter(p => p.remaining < -0.01);
-        const nearLimitProvs = monthData.provisions.filter(p => p.remaining >= 0 && p.budgeted > 0 && ((p.budgeted - p.remaining) / p.budgeted) >= 0.85);
-
-        if (overProvs.length > 0) {
-          overProvs.forEach(p => {
-            alerts.push(`<div class="p-2.5 rounded-xl bg-rose-950/40 border border-rose-700/50 text-rose-200 flex items-center justify-between"><span>🚨 <strong>${p.name}</strong> ultrapassou o orçamento</span><strong>+${formatBRL(Math.abs(p.remaining))}</strong></div>`);
-          });
-        }
-        if (nearLimitProvs.length > 0) {
-          nearLimitProvs.forEach(p => {
-            const pct = Math.round(((p.budgeted - p.remaining) / p.budgeted) * 100);
-            alerts.push(`<div class="p-2.5 rounded-xl bg-amber-950/30 border border-amber-700/40 text-amber-300 flex items-center justify-between"><span>⚠️ <strong>${p.name}</strong> já consumiu ${pct}% do orçamento</span><span>Resta ${formatBRL(p.remaining)}</span></div>`);
-          });
-        }
-        if (ccSharePct >= 50 && totalFilteredSaidas > 0) {
-          alerts.push(`<div class="p-2.5 rounded-xl bg-violet-950/40 border border-violet-700/50 text-violet-200">💳 <strong>Atenção aos Cartões:</strong> ${ccSharePct}% das saídas filtradas (${formatBRL(totalFilteredCC)}) foram feitas no cartão de crédito.</div>`);
-        }
-        if (alerts.length === 0) {
-          alerts.push(`<div class="p-3 rounded-xl bg-emerald-950/30 border border-emerald-700/40 text-emerald-300">✅ <strong>Orçamento sob controle!</strong> Nenhuma categoria ultrapassou o limite previsto neste mês.</div>`);
-        }
-        alertsEl.innerHTML = alerts.join('');
-      }
 
       // Renderiza Comparativo Mensal (Out/26 a Jan/27+)
       const compSubtitleEl = document.getElementById('monthly-comp-subtitle');
@@ -6459,40 +6809,9 @@
         compEl.innerHTML = compHtml;
       }
 
-      // Atualiza Gráficos Chart.js (se carregado)
-      if (typeof Chart !== 'undefined') {
+      // Atualiza Gráficos Chart.js (se carregado e página visível)
+      if (typeof Chart !== 'undefined' && currentView === 'indicadores' && indicadoresPage === 'ranking') {
         const textColor = currentTheme === 'light' ? '#334155' : '#cbd5e1';
-        const gridColor = currentTheme === 'light' ? 'rgba(148, 163, 184, 0.2)' : 'rgba(148, 163, 184, 0.1)';
-
-        const topCats = sortedCategories.slice(0, 7);
-        const catCtx = document.getElementById('chart-categories-canvas');
-        if (catCtx) {
-          if (chartCategoriesInstance) chartCategoriesInstance.destroy();
-          chartCategoriesInstance = new Chart(catCtx, {
-            type: 'bar',
-            data: {
-              labels: topCats.length ? topCats.map(c => c[0].slice(0, 22)) : ['Sem dados'],
-              datasets: [{
-                label: 'Gasto (R$)',
-                data: topCats.length ? topCats.map(c => c[1]) : [0],
-                backgroundColor: ['#10b981', '#0ea5e9', '#8b5cf6', '#f59e0b', '#f43f5e', '#14b8a6', '#ec4899'],
-                borderRadius: 6
-              }]
-            },
-            options: {
-              indexAxis: 'y',
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: {
-                legend: { display: false }
-              },
-              scales: {
-                x: { ticks: { color: textColor }, grid: { color: gridColor } },
-                y: { ticks: { color: textColor }, grid: { display: false } }
-              }
-            }
-          });
-        }
 
         const accCtx = document.getElementById('chart-accounts-canvas');
         if (accCtx) {
@@ -6626,8 +6945,8 @@
         : ` (Início em ${firstLabel})`;
 
       const feedbackMsg = n > 1
-        ? `💳 Compra parcelada em ${n}x (Total ${formatBRL(totalAmount)}) no ${cardObj.name}${rolledOverNote}! Fatura acumulada: ${formatBRL(cardObj.balance)}.`
-        : `💳 Compra de ${formatBRL(totalAmount)} lançada no ${cardObj.name}${rolledOverNote}! Fatura acumulada: ${formatBRL(cardObj.balance)}.`;
+        ? `Compra parcelada em ${n}x (Total ${formatBRL(totalAmount)}) no ${cardObj.name}${rolledOverNote}! Fatura acumulada: ${formatBRL(cardObj.balance)}.`
+        : `Compra de ${formatBRL(totalAmount)} lançada no ${cardObj.name}${rolledOverNote}! Fatura acumulada: ${formatBRL(cardObj.balance)}.`;
 
       persistChanges(
         {
@@ -6648,13 +6967,6 @@
       if (monthCreated) touchedMonths.add(targetMonthKey);
 
       if (!options.respectSelectedAccount) {
-        if (type === 'saida' && targetId) {
-          const checkProv = monthData.provisions.find(p => p.id === targetId);
-          if (checkProv && checkProv.coveredByReserve && checkProv.reserveAccount && accountKey === 'mp_livre') {
-            accountKey = checkProv.reserveAccount;
-          }
-        }
-
         if (type === 'entrada' && targetId) {
           const checkInc = monthData.incomes.find(i => i.id === targetId);
           if (checkInc && checkInc.target && accountKey === 'mp_livre') {
@@ -6712,7 +7024,7 @@
               newTx.provisionDelta = amount;
               touchedMonths.add(targetMonthKey);
               if (prov.remaining < 0) {
-                provMsg = `⚠️ Orçamento de "${prov.name}" excedido! (${formatBRL(prov.budgeted)} + ${formatBRL(Math.abs(prov.remaining))})`;
+                provMsg = `Orçamento de "${prov.name}" excedido! (${formatBRL(prov.budgeted)} + ${formatBRL(Math.abs(prov.remaining))})`;
               } else {
                 const conc = +(prov.budgeted - prov.remaining).toFixed(2);
                 provMsg = `Categoria "${prov.name}": Concluído ${formatBRL(conc)} | Pendente ${formatBRL(prov.remaining)}`;
@@ -6724,7 +7036,7 @@
           }
         }
         state.transactions.unshift(newTx);
-        feedbackMsg = `✅ Registrado: "-${formatBRL(amount)} | ${newTx.desc}" • Conta: ${state.accounts[accountKey].name} • ${provMsg}`;
+        feedbackMsg = `Registrado: "-${formatBRL(amount)} | ${newTx.desc}" • Conta: ${state.accounts[accountKey].name} • ${provMsg}`;
       } else {
         if (isCC) {
           state.accounts[accountKey].balance = Math.max(0, +(state.accounts[accountKey].balance - amount).toFixed(2));
@@ -6763,8 +7075,8 @@
         }
         state.transactions.unshift(newTx);
         feedbackMsg = isCC
-          ? '↩️ Estorno de ' + formatBRL(amount) + ' (' + newTx.date + ') aplicado na fatura de ' + getMonthMeta(targetMonthKey).label + ' (' + state.accounts[accountKey].name + '). ' + incMsg
-          : '✅ Entrada de ' + formatBRL(amount) + ' (' + newTx.date + ') registrada em ' + state.accounts[accountKey].name + '. ' + incMsg;
+          ? 'Estorno de ' + formatBRL(amount) + ' (' + newTx.date + ') aplicado na fatura de ' + getMonthMeta(targetMonthKey).label + ' (' + state.accounts[accountKey].name + '). ' + incMsg
+          : 'Entrada de ' + formatBRL(amount) + ' (' + newTx.date + ') registrada em ' + state.accounts[accountKey].name + '. ' + incMsg;
       }
 
       const txToSave = { ...newTx, _isNew: !existingId };
@@ -6785,10 +7097,15 @@
 
     function showFeedback(msg, status) {
       const box = document.getElementById('ai-feedback');
-      box.className = 'mt-2 p-3 rounded-xl text-xs border ' + (status === 'success'
+      const isSuccess = status === 'success';
+      const isInfo = status === 'info';
+      const iconCls = isSuccess
+        ? 'fa-solid fa-circle-check text-emerald-400'
+        : (isInfo ? 'fa-solid fa-circle-info text-sky-400' : 'fa-solid fa-triangle-exclamation text-rose-400');
+      box.className = 'mt-2 p-3 rounded-xl text-xs border ' + (isSuccess
         ? 'bg-emerald-950/80 border-emerald-700 text-emerald-200'
-        : 'bg-rose-950/80 border-rose-700 text-rose-200');
-      box.textContent = msg;
+        : (isInfo ? 'bg-sky-950/80 border-sky-700 text-sky-200' : 'bg-rose-950/80 border-rose-700 text-rose-200'));
+      box.innerHTML = `<span class="inline-flex items-start gap-2"><i class="${iconCls} mt-0.5 shrink-0"></i><span>${escapeHtml(msg)}</span></span>`;
     }
 
     function populateCategorySelect(selectedId, customMonthKey) {
@@ -6816,8 +7133,8 @@
       populateAccountSelects();
       document.getElementById('edit-tx-id').value = '';
       document.getElementById('manual-type').value = type;
-      document.getElementById('manual-modal-title').textContent = isCreditCardAccount(defaultAccount)
-        ? '💳 Nova Compra no Cartão de Crédito'
+      document.getElementById('manual-modal-title').innerHTML = isCreditCardAccount(defaultAccount)
+        ? '<i class="fa-regular fa-credit-card text-violet-300 mr-1.5"></i>Nova Compra no Cartão de Crédito'
         : (type === 'saida' ? 'Nova Saída Manual' : 'Nova Entrada Manual');
       document.getElementById('manual-date').value = new Date().toISOString().slice(0, 10);
       document.getElementById('manual-desc').value = '';
@@ -7036,7 +7353,6 @@
         /\b(?:no|pelo|com\s+o|com|do)\s+(?:cart[aã]o\s+)?(?:vr|va|vale\s+alimenta[cç][aã]o|vale\s+refei[cç][aã]o)\b/gi,
         /\b(?:no|pelo|com\s+o|com|do)\s+(?:cart[aã]o\s+)?(?:flash|vt|vale\s+transporte|vale\s+combust[ií]vel)\b/gi,
         /\b(?:no|pelo|com\s+o|com|do)\s+(?:cart[aã]o\s+de\s+cr[eé]dito|cart[aã]o\s+nubank|nubank|roxinho|cart[aã]o\s+pan|pan|meliuz|cart[aã]o\s+santander|santander|cart[aã]o|cr[eé]dito|d[eé]bito)\b/gi,
-        /\b(?:na|da|pela)\s+reserva\s+(?:oferta|life\s*group|life|mp)\b/gi,
         /\b(?:da\s+conta\s+da\s+leandra|pela\s+leandra)\b/gi
       ];
       paymentPatterns.forEach(rx => { s = s.replace(rx, ' '); });
@@ -7152,7 +7468,7 @@
       const amount = extractAmountFromText(text);
 
       if (!amount || amount <= 0) {
-        showFeedback('⚠️ Não identifiquei o valor em R$. Fale ou digite o valor, ex: "Comprei 120 de mercantil em 2x no Nubank".', 'error');
+        showFeedback('Não identifiquei o valor em R$. Fale ou digite o valor, ex: "Comprei 120 de mercantil em 2x no Nubank".', 'error');
         return;
       }
 
@@ -7187,10 +7503,6 @@
           accountKey = 'itau';
         } else if (/(espécie|especie|dinheiro|físico|fisico|mãos|maos|nota|moeda)/.test(lower)) {
           accountKey = 'especie';
-        } else if (/(reserva oferta|oferta)/.test(lower) && type === 'saida') {
-          accountKey = 'res_oferta';
-        } else if (/(reserva life|célula|celula|life group|lifegroup)/.test(lower) && type === 'saida') {
-          accountKey = 'res_lifegroup';
         } else if (/(da conta da leandra|pela leandra|leandra pagou|leandra comprou)/.test(lower) && type === 'saida') {
           accountKey = 'leandra';
         }
@@ -7235,7 +7547,7 @@
 
       if (!SR) {
         inputEl.focus();
-        showFeedback('💡 Seu navegador não tem Web Speech API. Use o Google Chrome ou o microfone do teclado!', 'error');
+        showFeedback('Seu navegador não tem Web Speech API. Use o Google Chrome ou o microfone do teclado!', 'error');
         return;
       }
 
@@ -7252,8 +7564,8 @@
       recognition.onstart = () => {
         isListening = true;
         btn.className = 'keep-white-text absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center pulse-mic';
-        inputEl.placeholder = '🎙️ Ouvindo você... Fale agora!';
-        showFeedback('🎙️ Microfone aberto! Fale o lançamento (ex: "Comprei 100 de mercantil em 2x no Nubank")...', 'success');
+        inputEl.placeholder = 'Ouvindo você... Fale agora!';
+        showFeedback('Microfone aberto! Fale o lançamento (ex: "Comprei 100 de mercantil em 2x no Nubank")...', 'success');
       };
 
       recognition.onresult = (e) => {
@@ -7270,14 +7582,14 @@
       recognition.onerror = (e) => {
         isListening = false;
         btn.className = 'keep-white-text absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center transition shadow';
-        inputEl.placeholder = '🎙️ Fale ou digite: "Comprei 300 de fraldas em 2x no Nubank"';
-        showFeedback('⚠️ Microfone: ' + e.error + '. Permita o uso do microfone quando o navegador perguntar.', 'error');
+        inputEl.placeholder = 'Fale ou digite: "Comprei 300 de fraldas em 2x no Nubank"';
+        showFeedback('Microfone: ' + e.error + '. Permita o uso do microfone quando o navegador perguntar.', 'error');
       };
 
       recognition.onend = () => {
         isListening = false;
         btn.className = 'keep-white-text absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center transition shadow';
-        inputEl.placeholder = '🎙️ Fale ou digite: "Comprei 300 de fraldas em 2x no Nubank"';
+        inputEl.placeholder = 'Fale ou digite: "Comprei 300 de fraldas em 2x no Nubank"';
       };
 
       recognition.start();
@@ -7359,6 +7671,10 @@
       setDailyCashflowViewMode,
       setDailyCashflowCarryOver,
       setMonthlyComparisonMode,
+      setIndicadoresPage,
+      toggleCollapsibleSection,
+      stepMonth,
+      onBottomMonthSelectChange,
       renderAll,
       installPWA,
       confirmFirebaseSync,
@@ -7376,6 +7692,8 @@
 
     async function initApp() {
       loadThemePreference();
+      loadCollapsedSections();
+      applyAllCollapsibleSectionsUI();
       upgradeStateSchema();
       changeView('inicio');
       updateFirebaseStatusUI();
