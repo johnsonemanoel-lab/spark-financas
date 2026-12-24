@@ -1,4 +1,4 @@
-const CACHE_NAME = 'spark-financas-v11';
+const CACHE_NAME = 'spark-financas-v14';
 
 const PRECACHE_ASSETS = [
   './',
@@ -7,7 +7,7 @@ const PRECACHE_ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './js/firebase-config.js?v=4',
-  './js/firebase-db.js?v=4'
+  './js/firebase-db.js?v=6'
 ];
 
 const FIREBASE_API_HOSTS = [

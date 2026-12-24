@@ -34,7 +34,7 @@ let firebaseApp = null;
 let firestoreDb = null;
 
 const ALLOWED_ACCOUNT_TYPES = new Set(["free", "reserve", "receivable", "benefit", "credit"]);
-const ALLOWED_TX_TYPES = new Set(["entrada", "saida", "pagamento_fatura"]);
+const ALLOWED_TX_TYPES = new Set(["entrada", "saida", "pagamento_fatura", "transferencia"]);
 const MAX_BATCH_OPS = 400;
 
 /**
@@ -151,6 +151,12 @@ export function serializeTransaction(tx, isNew = false) {
     isInvoicePayment: Boolean(tx?.isInvoicePayment || txType === "pagamento_fatura"),
     updatedAt: serverTimestamp()
   };
+
+  if (txType === "transferencia") {
+    payload.toAccountKey = tx?.toAccountKey ? String(tx.toAccountKey).slice(0, 60) : null;
+    payload.toAccount = tx?.toAccount ? String(tx.toAccount).slice(0, 120) : null;
+    payload.isTransfer = true;
+  }
 
   if (isNew) {
     payload.createdAt = serverTimestamp();

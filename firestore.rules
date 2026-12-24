@@ -66,9 +66,12 @@ rules_version = '2';
 //     - date:               string (required, length 8..10)
 //     - desc:               string (required, length 1..200)
 //     - amount:             number (required, > 0 && <= 100000000)
-//     - type:               string (required, enum: 'entrada', 'saida', 'pagamento_fatura')
+//     - type:               string (required, enum: 'entrada', 'saida', 'pagamento_fatura', 'transferencia')
 //     - accountKey:         string (required, length 1..60)
 //     - account:            string (required, length 1..120)
+//     - toAccountKey:       string | null (optional, length 1..60; required non-null and != accountKey when type == 'transferencia')
+//     - toAccount:          string | null (optional, length 1..120)
+//     - isTransfer:         bool (optional)
 //     - category:           string (required, length 1..100)
 //     - groupId:            string | null (optional, length 1..100)
 //     - targetId:           string | null (optional, length 1..100)
@@ -239,6 +242,9 @@ service cloud.firestore {
                'type',
                'accountKey',
                'account',
+               'toAccountKey',
+               'toAccount',
+               'isTransfer',
                'category',
                'groupId',
                'targetId',
@@ -275,9 +281,13 @@ service cloud.firestore {
              data.amount > 0 &&
              data.amount <= 100000000 &&
              data.type is string &&
-             data.type in ['entrada', 'saida', 'pagamento_fatura'] &&
+             data.type in ['entrada', 'saida', 'pagamento_fatura', 'transferencia'] &&
              isValidString(data.accountKey, 1, 60) &&
              isValidString(data.account, 1, 120) &&
+             isOptionalNullableString(data, 'toAccountKey', 1, 60) &&
+             isOptionalNullableString(data, 'toAccount', 1, 120) &&
+             (!('isTransfer' in data) || data.isTransfer is bool) &&
+             (data.type != 'transferencia' || ('toAccountKey' in data && data.toAccountKey is string && data.toAccountKey != data.accountKey)) &&
              isValidString(data.category, 1, 100) &&
              isOptionalNullableString(data, 'groupId', 1, 100) &&
              isOptionalNullableString(data, 'targetId', 1, 100) &&

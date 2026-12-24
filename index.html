@@ -218,8 +218,10 @@
       border-color: #f59e0b !important;
     }
     body.light-mode .bg-sky-950,
+    body.light-mode .bg-sky-950\/80,
     body.light-mode .bg-sky-950\/70,
-    body.light-mode .bg-sky-950\/40 {
+    body.light-mode .bg-sky-950\/40,
+    body.light-mode .bg-sky-950\/30 {
       background-color: #e0f2fe !important;
       border-color: #7dd3fc !important;
     }
@@ -448,6 +450,13 @@
         >
           <i class="fa-regular fa-credit-card mr-1"></i>Compra no Cartão
         </button>
+        <button
+          type="button"
+          onclick="openManualModal('transferencia', 'itau', 'mp_livre')"
+          class="w-full text-xs bg-sky-950/80 hover:bg-sky-900 text-sky-300 py-2 px-3 rounded-xl border border-sky-800/70 font-semibold transition flex items-center justify-center gap-1.5"
+        >
+          <i class="fa-solid fa-right-left mr-1"></i>Transferência Interna
+        </button>
       </div>
     </div>
 
@@ -667,6 +676,9 @@
               <p class="text-xs text-slate-400">Clique em qualquer conta para ajustar o saldo manualmente</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+              <span id="home-reserves-summary-badge" class="hidden text-xs bg-amber-950/70 text-amber-300 px-3 py-1.5 rounded-lg border border-amber-700/50 font-semibold inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-piggy-bank text-[10px]"></i> Reservas: <span id="home-reserves-summary-val">R$ 0,00</span>
+              </span>
               <button type="button" onclick="changeView('cartoes')" class="text-xs bg-violet-950/80 hover:bg-violet-900 text-violet-300 px-3 py-1.5 rounded-lg border border-violet-700/60 transition font-semibold inline-flex items-center gap-1.5">
                 <i class="fa-regular fa-credit-card"></i> Faturas: <span id="home-cards-summary-val">R$ 0,00</span>
               </button>
@@ -675,6 +687,12 @@
               </button>
               <button type="button" onclick="openManualModal('saida')" class="text-xs bg-rose-950 hover:bg-rose-900 text-rose-300 px-3 py-1.5 rounded-lg border border-rose-800 font-semibold">
                 + Saída
+              </button>
+              <button type="button" onclick="openManualModal('transferencia', 'itau', 'mp_livre')" class="text-xs bg-sky-950 hover:bg-sky-900 text-sky-300 px-3 py-1.5 rounded-lg border border-sky-800 font-semibold inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-right-left text-[10px]"></i>Transferir
+              </button>
+              <button type="button" onclick="openNewAccountModal()" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white keep-white-text px-3 py-1.5 rounded-lg font-semibold inline-flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-plus text-[10px]"></i>Nova Conta
               </button>
               <button type="button" data-collapse-btn="home-accounts" onclick="toggleCollapsibleSection('home-accounts')" aria-expanded="true" title="Recolher seção" class="collapse-toggle-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-[11px] font-semibold transition shrink-0">
                 <span class="hidden sm:inline" data-collapse-label>Recolher</span>
@@ -725,6 +743,9 @@
               </button>
               <button type="button" id="home-tab-saida" onclick="setHomeTypeFilter('saida')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition">
                 Saídas (-)
+              </button>
+              <button type="button" id="home-tab-transferencia" onclick="setHomeTypeFilter('transferencia')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-right-left text-[10px]"></i>Transferências
               </button>
             </div>
 
@@ -802,6 +823,9 @@
               </button>
               <button type="button" id="ms-type-pagamento_fatura" onclick="toggleMultiTypeFilter('pagamento_fatura')" class="text-xs px-3 py-1.5 rounded-xl font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:text-white transition flex items-center gap-1.5">
                 <i class="fa-solid fa-rotate text-sky-400"></i> Baixas de Fatura
+              </button>
+              <button type="button" id="ms-type-transferencia" onclick="toggleMultiTypeFilter('transferencia')" class="text-xs px-3 py-1.5 rounded-xl font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:text-white transition flex items-center gap-1.5">
+                <i class="fa-solid fa-right-left text-sky-400"></i> Transferências
               </button>
             </div>
           </div>
@@ -952,6 +976,9 @@
               </button>
               <button type="button" onclick="openManualModal('saida', 'credit_card')" class="text-xs bg-violet-950 hover:bg-violet-900 text-violet-300 px-2.5 py-1 rounded-lg border border-violet-800 font-semibold">
                 <i class="fa-regular fa-credit-card mr-1"></i>Cartão
+              </button>
+              <button type="button" onclick="openManualModal('transferencia', 'itau', 'mp_livre')" class="text-xs bg-sky-950 hover:bg-sky-900 text-sky-300 px-2.5 py-1 rounded-lg border border-sky-800 font-semibold inline-flex items-center gap-1">
+                <i class="fa-solid fa-right-left text-[10px]"></i>Transferir
               </button>
               <button type="button" data-collapse-btn="mov-transactions" onclick="toggleCollapsibleSection('mov-transactions')" aria-expanded="true" title="Recolher seção" class="collapse-toggle-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-[11px] font-semibold transition shrink-0">
                 <span class="hidden sm:inline" data-collapse-label>Recolher</span>
@@ -1554,6 +1581,7 @@
             <select id="manual-type" onchange="onManualTypeOrAccountChange()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white">
               <option value="saida">Saída (-)</option>
               <option value="entrada">Entrada (+)</option>
+              <option value="transferencia">Transferência Interna (⇄)</option>
             </select>
           </div>
           <div>
@@ -1568,12 +1596,26 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label id="lbl-manual-amount" class="block text-xs text-slate-400 mb-1">Valor (R$)</label>
-            <input id="manual-amount" type="number" inputmode="decimal" step="0.01" oninput="updateInstallmentPreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" placeholder="0.00" />
+            <input id="manual-amount" type="number" inputmode="decimal" step="0.01" oninput="updateInstallmentPreview(); updateTransferPreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" placeholder="0.00" />
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Conta / Cartão Movimentado</label>
+            <label id="lbl-manual-account" class="block text-xs text-slate-400 mb-1">Conta / Cartão Movimentado</label>
             <select id="manual-account" onchange="onManualTypeOrAccountChange()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white"></select>
           </div>
+        </div>
+
+        <!-- Opções de Transferência Interna entre Contas -->
+        <div id="transfer-destination-wrapper" class="hidden bg-sky-950/30 border border-sky-700/50 rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="manual-transfer-to" class="text-xs font-bold text-sky-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-right-left"></i> Conta de Destino (Entra em)
+            </label>
+            <button type="button" onclick="swapTransferAccounts()" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-sky-300 px-2.5 py-1 rounded-lg border border-slate-700 font-semibold transition inline-flex items-center gap-1">
+              <i class="fa-solid fa-right-left text-[9px]"></i> Inverter
+            </button>
+          </div>
+          <select id="manual-transfer-to" onchange="updateTransferPreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"></select>
+          <div id="transfer-preview-info" class="text-[11px] bg-slate-900/90 border border-slate-800 rounded-lg p-2 text-slate-300 leading-snug"></div>
         </div>
 
         <!-- Opções de Parcelamento e Virada de Fatura no Cartão de Crédito -->
@@ -1639,7 +1681,7 @@
           <div id="refund-month-info" class="text-[11px] bg-slate-900/90 border border-slate-800 rounded-lg p-2 text-slate-300 leading-snug"></div>
         </div>
 
-        <div>
+        <div id="manual-category-wrapper">
           <label class="block text-xs text-slate-400 mb-1">Vincular à Provisão / Previsão do Mês</label>
           <select id="manual-category" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white"></select>
         </div>
@@ -1848,8 +1890,19 @@
         <p id="balance-modal-desc" class="text-xs text-slate-400"></p>
 
         <div id="balance-modal-card-name-wrap" class="hidden">
-          <label class="block text-xs text-slate-400 mb-1">Nome do Cartão</label>
-          <input id="balance-modal-card-name" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white text-sm" placeholder="Ex: Cartão Nubank" />
+          <label id="balance-modal-name-label" for="balance-modal-card-name" class="block text-xs text-slate-400 mb-1">Nome da Conta</label>
+          <input id="balance-modal-card-name" type="text" maxlength="80" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white text-sm" placeholder="Ex: Reserva Emergência" />
+        </div>
+
+        <div id="balance-modal-account-type-wrap" class="hidden space-y-1.5">
+          <label for="balance-modal-account-type" class="block text-xs text-slate-400">Orçamento e Saldo do Mês</label>
+          <select id="balance-modal-account-type" onchange="onBalanceModalAccountTypeChange()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs font-semibold">
+            <option value="free">Entra no orçamento (Soma no saldo do mês e provisões)</option>
+            <option value="reserve">Reserva / Fora do orçamento (NÃO soma no saldo do mês)</option>
+            <option value="benefit">Benefício (Soma no campo separado de Benefícios)</option>
+            <option value="receivable">A Repassar / Recebível (Fora do saldo do mês)</option>
+          </select>
+          <p id="balance-modal-type-hint" class="text-[11px] text-slate-400 leading-snug"></p>
         </div>
 
         <div>
@@ -1885,14 +1938,51 @@
         </div>
 
         <div class="flex gap-2 pt-2">
-          <button type="button" id="btn-delete-card" onclick="deleteCreditCardModal()" class="hidden bg-rose-950 hover:bg-rose-900 text-rose-300 border border-rose-800 px-3 py-2 rounded-xl text-xs font-semibold">
+          <button type="button" id="btn-delete-card" onclick="onBalanceModalDeleteClick()" class="hidden bg-rose-950 hover:bg-rose-900 text-rose-300 border border-rose-800 px-3 py-2 rounded-xl text-xs font-semibold" title="Excluir">
             <i class="fa-regular fa-trash-can"></i>
           </button>
           <button type="button" onclick="closeBalanceModal()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 py-2 rounded-xl text-xs font-semibold">
             Cancelar
           </button>
-          <button type="button" onclick="saveAccountBalanceModal()" class="keep-white-text flex-1 bg-emerald-600 hover:bg-emerald-500 text-white py-2 rounded-xl text-xs font-semibold">
+          <button type="button" id="btn-save-balance" onclick="saveAccountBalanceModal()" class="keep-white-text flex-1 bg-emerald-600 hover:bg-emerald-500 text-white py-2 rounded-xl text-xs font-semibold">
             Salvar Saldo
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Excluir Conta com Transferência Obrigatória de Saldo -->
+  <div id="delete-account-modal" class="fixed inset-0 bg-black/75 hidden items-center justify-center z-50 p-4">
+    <div class="glass rounded-2xl max-w-md w-full p-5 border border-rose-700/60">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="font-bold text-base text-rose-300 flex items-center gap-2">
+          <i class="fa-regular fa-trash-can"></i> Excluir Conta
+        </h3>
+        <button type="button" onclick="closeDeleteAccountModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="space-y-3 text-sm">
+        <input type="hidden" id="delete-account-key" value="" />
+        <div id="delete-account-summary" class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 text-xs text-slate-300"></div>
+
+        <div id="delete-account-transfer-wrap" class="hidden bg-sky-950/30 border border-sky-700/50 rounded-xl p-3 space-y-2.5">
+          <label id="delete-account-dest-label" for="delete-account-dest" class="block text-xs font-bold text-sky-300">
+            Transferir saldo para qual conta? (Obrigatório)
+          </label>
+          <select id="delete-account-dest" onchange="updateDeleteAccountPreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"></select>
+          <div id="delete-account-preview" class="text-[11px] bg-slate-900/90 border border-slate-800 rounded-lg p-2 text-slate-300 leading-snug"></div>
+        </div>
+
+        <div id="delete-account-zero-note" class="hidden text-xs bg-emerald-950/40 border border-emerald-700/50 rounded-xl p-3 text-emerald-300">
+          <i class="fa-solid fa-circle-check mr-1.5"></i>Esta conta está com saldo zerado (R$ 0,00) e pode ser excluída diretamente.
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeDeleteAccountModal()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 py-2 rounded-xl text-xs font-semibold">
+            Cancelar
+          </button>
+          <button type="button" id="btn-confirm-delete-account" onclick="confirmDeleteAccountModal()" class="keep-white-text flex-1 bg-rose-600 hover:bg-rose-500 text-white py-2 rounded-xl text-xs font-semibold">
+            Transferir e Excluir
           </button>
         </div>
       </div>
@@ -2106,7 +2196,7 @@
       clearRuntimeFirebaseConfig,
       saveWorkspaceId
     } from './js/firebase-config.js?v=4';
-    import * as dbService from './js/firebase-db.js?v=4';
+    import * as dbService from './js/firebase-db.js?v=6';
 
     const MONTH_NAMES_PT = [
       'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
@@ -2786,40 +2876,120 @@
       }
     });
 
+    function getRegularAccountKeys() {
+      return Object.entries(state.accounts || {})
+        .filter(([key]) => !isCreditCardAccount(key) && !isLegacyHiddenReserve(key))
+        .map(([key]) => key);
+    }
+
+    function getFirstDifferentRegularAccount(excludeKey) {
+      if (excludeKey !== 'itau' && state.accounts?.itau && !isCreditCardAccount('itau') && !isLegacyHiddenReserve('itau')) return 'itau';
+      if (excludeKey !== 'mp_livre' && state.accounts?.mp_livre && !isCreditCardAccount('mp_livre') && !isLegacyHiddenReserve('mp_livre')) return 'mp_livre';
+      const keys = getRegularAccountKeys();
+      return keys.find(k => k !== excludeKey) || keys[0] || '';
+    }
+
+    function isInternalTransfer(tx) {
+      return Boolean(tx && (tx.type === 'transferencia' || tx.isTransfer));
+    }
+
     function populateAccountSelects() {
       const manualAcc = document.getElementById('manual-account');
-      if (!manualAcc) return;
-      const prevVal = manualAcc.value;
+      const transferTo = document.getElementById('manual-transfer-to');
+      const paySource = document.getElementById('pay-invoice-source');
+      const planTarget = document.getElementById('plan-item-target');
 
-      const regularAccounts = [];
+      const budgetAccounts = [];
+      const reserveAccounts = [];
       const creditCards = [];
 
-      Object.entries(state.accounts).forEach(([key, acc]) => {
+      Object.entries(state.accounts || {}).forEach(([key, acc]) => {
         if (isCreditCardAccount(key)) {
           creditCards.push([key, acc]);
-        } else if (!isReserveAccount(key)) {
-          regularAccounts.push([key, acc]);
+        } else if (!isLegacyHiddenReserve(key)) {
+          if (acc?.type === 'reserve') reserveAccounts.push([key, acc]);
+          else budgetAccounts.push([key, acc]);
         }
       });
 
-      let html = '<optgroup label="Contas Bancárias e Benefícios">';
-      regularAccounts.forEach(([key, acc]) => {
-        html += `<option value="${key}">${acc.name}</option>`;
-      });
-      html += '</optgroup>';
+      const regularAccounts = [...budgetAccounts, ...reserveAccounts];
 
-      if (creditCards.length > 0) {
-        html += '<optgroup label="Cartões de Crédito (Fatura)">';
-        creditCards.forEach(([key, acc]) => {
-          const closeTxt = acc.closingDay ? ` (Fecha dia ${String(acc.closingDay).padStart(2, '0')})` : '';
-          html += `<option value="${key}">${acc.name}${closeTxt}</option>`;
-        });
+      if (manualAcc) {
+        const prevVal = manualAcc.value;
+        let html = '<optgroup label="Contas no Orçamento e Benefícios">';
+        html += budgetAccounts.map(([key, acc]) => `<option value="${key}">${escapeHtml(acc.name)}</option>`).join('');
         html += '</optgroup>';
+
+        if (reserveAccounts.length > 0) {
+          html += '<optgroup label="Reservas (Fora do Orçamento)">';
+          html += reserveAccounts.map(([key, acc]) => `<option value="${key}">${escapeHtml(acc.name)}</option>`).join('');
+          html += '</optgroup>';
+        }
+
+        if (creditCards.length > 0) {
+          html += '<optgroup id="manual-account-cc-group" label="Cartões de Crédito (Fatura)">';
+          creditCards.forEach(([key, acc]) => {
+            const closeTxt = acc.closingDay ? ` (Fecha dia ${String(acc.closingDay).padStart(2, '0')})` : '';
+            html += `<option value="${key}">${escapeHtml(acc.name)}${closeTxt}</option>`;
+          });
+          html += '</optgroup>';
+        }
+
+        manualAcc.innerHTML = html;
+        if (prevVal && state.accounts[prevVal] && !isLegacyHiddenReserve(prevVal)) {
+          manualAcc.value = prevVal;
+        }
       }
 
-      manualAcc.innerHTML = html;
-      if (prevVal && state.accounts[prevVal]) {
-        manualAcc.value = prevVal;
+      if (transferTo) {
+        const prevToVal = transferTo.value;
+        let toHtml = '';
+        if (budgetAccounts.length > 0) {
+          toHtml += '<optgroup label="Contas no Orçamento e Benefícios">';
+          toHtml += budgetAccounts.map(([key, acc]) => `<option value="${key}">${escapeHtml(acc.name)}</option>`).join('');
+          toHtml += '</optgroup>';
+        }
+        if (reserveAccounts.length > 0) {
+          toHtml += '<optgroup label="Reservas (Fora do Orçamento)">';
+          toHtml += reserveAccounts.map(([key, acc]) => `<option value="${key}">${escapeHtml(acc.name)}</option>`).join('');
+          toHtml += '</optgroup>';
+        }
+        transferTo.innerHTML = toHtml;
+        if (prevToVal && state.accounts[prevToVal] && !isCreditCardAccount(prevToVal) && !isLegacyHiddenReserve(prevToVal)) {
+          transferTo.value = prevToVal;
+        } else {
+          transferTo.value = getFirstDifferentRegularAccount(manualAcc ? manualAcc.value : '');
+        }
+      }
+
+      if (paySource) {
+        const prevPay = paySource.value;
+        paySource.innerHTML = regularAccounts
+          .filter(([, acc]) => acc?.type !== 'receivable')
+          .map(([key, acc]) => `<option value="${key}">${escapeHtml(acc.name)}</option>`)
+          .join('');
+        if (prevPay && state.accounts[prevPay] && !isCreditCardAccount(prevPay) && !isLegacyHiddenReserve(prevPay)) {
+          paySource.value = prevPay;
+        }
+      }
+
+      if (planTarget) {
+        const prevPlan = planTarget.value;
+        let pHtml = '<optgroup label="Contas no Orçamento e Benefícios">';
+        pHtml += budgetAccounts
+          .filter(([, acc]) => acc?.type !== 'receivable')
+          .map(([key, acc]) => `<option value="${key}">${escapeHtml(acc.name)}</option>`)
+          .join('');
+        pHtml += '</optgroup>';
+        if (reserveAccounts.length > 0) {
+          pHtml += '<optgroup label="Reservas (Fora do Orçamento)">';
+          pHtml += reserveAccounts.map(([key, acc]) => `<option value="${key}">${escapeHtml(acc.name)}</option>`).join('');
+          pHtml += '</optgroup>';
+        }
+        planTarget.innerHTML = pHtml;
+        if (prevPlan && state.accounts[prevPlan] && !isCreditCardAccount(prevPlan) && !isLegacyHiddenReserve(prevPlan)) {
+          planTarget.value = prevPlan;
+        }
       }
     }
 
@@ -2852,10 +3022,14 @@
       }
 
       const regular = [];
+      const reserves = [];
       const cards = [];
       Object.entries(state.accounts || {}).forEach(([k, acc]) => {
         if (isCreditCardAccount(k)) cards.push([k, acc]);
-        else if (!isReserveAccount(k)) regular.push([k, acc]);
+        else if (!isLegacyHiddenReserve(k)) {
+          if (acc?.type === 'reserve') reserves.push([k, acc]);
+          else regular.push([k, acc]);
+        }
       });
 
       const buildRow = ([key, acc], isCard) => {
@@ -2870,6 +3044,10 @@
 
       let html = '<div class="text-[10px] uppercase tracking-wider text-slate-400 px-2 pt-1 font-semibold">Contas Bancárias e Benefícios</div>';
       html += regular.map(e => buildRow(e, false)).join('');
+      if (reserves.length) {
+        html += '<div class="text-[10px] uppercase tracking-wider text-amber-300 px-2 pt-2 font-semibold">Reservas (Fora do Orçamento)</div>';
+        html += reserves.map(e => buildRow(e, false)).join('');
+      }
       if (cards.length) {
         html += '<div class="text-[10px] uppercase tracking-wider text-violet-300 px-2 pt-2 font-semibold">Cartões de Crédito</div>';
         html += cards.map(e => buildRow(e, true)).join('');
@@ -2930,6 +3108,10 @@
         pagamento_fatura: {
           activeCls: 'keep-white-text text-xs px-3 py-1.5 rounded-xl font-bold bg-sky-600 text-white shadow transition flex items-center gap-1.5',
           idleCls: 'text-xs px-3 py-1.5 rounded-xl font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:text-white transition flex items-center gap-1.5'
+        },
+        transferencia: {
+          activeCls: 'keep-white-text text-xs px-3 py-1.5 rounded-xl font-bold bg-sky-600 text-white shadow transition flex items-center gap-1.5',
+          idleCls: 'text-xs px-3 py-1.5 rounded-xl font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:text-white transition flex items-center gap-1.5'
         }
       };
 
@@ -2947,7 +3129,8 @@
         saida_cash: 'Saídas (Conta/VR)',
         saida_cc: 'Compras no Cartão',
         entrada: 'Entradas',
-        pagamento_fatura: 'Baixas de Fatura'
+        pagamento_fatura: 'Baixas de Fatura',
+        transferencia: 'Transferências Internas'
       };
 
       const chips = [];
@@ -3100,6 +3283,7 @@
     }
 
     function getTxFilterTypeBucket(tx) {
+      if (isInternalTransfer(tx)) return 'transferencia';
       if (tx.isInvoicePayment || tx.type === 'pagamento_fatura') return 'pagamento_fatura';
       if (isCreditCardRefund(tx)) return 'saida_cc';
       if (tx.type === 'entrada') return 'entrada';
@@ -3150,7 +3334,9 @@
           const matchesKey = selectedAccounts.includes(tx.accountKey);
           const matchesName = selectedAccountNames.has(tx.account);
           const matchesPaidCard = tx.paidCardKey && selectedAccounts.includes(tx.paidCardKey);
-          if (!matchesKey && !matchesName && !matchesPaidCard) return false;
+          const matchesToKey = tx.toAccountKey && selectedAccounts.includes(tx.toAccountKey);
+          const matchesToName = tx.toAccount && selectedAccountNames.has(tx.toAccount);
+          if (!matchesKey && !matchesName && !matchesPaidCard && !matchesToKey && !matchesToName) return false;
         }
 
         if (selectedCategories.length > 0) {
@@ -3165,7 +3351,7 @@
 
         if (searchVal) {
           const valStr = Number(tx.amount || 0).toFixed(2).replace('.', ',');
-          const haystack = normalizeStr(`${tx.desc} ${tx.category} ${tx.account} ${tx.date} ${valStr}`);
+          const haystack = normalizeStr(`${tx.desc} ${tx.category} ${tx.account} ${tx.toAccount || ''} ${tx.date} ${valStr}`);
           if (!haystack.includes(searchVal)) return false;
         }
 
@@ -3895,12 +4081,54 @@
       }
     }
 
+    function onBalanceModalAccountTypeChange() {
+      const type = document.getElementById('balance-modal-account-type')?.value || 'free';
+      const hintEl = document.getElementById('balance-modal-type-hint');
+      if (!hintEl) return;
+      const hints = {
+        free: 'Soma no Saldo das Contas, no Saldo Final Projetado e abate provisões do orçamento mensal.',
+        reserve: 'Conta de reserva separada: NÃO soma no saldo do mês, NÃO altera projeções e gastos nela NÃO abatem provisões.',
+        benefit: 'Soma no campo separado de Benefícios (ex.: VR, Flash) e NÃO abate provisões do orçamento.',
+        receivable: 'Valor a receber/repassar de terceiros: NÃO soma no saldo próprio do mês.'
+      };
+      hintEl.textContent = hints[type] || hints.free;
+    }
+
+    function openNewAccountModal() {
+      document.getElementById('balance-modal-key').value = '__NEW_ACCOUNT__';
+      document.getElementById('balance-modal-title').innerHTML = '<i class="fa-solid fa-building-columns text-emerald-400 mr-1.5"></i>Criar Nova Conta';
+      document.getElementById('balance-modal-desc').textContent = 'Defina o nome, o saldo inicial e se esta conta entra no orçamento mensal ou fica como reserva separada.';
+      document.getElementById('balance-modal-card-name-wrap').classList.remove('hidden');
+      const nameLbl = document.getElementById('balance-modal-name-label');
+      if (nameLbl) nameLbl.textContent = 'Nome da Conta';
+      const nameInp = document.getElementById('balance-modal-card-name');
+      nameInp.value = '';
+      nameInp.placeholder = 'Ex: Reserva Emergência, Caixa, Nubank...';
+      document.getElementById('balance-modal-account-type-wrap').classList.remove('hidden');
+      document.getElementById('balance-modal-account-type').value = 'free';
+      onBalanceModalAccountTypeChange();
+      document.getElementById('balance-modal-val-label').textContent = 'Saldo Inicial (R$)';
+      document.getElementById('balance-modal-input').value = '0.00';
+      document.getElementById('balance-modal-credit-config').classList.add('hidden');
+      document.getElementById('balance-modal-credit-actions').classList.add('hidden');
+      document.getElementById('btn-delete-card').classList.add('hidden');
+      const saveBtn = document.getElementById('btn-save-balance');
+      if (saveBtn) saveBtn.textContent = 'Criar Conta';
+      document.getElementById('balance-modal').classList.remove('hidden');
+      document.getElementById('balance-modal').classList.add('flex');
+    }
+
     function openNewCardModal() {
       document.getElementById('balance-modal-key').value = '__NEW_CARD__';
       document.getElementById('balance-modal-title').innerHTML = '<i class="fa-regular fa-credit-card text-violet-300 mr-1.5"></i>Adicionar Novo Cartão de Crédito';
       document.getElementById('balance-modal-desc').textContent = 'Configure o nome, o dia de fechamento, o vencimento e a fatura inicial do novo cartão.';
       document.getElementById('balance-modal-card-name-wrap').classList.remove('hidden');
-      document.getElementById('balance-modal-card-name').value = '';
+      const nameLbl = document.getElementById('balance-modal-name-label');
+      if (nameLbl) nameLbl.textContent = 'Nome do Cartão';
+      const nameInp = document.getElementById('balance-modal-card-name');
+      nameInp.value = '';
+      nameInp.placeholder = 'Ex: Cartão Nubank';
+      document.getElementById('balance-modal-account-type-wrap').classList.add('hidden');
       document.getElementById('balance-modal-val-label').textContent = 'Fatura Atual em Aberto (R$)';
       document.getElementById('balance-modal-input').value = '0.00';
       document.getElementById('balance-modal-credit-config').classList.remove('hidden');
@@ -3909,6 +4137,8 @@
       document.getElementById('balance-modal-limit').value = '2000.00';
       document.getElementById('balance-modal-credit-actions').classList.add('hidden');
       document.getElementById('btn-delete-card').classList.add('hidden');
+      const saveBtn = document.getElementById('btn-save-balance');
+      if (saveBtn) saveBtn.textContent = 'Salvar Cartão';
       document.getElementById('balance-modal').classList.remove('hidden');
       document.getElementById('balance-modal').classList.add('flex');
     }
@@ -3921,29 +4151,231 @@
       document.getElementById('balance-modal-key').value = accKey;
       document.getElementById('balance-modal-title').innerHTML = isCC
         ? '<i class="fa-regular fa-credit-card text-violet-300 mr-1.5"></i>Configurar ' + escapeHtml(acc.name)
-        : 'Ajustar Saldo: ' + acc.name;
+        : '<i class="fa-solid fa-pen-to-square text-emerald-400 mr-1.5"></i>Editar Conta: ' + escapeHtml(acc.name);
       document.getElementById('balance-modal-desc').textContent = isCC
         ? 'Ajuste o saldo da fatura acumulada, o dia de fechamento para virada automática ou o limite.'
-        : 'Informe o saldo disponível atual para ' + acc.name + '.';
+        : 'Edite o nome, a regra de orçamento/reserva ou o saldo atual desta conta.';
 
-      document.getElementById('balance-modal-card-name-wrap').classList.toggle('hidden', !isCC);
+      document.getElementById('balance-modal-card-name-wrap').classList.remove('hidden');
+      const nameLbl = document.getElementById('balance-modal-name-label');
+      if (nameLbl) nameLbl.textContent = isCC ? 'Nome do Cartão' : 'Nome da Conta';
+      const nameInp = document.getElementById('balance-modal-card-name');
+      nameInp.value = acc.name || '';
+      nameInp.placeholder = isCC ? 'Ex: Cartão Nubank' : 'Ex: Reserva Emergência';
+
+      const typeWrap = document.getElementById('balance-modal-account-type-wrap');
+      if (typeWrap) typeWrap.classList.toggle('hidden', isCC);
+      if (!isCC) {
+        const typeEl = document.getElementById('balance-modal-account-type');
+        const inferredType = acc.type || (isBenefitAccountKey(accKey) ? 'benefit' : (accKey === 'leandra' ? 'receivable' : 'free'));
+        if (typeEl) typeEl.value = ['free', 'reserve', 'benefit', 'receivable'].includes(inferredType) ? inferredType : 'free';
+        onBalanceModalAccountTypeChange();
+      }
+
       if (isCC) {
-        document.getElementById('balance-modal-card-name').value = acc.name || '';
         document.getElementById('balance-modal-val-label').textContent = 'Fatura Total Acumulada (R$)';
         document.getElementById('balance-modal-closing').value = acc.closingDay || 5;
         document.getElementById('balance-modal-due').value = acc.dueDay || 12;
         document.getElementById('balance-modal-limit').value = Number(acc.limit || 2000).toFixed(2);
       } else {
-        document.getElementById('balance-modal-val-label').textContent = 'Novo Saldo (R$)';
+        document.getElementById('balance-modal-val-label').textContent = 'Saldo Atual (R$)';
       }
 
       document.getElementById('balance-modal-input').value = Number(acc.balance || 0).toFixed(2);
       document.getElementById('balance-modal-credit-config').classList.toggle('hidden', !isCC);
       document.getElementById('balance-modal-credit-actions').classList.toggle('hidden', !isCC);
-      document.getElementById('btn-delete-card').classList.toggle('hidden', !isCC || accKey === 'credit_card');
+      const delBtn = document.getElementById('btn-delete-card');
+      const canDelete = isCC ? (accKey !== 'credit_card') : true;
+      delBtn.classList.toggle('hidden', !canDelete);
+      delBtn.title = isCC ? 'Remover cartão' : 'Excluir conta (com transferência obrigatória do saldo)';
+
+      const saveBtn = document.getElementById('btn-save-balance');
+      if (saveBtn) saveBtn.textContent = 'Salvar Alterações';
 
       document.getElementById('balance-modal').classList.remove('hidden');
       document.getElementById('balance-modal').classList.add('flex');
+    }
+
+    function onBalanceModalDeleteClick() {
+      const accKey = document.getElementById('balance-modal-key').value;
+      if (!accKey || !state.accounts[accKey]) return;
+      if (isCreditCardAccount(accKey)) {
+        deleteCreditCardModal();
+      } else {
+        closeBalanceModal();
+        openDeleteAccountModal(accKey);
+      }
+    }
+
+    function openDeleteAccountModal(accKey) {
+      const acc = state.accounts?.[accKey];
+      if (!acc || isCreditCardAccount(accKey)) return;
+      const bal = +Number(acc.balance || 0).toFixed(2);
+      const hasBalance = Math.abs(bal) > 0.009;
+
+      document.getElementById('delete-account-key').value = accKey;
+      document.getElementById('delete-account-summary').innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">Conta selecionada</div>
+            <div class="text-sm font-bold text-white">${escapeHtml(acc.name)}</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">Saldo atual</div>
+            <div class="text-sm font-bold ${bal < 0 ? 'text-rose-400' : (bal > 0 ? 'text-amber-300' : 'text-emerald-400')}">${formatBRL(bal)}</div>
+          </div>
+        </div>`;
+
+      const otherKeys = getRegularAccountKeys().filter(k => k !== accKey);
+      const destSelect = document.getElementById('delete-account-dest');
+      const transferWrap = document.getElementById('delete-account-transfer-wrap');
+      const zeroNote = document.getElementById('delete-account-zero-note');
+      const destLbl = document.getElementById('delete-account-dest-label');
+      const confirmBtn = document.getElementById('btn-confirm-delete-account');
+
+      if (hasBalance) {
+        transferWrap.classList.remove('hidden');
+        zeroNote.classList.add('hidden');
+        destLbl.textContent = bal > 0
+          ? 'Transferir todo o saldo para qual conta? (Obrigatório)'
+          : 'Qual conta cobrirá o saldo negativo? (Obrigatório)';
+        destSelect.innerHTML = otherKeys
+          .map(k => `<option value="${k}">${escapeHtml(state.accounts[k].name)} (${formatBRL(state.accounts[k].balance)})</option>`)
+          .join('');
+        confirmBtn.textContent = 'Transferir e Excluir';
+        confirmBtn.disabled = otherKeys.length === 0;
+        confirmBtn.classList.toggle('opacity-50', otherKeys.length === 0);
+        confirmBtn.classList.toggle('cursor-not-allowed', otherKeys.length === 0);
+      } else {
+        transferWrap.classList.add('hidden');
+        zeroNote.classList.remove('hidden');
+        destSelect.innerHTML = '';
+        confirmBtn.textContent = 'Excluir Conta';
+        confirmBtn.disabled = false;
+        confirmBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+
+      updateDeleteAccountPreview();
+      document.getElementById('delete-account-modal').classList.remove('hidden');
+      document.getElementById('delete-account-modal').classList.add('flex');
+    }
+
+    function closeDeleteAccountModal() {
+      document.getElementById('delete-account-modal').classList.add('hidden');
+      document.getElementById('delete-account-modal').classList.remove('flex');
+    }
+
+    function updateDeleteAccountPreview() {
+      const accKey = document.getElementById('delete-account-key')?.value;
+      const previewEl = document.getElementById('delete-account-preview');
+      const destEl = document.getElementById('delete-account-dest');
+      if (!previewEl || !accKey || !state.accounts?.[accKey]) return;
+
+      const acc = state.accounts[accKey];
+      const bal = +Number(acc.balance || 0).toFixed(2);
+      if (Math.abs(bal) <= 0.009) {
+        previewEl.innerHTML = '';
+        return;
+      }
+
+      const destKey = destEl?.value || '';
+      if (!destKey || !state.accounts[destKey]) {
+        previewEl.innerHTML = '<span class="text-rose-300 font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Crie outra conta antes de excluir esta conta com saldo.</span>';
+        return;
+      }
+
+      const destAcc = state.accounts[destKey];
+      const destBefore = Number(destAcc.balance || 0);
+      const destAfter = +(destBefore + bal).toFixed(2);
+      const directionText = bal > 0
+        ? `Transferência obrigatória de <strong>${formatBRL(bal)}</strong>: ${escapeHtml(acc.name)} → ${escapeHtml(destAcc.name)}.`
+        : `Acerto obrigatório de <strong>${formatBRL(Math.abs(bal))}</strong>: ${escapeHtml(destAcc.name)} → ${escapeHtml(acc.name)}.`;
+      previewEl.innerHTML = `
+        <div class="space-y-1">
+          <div class="text-sky-300">${directionText}</div>
+          <div><strong class="text-slate-200">${escapeHtml(destAcc.name)}:</strong> ${formatBRL(destBefore)} → <strong class="${destAfter < 0 ? 'text-rose-300' : 'text-emerald-300'}">${formatBRL(destAfter)}</strong></div>
+        </div>`;
+    }
+
+    function executeDeleteAccount(accKey, destKey, options = {}) {
+      const acc = state.accounts?.[accKey];
+      if (!acc) return { ok: false, error: 'Conta não encontrada.' };
+      if (isCreditCardAccount(accKey)) return { ok: false, error: 'Use a opção de remover cartão para cartões de crédito.' };
+
+      const accName = acc.name;
+      const bal = +Number(acc.balance || 0).toFixed(2);
+      const hasBalance = Math.abs(bal) > 0.009;
+      const touchedAccounts = new Set();
+      const touchedMonths = new Set();
+      const transactionsUpsert = [];
+      let transferDescMsg = '';
+
+      if (hasBalance) {
+        if (!destKey || destKey === accKey || !state.accounts[destKey] || isCreditCardAccount(destKey) || isLegacyHiddenReserve(destKey)) {
+          return { ok: false, error: 'É obrigatório selecionar outra conta válida para transferir o saldo antes de excluir.' };
+        }
+        const transferDateBR = options.dateBR || new Date().toLocaleDateString('pt-BR');
+        const transferMonth = options.monthKey || monthFromBRDate(transferDateBR) || state.currentMonth;
+        const absBal = Math.abs(bal);
+        const fromKey = bal > 0 ? accKey : destKey;
+        const toKey = bal > 0 ? destKey : accKey;
+        const desc = bal > 0
+          ? `Transferência por exclusão da conta ${accName}`
+          : `Acerto de saldo por exclusão da conta ${accName}`;
+
+        const trRes = applyInternalTransfer(absBal, fromKey, toKey, desc, null, transferDateBR, transferMonth, { deferCommit: true });
+        if (!trRes) return { ok: false, error: 'Não foi possível registrar a transferência obrigatória.' };
+        trRes.touchedAccounts.forEach(k => touchedAccounts.add(k));
+        trRes.touchedMonths.forEach(m => touchedMonths.add(m));
+        transactionsUpsert.push(trRes.tx);
+        transferDescMsg = ` Saldo de ${formatBRL(bal)} transferido para "${state.accounts[destKey].name}".`;
+      }
+
+      const fallbackDest = (destKey && destKey !== accKey && state.accounts[destKey])
+        ? destKey
+        : getRegularAccountKeys().find(k => k !== accKey) || '';
+      if (fallbackDest) {
+        Object.entries(state.months || {}).forEach(([ym, mObj]) => {
+          if (!mObj || !Array.isArray(mObj.incomes)) return;
+          let changed = false;
+          mObj.incomes.forEach(inc => {
+            if (inc.target === accKey) {
+              inc.target = fallbackDest;
+              changed = true;
+            }
+          });
+          if (changed) touchedMonths.add(ym);
+        });
+      }
+
+      delete state.accounts[accKey];
+      touchedAccounts.delete(accKey);
+
+      const changes = {
+        accountsUpsert: buildAccountsUpsertMap(touchedAccounts),
+        accountsDelete: [accKey],
+        monthsUpsert: buildMonthsUpsertMap(touchedMonths),
+        ...(transactionsUpsert.length ? { transactionsUpsert } : {})
+      };
+      const feedbackMsg = `Conta "${accName}" excluída.${transferDescMsg}`;
+
+      if (options.deferCommit) {
+        return { ok: true, changes, feedbackMsg };
+      }
+
+      persistChanges(changes, feedbackMsg);
+      return { ok: true, changes, feedbackMsg };
+    }
+
+    function confirmDeleteAccountModal() {
+      const accKey = document.getElementById('delete-account-key')?.value || '';
+      const destKey = document.getElementById('delete-account-dest')?.value || '';
+      const res = executeDeleteAccount(accKey, destKey);
+      if (!res.ok) {
+        showFeedback(res.error, 'error');
+        return;
+      }
+      closeDeleteAccountModal();
     }
 
     function closeBalanceModal() {
@@ -3978,6 +4410,31 @@
       const val = parseFloat(document.getElementById('balance-modal-input').value);
       if (isNaN(val)) return;
 
+      if (accKey === '__NEW_ACCOUNT__') {
+        const rawName = document.getElementById('balance-modal-card-name').value.trim();
+        if (!rawName) {
+          showFeedback('Informe o nome da nova conta.', 'error');
+          return;
+        }
+        const selectedType = document.getElementById('balance-modal-account-type')?.value || 'free';
+        const accType = ['free', 'reserve', 'benefit', 'receivable'].includes(selectedType) ? selectedType : 'free';
+        const newKey = 'acc_' + Date.now();
+        state.accounts[newKey] = {
+          name: rawName.slice(0, 80),
+          balance: +val.toFixed(2),
+          type: accType
+        };
+        const typeLabel = accType === 'reserve'
+          ? 'Reserva (fora do orçamento)'
+          : (accType === 'benefit' ? 'Benefício' : (accType === 'receivable' ? 'A Repassar' : 'Entra no orçamento'));
+        closeBalanceModal();
+        persistChanges(
+          { accountsUpsert: { [newKey]: state.accounts[newKey] } },
+          `Conta "${state.accounts[newKey].name}" (${typeLabel}) criada com sucesso!`
+        );
+        return;
+      }
+
       if (accKey === '__NEW_CARD__') {
         const rawName = document.getElementById('balance-modal-card-name').value.trim() || 'Novo Cartão';
         const closingDay = Math.min(31, Math.max(1, parseInt(document.getElementById('balance-modal-closing').value, 10) || 10));
@@ -4002,18 +4459,23 @@
 
       if (accKey && state.accounts[accKey]) {
         const acc = state.accounts[accKey];
+        const newName = document.getElementById('balance-modal-card-name').value.trim();
+        if (newName) acc.name = newName.slice(0, 80);
         acc.balance = +val.toFixed(2);
         if (isCreditCardAccount(accKey)) {
-          const newName = document.getElementById('balance-modal-card-name').value.trim();
-          if (newName) acc.name = newName;
           acc.closingDay = Math.min(31, Math.max(1, parseInt(document.getElementById('balance-modal-closing').value, 10) || 5));
           acc.dueDay = Math.min(31, Math.max(1, parseInt(document.getElementById('balance-modal-due').value, 10) || 12));
           acc.limit = +(parseFloat(document.getElementById('balance-modal-limit').value) || 0).toFixed(2);
+        } else {
+          const selectedType = document.getElementById('balance-modal-account-type')?.value;
+          if (selectedType && ['free', 'reserve', 'benefit', 'receivable'].includes(selectedType)) {
+            acc.type = selectedType;
+          }
         }
         closeBalanceModal();
         persistChanges(
           { accountsUpsert: { [accKey]: state.accounts[accKey] } },
-          `Saldo de "${acc.name}" atualizado com sucesso!`
+          `Conta "${acc.name}" atualizada com sucesso!`
         );
       }
     }
@@ -4066,6 +4528,7 @@
     }
 
     function openPayInvoiceModal(preselectedCardKey) {
+      populateAccountSelects();
       const cardSelect = document.getElementById('pay-invoice-card');
       const cards = getCreditCardEntries();
       let opts = '';
@@ -4162,6 +4625,7 @@
     }
 
     function openPlanItemModal(kind, itemId) {
+      populateAccountSelects();
       const monthData = state.months[state.currentMonth];
       document.getElementById('plan-item-kind').value = kind;
       document.getElementById('plan-item-id').value = itemId || '';
@@ -4903,6 +5367,18 @@
       const txMonth = state.months[txMonthKey];
       const accKey = tx.accountKey || 'mp_livre';
 
+      if (isInternalTransfer(tx)) {
+        if (state.accounts[accKey]) {
+          state.accounts[accKey].balance = +(state.accounts[accKey].balance + tx.amount).toFixed(2);
+          if (touchedAccounts) touchedAccounts.add(accKey);
+        }
+        if (tx.toAccountKey && state.accounts[tx.toAccountKey]) {
+          state.accounts[tx.toAccountKey].balance = +(state.accounts[tx.toAccountKey].balance - tx.amount).toFixed(2);
+          if (touchedAccounts) touchedAccounts.add(tx.toAccountKey);
+        }
+        return;
+      }
+
       if (tx.type === 'pagamento_fatura' || tx.isInvoicePayment) {
         if (state.accounts[accKey]) {
           state.accounts[accKey].balance = +(state.accounts[accKey].balance + tx.amount).toFixed(2);
@@ -5034,12 +5510,21 @@
       if (!tx) return;
       populateAccountSelects();
       document.getElementById('edit-tx-id').value = tx.id;
-      document.getElementById('manual-modal-title').textContent = 'Editar Lançamento';
-      document.getElementById('manual-type').value = tx.type === 'entrada' ? 'entrada' : 'saida';
+      const isTransf = isInternalTransfer(tx);
+      document.getElementById('manual-modal-title').innerHTML = isTransf
+        ? '<i class="fa-solid fa-right-left text-sky-400 mr-1.5"></i>Editar Transferência Interna'
+        : 'Editar Lançamento';
+      document.getElementById('manual-type').value = isTransf
+        ? 'transferencia'
+        : (tx.type === 'entrada' ? 'entrada' : 'saida');
       document.getElementById('manual-date').value = brDateToISO(tx.date);
       document.getElementById('manual-desc').value = tx.desc;
       document.getElementById('manual-amount').value = tx.amount;
       document.getElementById('manual-account').value = tx.accountKey || 'mp_livre';
+      const transferToEl = document.getElementById('manual-transfer-to');
+      if (transferToEl && isTransf && tx.toAccountKey && state.accounts[tx.toAccountKey]) {
+        transferToEl.value = tx.toAccountKey;
+      }
       document.getElementById('manual-installments').value = '1';
       document.getElementById('manual-amount-mode').value = 'total';
       document.getElementById('manual-invoice-rollover').value = 'current';
@@ -5116,13 +5601,106 @@
       populateCategorySelect(currentSelectedCat, targetMonth);
     }
 
+    function swapTransferAccounts() {
+      const fromEl = document.getElementById('manual-account');
+      const toEl = document.getElementById('manual-transfer-to');
+      if (!fromEl || !toEl) return;
+      const tmp = fromEl.value;
+      fromEl.value = toEl.value;
+      toEl.value = tmp;
+      updateTransferPreview();
+    }
+
+    function updateTransferPreview() {
+      const infoEl = document.getElementById('transfer-preview-info');
+      const fromEl = document.getElementById('manual-account');
+      const toEl = document.getElementById('manual-transfer-to');
+      if (!infoEl || !fromEl || !toEl) return;
+
+      const fromKey = fromEl.value;
+      const toKey = toEl.value;
+      const amount = parseFloat(document.getElementById('manual-amount')?.value || '0') || 0;
+
+      if (!fromKey || !toKey || !state.accounts[fromKey] || !state.accounts[toKey]) {
+        infoEl.innerHTML = '<span class="text-slate-400">Selecione as contas de origem e destino.</span>';
+        return;
+      }
+      if (fromKey === toKey) {
+        infoEl.innerHTML = '<span class="text-rose-300 font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Origem e destino devem ser contas diferentes.</span>';
+        return;
+      }
+      if (isCreditCardAccount(fromKey) || isCreditCardAccount(toKey)) {
+        infoEl.innerHTML = '<span class="text-rose-300 font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Use "Pagar Fatura" para transferir para cartões de crédito.</span>';
+        return;
+      }
+
+      const fromAcc = state.accounts[fromKey];
+      const toAcc = state.accounts[toKey];
+      const fromBefore = Number(fromAcc.balance || 0);
+      const toBefore = Number(toAcc.balance || 0);
+      const fromAfter = +(fromBefore - amount).toFixed(2);
+      const toAfter = +(toBefore + amount).toFixed(2);
+      const labelAmt = amount > 0 ? formatBRL(amount) : 'R$ 0,00';
+      infoEl.innerHTML = `
+        <div class="space-y-1">
+          <div class="text-sky-300 font-semibold"><i class="fa-solid fa-circle-info mr-1"></i>Prévia (${labelAmt}):</div>
+          <div><strong class="text-slate-200">${escapeHtml(fromAcc.name)}:</strong> ${formatBRL(fromBefore)} → <strong class="${fromAfter < 0 ? 'text-rose-300' : 'text-amber-300'}">${formatBRL(fromAfter)}</strong></div>
+          <div><strong class="text-slate-200">${escapeHtml(toAcc.name)}:</strong> ${formatBRL(toBefore)} → <strong class="text-emerald-300">${formatBRL(toAfter)}</strong></div>
+        </div>`;
+    }
+
     function onManualTypeOrAccountChange(selectedCatId, customMonthKey) {
       const type = document.getElementById('manual-type').value;
-      const acc = document.getElementById('manual-account').value;
+      const isTransfer = type === 'transferencia';
+      const accEl = document.getElementById('manual-account');
+      const ccGroup = document.getElementById('manual-account-cc-group');
+      const lblAcc = document.getElementById('lbl-manual-account');
+      const descEl = document.getElementById('manual-desc');
+      const btnSave = document.getElementById('btn-save-modal');
+      const transferWrapper = document.getElementById('transfer-destination-wrapper');
+      const catWrapper = document.getElementById('manual-category-wrapper');
+
+      if (ccGroup) ccGroup.disabled = isTransfer;
+      if (isTransfer && accEl && isCreditCardAccount(accEl.value)) {
+        const regularKeys = getRegularAccountKeys();
+        if (regularKeys.length) accEl.value = regularKeys[0];
+      }
+
+      const acc = accEl ? accEl.value : '';
       const editId = document.getElementById('edit-tx-id').value;
-      const isCC = isCreditCardAccount(acc);
+      const isCC = !isTransfer && isCreditCardAccount(acc);
       const wrapper = document.getElementById('credit-installments-wrapper');
       const refundWrapper = document.getElementById('credit-refund-wrapper');
+
+      if (lblAcc) lblAcc.textContent = isTransfer ? 'Conta de Origem (Sai de)' : 'Conta / Cartão Movimentado';
+      if (descEl) {
+        descEl.placeholder = isTransfer
+          ? 'Ex: Pix do Itaú para Mercado Pago (opcional)'
+          : 'Ex: Compra de Mercantil / Fraldas';
+      }
+      if (btnSave) {
+        if (isTransfer) {
+          btnSave.textContent = 'Confirmar Transferência';
+          btnSave.className = 'keep-white-text w-full bg-sky-600 hover:bg-sky-500 text-white font-semibold py-2.5 rounded-xl mt-2';
+        } else {
+          btnSave.textContent = 'Confirmar e Gravar no BD';
+          btnSave.className = 'keep-white-text w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-xl mt-2';
+        }
+      }
+
+      if (transferWrapper) transferWrapper.classList.toggle('hidden', !isTransfer);
+      if (catWrapper) catWrapper.classList.toggle('hidden', isTransfer);
+
+      if (isTransfer) {
+        wrapper.classList.add('hidden');
+        if (refundWrapper) refundWrapper.classList.add('hidden');
+        const toEl = document.getElementById('manual-transfer-to');
+        if (toEl && (!toEl.value || isCreditCardAccount(toEl.value))) {
+          toEl.value = getFirstDifferentRegularAccount(acc);
+        }
+        updateTransferPreview();
+        return;
+      }
 
       if (type === 'saida' && isCC && !editId) {
         wrapper.classList.remove('hidden');
@@ -5177,6 +5755,29 @@
     }
 
     function buildTransactionCardHTML(tx) {
+      const mShort = getMonthMeta(tx.month).short;
+      const formattedValNoSpace = 'R$' + Number(tx.amount || 0).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      if (isInternalTransfer(tx)) {
+        return `
+        <div class="bg-slate-900/90 hover:bg-slate-900 border border-sky-800/40 rounded-xl p-3 flex items-center justify-between gap-3 text-xs transition">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 mb-1 flex-wrap">
+              <span class="text-sm font-bold text-sky-400"><i class="fa-solid fa-right-left text-[10px] mr-1"></i>${formattedValNoSpace}</span>
+              <span class="text-slate-500 font-bold">|</span>
+              <span class="text-sm font-bold text-white truncate">${tx.desc}</span>
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded border bg-sky-950/70 border-sky-700/60 text-sky-300"><i class="fa-solid fa-right-left text-[9px] mr-1"></i>Transferência</span>
+              <span class="text-[10px] bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded">${tx.date} (${mShort})</span>
+            </div>
+            <div class="text-[11px] text-slate-400 truncate">
+              Origem: <strong class="text-slate-200">${tx.account}</strong> <i class="fa-solid fa-arrow-right text-[9px] mx-1 text-sky-400"></i> Destino: <strong class="text-sky-300">${tx.toAccount || tx.toAccountKey || ''}</strong>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="openEditTransactionModal('${tx.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-sky-900 text-slate-300 transition" title="Editar transferência"><i class="fa-regular fa-pen-to-square"></i></button>
+            <button type="button" onclick="deleteTransaction('${tx.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-900 text-slate-300 transition" title="Excluir e reverter saldos"><i class="fa-regular fa-trash-can"></i></button>
+          </div>
+        </div>`;
+      }
       const isPayCC = tx.type === 'pagamento_fatura' || tx.isInvoicePayment;
       const isCCRefund = isCreditCardRefund(tx);
       const sign = isCCRefund ? '<i class="fa-solid fa-rotate-left text-[10px] mr-1"></i>' : (tx.type === 'entrada' ? '+' : (isPayCC ? '<i class="fa-solid fa-right-left text-[10px] mr-1"></i>' : '-'));
@@ -5191,13 +5792,11 @@
           : (isPayCC
             ? 'bg-sky-950/70 border-sky-700/60 text-sky-300'
             : (isCC ? 'bg-violet-950/70 border-violet-700/60 text-violet-300' : 'bg-rose-950/60 border-rose-800/50 text-rose-300')));
-      const mShort = getMonthMeta(tx.month).short;
       const labelType = isCCRefund
         ? '<i class="fa-solid fa-rotate-left text-[9px] mr-1"></i>Estorno Fatura ' + mShort
         : (tx.type === 'entrada'
           ? 'Entrada'
           : (isPayCC ? '<i class="fa-solid fa-arrows-rotate text-[9px] mr-1"></i>Baixa de Fatura' : (isCC ? '<i class="fa-regular fa-credit-card text-[9px] mr-1"></i>Fatura ' + mShort : 'Saída')));
-      const formattedValNoSpace = 'R$' + Number(tx.amount || 0).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
       return `
         <div class="bg-slate-900/90 hover:bg-slate-900 border ${isCC ? 'border-violet-800/40' : 'border-slate-800'} rounded-xl p-3 flex items-center justify-between gap-3 text-xs transition">
           <div class="min-w-0 flex-1">
@@ -5239,10 +5838,11 @@
       const flashBalance = Number(state.accounts.flash?.balance || 0);
       const ownTotal = getCashAccountsTotal();
 
-      const pendingInBank = monthData.incomes.filter(i => !isBenefitAccountKey(i.target)).reduce((a, i) => a + Math.max(0, Number(i.remaining || 0)), 0);
+      const pendingInBank = monthData.incomes.filter(i => !isBenefitAccountKey(i.target) && !isReserveAccount(i.target)).reduce((a, i) => a + Math.max(0, Number(i.remaining || 0)), 0);
       const pendingInVR = monthData.incomes.filter(i => i.target === 'vr').reduce((a, i) => a + Math.max(0, Number(i.remaining || 0)), 0);
       const pendingInFlash = monthData.incomes.filter(i => i.target === 'flash').reduce((a, i) => a + Math.max(0, Number(i.remaining || 0)), 0);
-      const pendingInAll = monthData.incomes.reduce((a, i) => a + Math.max(0, Number(i.remaining || 0)), 0);
+      const pendingInBenefits = monthData.incomes.filter(i => isBenefitAccountKey(i.target)).reduce((a, i) => a + Math.max(0, Number(i.remaining || 0)), 0);
+      const pendingInAll = +(pendingInBank + pendingInBenefits).toFixed(2);
 
       const pendingOutAll = monthData.provisions.reduce((a, p) => a + Math.max(0, Number(p.remaining || 0)), 0);
 
@@ -5253,7 +5853,6 @@
 
       const sysMonth = getSystemDefaultMonth();
       const unpaidCCInMonth = Math.min(totalCreditCardInvoice, monthCreditCardUnpaid);
-      const pendingInBenefits = +(pendingInVR + pendingInFlash).toFixed(2);
       const isCurrentOrLegacyBase = (m === sysMonth || m === '2026-10');
       const projectedCloseBank = isCurrentOrLegacyBase
         ? +(freeBalance + pendingInBank - pendingOutAll - unpaidCCInMonth).toFixed(2)
@@ -5312,19 +5911,46 @@
       document.getElementById('badge-summary-saidas').textContent = `${pendingProvCount} pendentes • Resta ${formatBRL(pendingOutAll)}`;
       document.getElementById('badge-summary-entradas').textContent = `${pendingIncCount} pendentes • Total: ${formatBRL(pendingInAll)}`;
 
-      // 1. Contas Regulares (Bancos e Benefícios — Reservas ocultas/desconsideradas)
+      const homeReservesBadge = document.getElementById('home-reserves-summary-badge');
+      const homeReservesVal = document.getElementById('home-reserves-summary-val');
+      const visibleReserveEntries = Object.entries(state.accounts || {}).filter(([k, acc]) => !isLegacyHiddenReserve(k) && acc?.type === 'reserve');
+      if (homeReservesBadge && homeReservesVal) {
+        if (visibleReserveEntries.length > 0) {
+          homeReservesVal.textContent = formatBRL(getVisibleReserveAccountsTotal());
+          homeReservesBadge.classList.remove('hidden');
+        } else {
+          homeReservesBadge.classList.add('hidden');
+        }
+      }
+
+      // 1. Contas Regulares (Bancos, Benefícios e Reservas criadas pelo usuário — reservas legadas permanecem ocultas)
       let accHtml = '';
       Object.entries(state.accounts).forEach(([key, acc]) => {
-        if (isCreditCardAccount(key) || isReserveAccount(key)) return;
+        if (isCreditCardAccount(key) || isLegacyHiddenReserve(key)) return;
         const isBenefit = isBenefitAccountKey(key);
-        const borderClass = key === 'vr' ? 'border-lime-500/40' : (key === 'flash' ? 'border-pink-500/40' : 'border-slate-800');
+        const isRes = acc?.type === 'reserve';
+        const isRec = acc?.type === 'receivable';
+        const borderClass = key === 'vr'
+          ? 'border-lime-500/40'
+          : (key === 'flash'
+            ? 'border-pink-500/40'
+            : (isRes ? 'border-amber-500/50' : 'border-slate-800'));
+        const labelCls = isBenefit
+          ? 'text-emerald-300 font-semibold'
+          : (isRes ? 'text-amber-300 font-semibold' : 'text-slate-400');
+        const subBadge = isRes
+          ? '<span class="text-[10px] font-semibold text-amber-300/90 mt-1 inline-flex items-center gap-1"><i class="fa-solid fa-piggy-bank text-[9px]"></i>Reserva • Fora do mês</span>'
+          : (isRec
+            ? '<span class="text-[10px] text-slate-400 mt-1">Fora do saldo do mês</span>'
+            : (acc?.type === 'benefit' ? '<span class="text-[10px] text-emerald-400/90 mt-1">Benefício</span>' : ''));
         accHtml += `
           <div onclick="editAccountBalance('${key}')" class="cursor-pointer bg-slate-900 hover:bg-slate-800 border ${borderClass} rounded-xl p-3.5 flex flex-col justify-between transition">
-            <div class="text-xs ${isBenefit ? 'text-emerald-300 font-semibold' : 'text-slate-400'} mb-1 truncate flex items-center justify-between gap-1">
-              <span class="truncate">${acc.name}</span>
+            <div class="text-xs ${labelCls} mb-1 truncate flex items-center justify-between gap-1">
+              <span class="truncate">${escapeHtml(acc.name)}</span>
               <i class="fa-solid fa-pen text-[10px] opacity-60 shrink-0"></i>
             </div>
             <div class="text-base font-bold text-white">${formatBRL(acc.balance)}</div>
+            ${subBadge}
           </div>`;
       });
       document.getElementById('accounts-grid').innerHTML = accHtml;
@@ -5533,16 +6159,20 @@
         });
       document.getElementById('incomes-list').innerHTML = incHtml || '<p class="text-xs text-slate-500 col-span-2 py-4 text-center">Nenhuma previsão de entrada encontrada.</p>';
 
-      // 4. Painel Inicial: Registros Gerais (Todas as Entradas e Saídas apenas)
-      ['all', 'entrada', 'saida'].forEach(tKey => {
+      // 4. Painel Inicial: Registros Gerais (Entradas, Saídas e Transferências)
+      ['all', 'entrada', 'saida', 'transferencia'].forEach(tKey => {
         const b = document.getElementById('home-tab-' + tKey);
         if (!b) return;
         const activeCls = tKey === 'entrada'
           ? 'keep-white-text px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white transition'
           : (tKey === 'saida'
             ? 'keep-white-text px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 text-white transition'
-            : 'keep-white-text px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white transition');
-        const idleCls = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition';
+            : (tKey === 'transferencia'
+              ? 'keep-white-text px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-600 text-white transition inline-flex items-center gap-1.5'
+              : 'keep-white-text px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white transition'));
+        const idleCls = tKey === 'transferencia'
+          ? 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition inline-flex items-center gap-1.5'
+          : 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition';
         b.className = (homeTypeFilter === tKey) ? activeCls : idleCls;
       });
 
@@ -5551,9 +6181,10 @@
         .filter(tx => {
           if (homeTypeFilter === 'entrada' && tx.type !== 'entrada') return false;
           if (homeTypeFilter === 'saida' && tx.type !== 'saida') return false;
+          if (homeTypeFilter === 'transferencia' && !isInternalTransfer(tx)) return false;
           if (homeQuickQuery) {
             const valStr = Number(tx.amount || 0).toFixed(2).replace('.', ',');
-            const haystack = normalizeStr(`${tx.desc} ${tx.category} ${tx.account} ${tx.date} ${valStr}`);
+            const haystack = normalizeStr(`${tx.desc} ${tx.category} ${tx.account} ${tx.toAccount || ''} ${tx.date} ${valStr}`);
             if (!haystack.includes(homeQuickQuery)) return false;
           }
           return true;
@@ -5664,22 +6295,35 @@
     const BENEFIT_ACCOUNT_KEYS = new Set(['vr', 'flash']);
     const CASH_ACCOUNT_KEYS = new Set(['mp_livre', 'itau', 'especie', 'vr', 'flash']);
 
+    function isLegacyHiddenReserve(accKey) {
+      return accKey === 'res_oferta' || accKey === 'res_lifegroup';
+    }
+
     function isReserveAccount(accKey) {
       if (!accKey) return false;
-      if (accKey === 'res_oferta' || accKey === 'res_lifegroup') return true;
+      if (isLegacyHiddenReserve(accKey)) return true;
       return state.accounts?.[accKey]?.type === 'reserve';
     }
 
     function isBankAccountKey(accKey) {
       if (!accKey || isReserveAccount(accKey)) return false;
-      if (BANK_ACCOUNT_KEYS.has(accKey)) return true;
-      return state.accounts?.[accKey]?.type === 'free';
+      const acc = state.accounts?.[accKey];
+      if (acc && acc.type) return acc.type === 'free';
+      return BANK_ACCOUNT_KEYS.has(accKey);
     }
 
     function isBenefitAccountKey(accKey) {
       if (!accKey) return false;
-      if (BENEFIT_ACCOUNT_KEYS.has(accKey)) return true;
-      return state.accounts?.[accKey]?.type === 'benefit';
+      const acc = state.accounts?.[accKey];
+      if (acc && acc.type) return acc.type === 'benefit';
+      return BENEFIT_ACCOUNT_KEYS.has(accKey);
+    }
+
+    function getVisibleReserveAccountsTotal() {
+      return +Object.entries(state.accounts || {})
+        .filter(([k, acc]) => !isLegacyHiddenReserve(k) && acc?.type === 'reserve')
+        .reduce((sum, [, acc]) => sum + Number(acc?.balance || 0), 0)
+        .toFixed(2);
     }
 
     function isCashAccountKey(accKey) {
@@ -5961,6 +6605,7 @@
           outflows: [],
           benefitInflows: [],
           benefitOutflows: [],
+          transfers: [],
           realizedIn: 0,
           realizedOut: 0,
           plannedIn: 0,
@@ -5983,6 +6628,102 @@
       let realizedBenefitNetUpToToday = 0;
       const monthTxs = (state.transactions || []).filter(tx => (tx.month || '2026-10') === activeMonthKey);
       monthTxs.forEach(tx => {
+        if (isInternalTransfer(tx)) {
+          const amt = Number(tx.amount || 0);
+          if (!(amt > 0)) return;
+          const d = Math.min(daysInMonth, Math.max(1, getDayFromBRDate(tx.date)));
+          const fromKey = tx.accountKey;
+          const toKey = tx.toAccountKey;
+          const fromName = state.accounts[fromKey]?.name || tx.account || fromKey || '';
+          const toName = state.accounts[toKey]?.name || tx.toAccount || toKey || '';
+          const fromIsBank = isBankAccountKey(fromKey);
+          const toIsBank = isBankAccountKey(toKey);
+          const fromIsBen = isBenefitAccountKey(fromKey);
+          const toIsBen = isBenefitAccountKey(toKey);
+          const alreadyInBankBalance = (isCurrentMonth && d > todayDay) || (isFutureMonth && useCarryOver);
+
+          // Same-bucket transfers (e.g., Itaú -> Mercado Pago) don't change totals
+          if ((fromIsBank && toIsBank) || (fromIsBen && toIsBen) || (!fromIsBank && !toIsBank && !fromIsBen && !toIsBen)) {
+            dayBuckets[d].transfers.push({
+              kind: 'transfer',
+              txId: tx.id,
+              label: `${fromName} → ${toName}`,
+              desc: tx.desc || 'Transferência Interna',
+              amount: +amt.toFixed(2),
+              alreadyInBankBalance
+            });
+            return;
+          }
+
+          // Cross-bucket transfers adjust affected tracks accurately
+          const transferLabel = tx.desc || `Transferência (${fromName} → ${toName})`;
+          if (fromIsBank) {
+            dayBuckets[d].outflows.push({
+              kind: 'realized',
+              isBenefit: false,
+              txId: tx.id,
+              label: transferLabel,
+              sublabel: `Transferência → ${toName}`,
+              amount: +amt.toFixed(2),
+              alreadyInBankBalance
+            });
+            dayBuckets[d].realizedOut = +(dayBuckets[d].realizedOut + amt).toFixed(2);
+            dayBuckets[d].totalOut = +(dayBuckets[d].totalOut + amt).toFixed(2);
+            if (isCurrentMonth && d <= todayDay) {
+              realizedNetUpToToday = +(realizedNetUpToToday - amt).toFixed(2);
+            }
+          }
+          if (toIsBank) {
+            dayBuckets[d].inflows.push({
+              kind: 'realized',
+              isBenefit: false,
+              txId: tx.id,
+              label: transferLabel,
+              sublabel: `Transferência de ${fromName}`,
+              amount: +amt.toFixed(2),
+              alreadyInBankBalance
+            });
+            dayBuckets[d].realizedIn = +(dayBuckets[d].realizedIn + amt).toFixed(2);
+            dayBuckets[d].totalIn = +(dayBuckets[d].totalIn + amt).toFixed(2);
+            if (isCurrentMonth && d <= todayDay) {
+              realizedNetUpToToday = +(realizedNetUpToToday + amt).toFixed(2);
+            }
+          }
+          if (fromIsBen) {
+            dayBuckets[d].benefitOutflows.push({
+              kind: 'realized',
+              isBenefit: true,
+              txId: tx.id,
+              label: transferLabel,
+              sublabel: `Transferência → ${toName}`,
+              amount: +amt.toFixed(2),
+              alreadyInBankBalance
+            });
+            dayBuckets[d].benefitRealizedOut = +(dayBuckets[d].benefitRealizedOut + amt).toFixed(2);
+            dayBuckets[d].benefitTotalOut = +(dayBuckets[d].benefitTotalOut + amt).toFixed(2);
+            if (isCurrentMonth && d <= todayDay) {
+              realizedBenefitNetUpToToday = +(realizedBenefitNetUpToToday - amt).toFixed(2);
+            }
+          }
+          if (toIsBen) {
+            dayBuckets[d].benefitInflows.push({
+              kind: 'realized',
+              isBenefit: true,
+              txId: tx.id,
+              label: transferLabel,
+              sublabel: `Transferência de ${fromName}`,
+              amount: +amt.toFixed(2),
+              alreadyInBankBalance
+            });
+            dayBuckets[d].benefitRealizedIn = +(dayBuckets[d].benefitRealizedIn + amt).toFixed(2);
+            dayBuckets[d].benefitTotalIn = +(dayBuckets[d].benefitTotalIn + amt).toFixed(2);
+            if (isCurrentMonth && d <= todayDay) {
+              realizedBenefitNetUpToToday = +(realizedBenefitNetUpToToday + amt).toFixed(2);
+            }
+          }
+          return;
+        }
+
         const isBankTx = isBankAccountKey(tx.accountKey);
         const isBenTx = isBenefitAccountKey(tx.accountKey);
         if (!isBankTx && !isBenTx) return;
@@ -6411,7 +7152,7 @@
       if (listEl) {
         const visibleDays = dailyCashflowViewMode === 'all_days'
           ? cf.days
-          : cf.days.filter(d => d.inflows.length > 0 || d.outflows.length > 0 || d.benefitInflows.length > 0 || d.benefitOutflows.length > 0 || d.day === cf.todayDay || d.day === 1 || d.day === cf.daysInMonth);
+          : cf.days.filter(d => d.inflows.length > 0 || d.outflows.length > 0 || d.benefitInflows.length > 0 || d.benefitOutflows.length > 0 || d.transfers.length > 0 || d.day === cf.todayDay || d.day === 1 || d.day === cf.daysInMonth);
 
         if (!visibleDays.length) {
           listEl.innerHTML = '<p class="text-xs text-slate-500 py-4 text-center">Nenhuma movimentação ou previsão registrada neste mês.</p>';
@@ -6484,9 +7225,22 @@
 
           const inflowPills = [...d.inflows, ...d.benefitInflows].map(buildInflowPill).join('');
           const outflowPills = [...d.outflows, ...d.benefitOutflows].map(buildOutflowPill).join('');
+          const transferPills = (d.transfers || []).map(ev => {
+            const clickAttr = ev.txId
+              ? `onclick="openEditTransactionModal('${escapeHtml(ev.txId)}')" title="Clique para editar ou excluir esta transferência"`
+              : '';
+            const cursorCls = ev.txId ? 'cursor-pointer hover:brightness-110' : '';
+            return `
+              <div ${clickAttr} class="${cursorCls} daily-cf-pill-sky inline-flex items-center gap-1.5 text-[11px] px-2 py-1 rounded-lg border bg-sky-950/70 border-sky-700/50 text-sky-300">
+                <i class="fa-solid fa-right-left text-[9px]"></i>
+                <span class="font-bold">${formatBRL(ev.amount)}</span>
+                <span class="truncate max-w-[210px]">${escapeHtml(ev.label)}</span>
+                <span class="text-[9px] px-1 rounded border border-current/25 opacity-85 uppercase font-semibold">Transferência</span>
+              </div>`;
+          }).join('');
 
-          const itemsBlock = (inflowPills || outflowPills)
-            ? `<div class="flex flex-wrap gap-1.5 mt-2 pt-2 border-t border-slate-800/80">${inflowPills}${outflowPills}</div>`
+          const itemsBlock = (inflowPills || outflowPills || transferPills)
+            ? `<div class="flex flex-wrap gap-1.5 mt-2 pt-2 border-t border-slate-800/80">${inflowPills}${outflowPills}${transferPills}</div>`
             : `<div class="text-[11px] text-slate-500 mt-1">Sem movimentações ou previsões neste dia.</div>`;
 
           const todayBankBadge = isToday
@@ -7175,7 +7929,10 @@
         }
       }
 
-      if (!state.accounts[accountKey]) accountKey = 'mp_livre';
+      if (!state.accounts[accountKey]) {
+        const fallbackKeys = getRegularAccountKeys();
+        accountKey = fallbackKeys[0] || 'mp_livre';
+      }
       const isCC = isCreditCardAccount(accountKey);
       touchedAccounts.add(accountKey);
 
@@ -7219,7 +7976,7 @@
           const prov = monthData.provisions.find(p => p.id === targetId);
           if (prov) {
             newTx.category = prov.name;
-            if (accountKey !== 'vr' && accountKey !== 'flash') {
+            if (!isBenefitAccountKey(accountKey) && !isReserveAccount(accountKey)) {
               prov.remaining = +(prov.remaining - amount).toFixed(2);
               newTx.provisionDelta = amount;
               touchedMonths.add(targetMonthKey);
@@ -7231,7 +7988,9 @@
               }
             } else {
               newTx.provisionDelta = 0;
-              provMsg = `Classificado em "${prov.name}" (Pago via benefício ${state.accounts[accountKey].name})`;
+              provMsg = isReserveAccount(accountKey)
+                ? `Classificado em "${prov.name}" (Pago via reserva fora do orçamento: ${state.accounts[accountKey].name})`
+                : `Classificado em "${prov.name}" (Pago via benefício ${state.accounts[accountKey].name})`;
             }
           }
         }
@@ -7329,17 +8088,99 @@
       });
     }
 
-    function openManualModal(type, defaultAccount) {
+    function applyInternalTransfer(amount, fromKey, toKey, desc, existingId, customDate, explicitMonth, options = {}) {
+      const cleanAmount = +Number(amount || 0).toFixed(2);
+      if (!(cleanAmount > 0)) return null;
+      if (!fromKey || !toKey || fromKey === toKey) return null;
+      if (!state.accounts[fromKey] || !state.accounts[toKey]) return null;
+      if (isCreditCardAccount(fromKey) || isCreditCardAccount(toKey)) return null;
+      if (isLegacyHiddenReserve(fromKey) || isLegacyHiddenReserve(toKey)) return null;
+
+      const targetMonthKey = explicitMonth || monthFromBRDate(customDate) || state.currentMonth;
+      const monthCreated = ensureMonthExists(targetMonthKey);
+      const touchedAccounts = new Set([fromKey, toKey]);
+      const touchedMonths = new Set();
+      if (monthCreated) touchedMonths.add(targetMonthKey);
+
+      const fromAcc = state.accounts[fromKey];
+      const toAcc = state.accounts[toKey];
+      fromAcc.balance = +(Number(fromAcc.balance || 0) - cleanAmount).toFixed(2);
+      toAcc.balance = +(Number(toAcc.balance || 0) + cleanAmount).toFixed(2);
+
+      const finalDesc = (desc && String(desc).trim())
+        ? String(desc).trim()
+        : `Transferência: ${fromAcc.name} → ${toAcc.name}`;
+
+      const newTx = {
+        id: existingId || ('tx_' + Date.now()),
+        month: targetMonthKey,
+        date: customDate || new Date().toLocaleDateString('pt-BR'),
+        desc: finalDesc,
+        amount: cleanAmount,
+        type: 'transferencia',
+        isTransfer: true,
+        accountKey: fromKey,
+        account: fromAcc.name,
+        toAccountKey: toKey,
+        toAccount: toAcc.name,
+        targetId: null,
+        category: 'Transferência Interna',
+        provisionDelta: 0,
+        incomeDelta: 0,
+        leandraDelta: 0
+      };
+      if (options.existingCreatedAt) {
+        newTx.createdAt = options.existingCreatedAt;
+      }
+
+      state.transactions.unshift(newTx);
+      const feedbackMsg = `Transferência interna registrada: ${formatBRL(cleanAmount)} de ${fromAcc.name} → ${toAcc.name} (${newTx.date}).`;
+      const txToSave = { ...newTx, _isNew: !existingId };
+
+      if (options.deferCommit) {
+        return { touchedAccounts, touchedMonths, tx: txToSave, feedbackMsg };
+      }
+
+      persistChanges(
+        {
+          accountsUpsert: buildAccountsUpsertMap(touchedAccounts),
+          monthsUpsert: buildMonthsUpsertMap(touchedMonths),
+          transactionsUpsert: [txToSave]
+        },
+        feedbackMsg
+      );
+      return { touchedAccounts, touchedMonths, tx: txToSave, feedbackMsg };
+    }
+
+    function openManualModal(type, defaultAccount, defaultToAccount) {
       populateAccountSelects();
       document.getElementById('edit-tx-id').value = '';
       document.getElementById('manual-type').value = type;
-      document.getElementById('manual-modal-title').innerHTML = isCreditCardAccount(defaultAccount)
-        ? '<i class="fa-regular fa-credit-card text-violet-300 mr-1.5"></i>Nova Compra no Cartão de Crédito'
-        : (type === 'saida' ? 'Nova Saída Manual' : 'Nova Entrada Manual');
+      const isTransfer = type === 'transferencia';
+      document.getElementById('manual-modal-title').innerHTML = isTransfer
+        ? '<i class="fa-solid fa-right-left text-sky-400 mr-1.5"></i>Nova Transferência Interna'
+        : (isCreditCardAccount(defaultAccount)
+          ? '<i class="fa-regular fa-credit-card text-violet-300 mr-1.5"></i>Nova Compra no Cartão de Crédito'
+          : (type === 'saida' ? 'Nova Saída Manual' : 'Nova Entrada Manual'));
       document.getElementById('manual-date').value = new Date().toISOString().slice(0, 10);
       document.getElementById('manual-desc').value = '';
       document.getElementById('manual-amount').value = '';
-      document.getElementById('manual-account').value = defaultAccount || 'mp_livre';
+
+      if (isTransfer) {
+        const regularKeys = getRegularAccountKeys();
+        const fromAcc = (defaultAccount && !isCreditCardAccount(defaultAccount) && !isLegacyHiddenReserve(defaultAccount) && state.accounts[defaultAccount])
+          ? defaultAccount
+          : (state.accounts.itau ? 'itau' : (regularKeys[0] || 'mp_livre'));
+        const toAcc = (defaultToAccount && defaultToAccount !== fromAcc && !isCreditCardAccount(defaultToAccount) && !isLegacyHiddenReserve(defaultToAccount) && state.accounts[defaultToAccount])
+          ? defaultToAccount
+          : getFirstDifferentRegularAccount(fromAcc);
+        document.getElementById('manual-account').value = fromAcc;
+        const toEl = document.getElementById('manual-transfer-to');
+        if (toEl) toEl.value = toAcc;
+      } else {
+        document.getElementById('manual-account').value = defaultAccount || 'mp_livre';
+      }
+
       document.getElementById('manual-installments').value = '1';
       document.getElementById('manual-amount-mode').value = 'total';
       document.getElementById('manual-invoice-rollover').value = 'auto';
@@ -7361,11 +8202,64 @@
       const isoDate = document.getElementById('manual-date').value;
       const chosenDateBR = isoDateToBR(isoDate);
       const accountKey = document.getElementById('manual-account').value;
+      const amount = parseFloat(document.getElementById('manual-amount').value);
+      if (!amount || amount <= 0) return;
+
+      if (type === 'transferencia') {
+        const toAccountKey = document.getElementById('manual-transfer-to')?.value || '';
+        if (!accountKey || !toAccountKey || !state.accounts[accountKey] || !state.accounts[toAccountKey]) {
+          showFeedback('Selecione as contas de origem e destino para a transferência.', 'error');
+          return;
+        }
+        if (accountKey === toAccountKey) {
+          showFeedback('A conta de origem e a conta de destino devem ser diferentes.', 'error');
+          return;
+        }
+        if (isCreditCardAccount(accountKey) || isCreditCardAccount(toAccountKey)) {
+          showFeedback('Para transferir para um cartão de crédito, use a opção "Pagar Fatura".', 'error');
+          return;
+        }
+        const rawDesc = document.getElementById('manual-desc').value.trim();
+
+        if (editId) {
+          const idx = state.transactions.findIndex(t => t.id === editId);
+          let targetMonth = monthFromBRDate(chosenDateBR) || state.currentMonth;
+          const touchedAccounts = new Set();
+          const touchedMonths = new Set();
+          let existingCreatedAt = null;
+          if (idx !== -1) {
+            existingCreatedAt = state.transactions[idx].createdAt || null;
+            revertTransactionEffects(state.transactions[idx], touchedAccounts, touchedMonths);
+            state.transactions.splice(idx, 1);
+          }
+          const applyRes = applyInternalTransfer(amount, accountKey, toAccountKey, rawDesc, editId, chosenDateBR, targetMonth, {
+            deferCommit: true,
+            existingCreatedAt
+          });
+          if (!applyRes) return;
+          applyRes.touchedAccounts.forEach(k => touchedAccounts.add(k));
+          applyRes.touchedMonths.forEach(m => touchedMonths.add(m));
+          closeManualModal();
+          persistChanges(
+            {
+              accountsUpsert: buildAccountsUpsertMap(touchedAccounts),
+              monthsUpsert: buildMonthsUpsertMap(touchedMonths),
+              transactionsUpsert: [applyRes.tx]
+            },
+            applyRes.feedbackMsg
+          );
+          return;
+        }
+
+        const targetMonthKey = monthFromBRDate(chosenDateBR) || state.currentMonth;
+        applyInternalTransfer(amount, accountKey, toAccountKey, rawDesc, null, chosenDateBR, targetMonthKey);
+        closeManualModal();
+        return;
+      }
+
       const isCC = isCreditCardAccount(accountKey);
       const desc = document.getElementById('manual-desc').value.trim() || (isCC ? (type === 'entrada' ? `Estorno ${state.accounts[accountKey]?.name || 'Cartão'}` : `Compra no ${state.accounts[accountKey]?.name || 'Cartão'}`) : (type === 'saida' ? 'Saída manual' : 'Entrada manual'));
-      const amount = parseFloat(document.getElementById('manual-amount').value);
       const catId = document.getElementById('manual-category').value || null;
-      if (!amount || amount <= 0) return;
 
       const refundMode = document.getElementById('manual-refund-month-mode')?.value || 'current';
 
@@ -7659,6 +8553,17 @@
       return null;
     }
 
+    function detectRegularAccountFromText(fragment) {
+      const norm = normalizeStr(fragment || '');
+      if (/(mercado\s*pago|mercado\s*livre|\bmp\b)/.test(norm) && state.accounts.mp_livre) return 'mp_livre';
+      if (/\bitau\b/.test(norm) && state.accounts.itau) return 'itau';
+      if (/(especie|dinheiro|maos|nota|moeda)/.test(norm) && state.accounts.especie) return 'especie';
+      if (/(\bvr\b|cartao vr|\bva\b|vale alimentacao)/.test(norm) && state.accounts.vr) return 'vr';
+      if (/(flash|\bvt\b|vale transporte|vale combustivel)/.test(norm) && state.accounts.flash) return 'flash';
+      if (/leandra/.test(norm) && state.accounts.leandra) return 'leandra';
+      return null;
+    }
+
     function processAIInput() {
       const inputEl = document.getElementById('ai-input');
       const text = inputEl.value.trim();
@@ -7684,6 +8589,22 @@
         submitPayInvoice();
         inputEl.value = '';
         return;
+      }
+
+      // Detecta transferência interna entre contas (ex: "Transferi 200 do Itaú para o Mercado Pago")
+      if (/(transferi|transferir|transferência|transferencia|movi|mandei|passei)/.test(lower) && /\b(para|pro|pra)\b/.test(lower)) {
+        const parts = lower.split(/\b(?:para|pro|pra)\b/);
+        if (parts.length >= 2) {
+          const fromKey = detectRegularAccountFromText(parts[0]);
+          const toKey = detectRegularAccountFromText(parts.slice(1).join(' '));
+          if (fromKey && toKey && fromKey !== toKey) {
+            const todayBR = new Date().toLocaleDateString('pt-BR');
+            const targetMonthKey = monthFromBRDate(todayBR) || state.currentMonth;
+            applyInternalTransfer(amount, fromKey, toKey, '', null, todayBR, targetMonthKey);
+            inputEl.value = '';
+            return;
+          }
+        }
       }
 
       const isIncome = /(recebi|entrou|caiu|ganhei|transferiu|repassou|creditou|me pagou|devolveu)/.test(lower);
@@ -7810,6 +8731,8 @@
       onManualTypeOrAccountChange,
       onManualDateChange,
       updateInstallmentPreview,
+      swapTransferAccounts,
+      updateTransferPreview,
       populateCategorySelect,
       openPlanItemModal,
       closePlanItemModal,
@@ -7827,6 +8750,13 @@
       toggleAllReplicateItems,
       updateReplicateSelectedCount,
       executeReplicateProvisions,
+      openNewAccountModal,
+      onBalanceModalAccountTypeChange,
+      onBalanceModalDeleteClick,
+      openDeleteAccountModal,
+      closeDeleteAccountModal,
+      updateDeleteAccountPreview,
+      confirmDeleteAccountModal,
       openNewCardModal,
       editAccountBalance,
       closeBalanceModal,
