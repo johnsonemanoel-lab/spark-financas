@@ -588,12 +588,14 @@
         <!-- Seletor de Mês Integrado e Limpo -->
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-xs font-semibold text-slate-400 flex items-center gap-1">
+            <span class="text-xs font-semibold text-slate-400 flex items-center gap-1" title="Clique para ver um mês ou segure Ctrl ao clicar para selecionar vários meses">
               <i class="fa-solid fa-calendar-days text-emerald-400"></i> Mês:
+              <span class="hidden md:inline text-[10px] font-normal text-slate-500">(Ctrl+clique)</span>
             </span>
             <select
               id="past-months-select"
-              onchange="if(this.value) changeMonth(this.value)"
+              onchange="if(this.value) changeMonth(this.value, event)"
+              title="Selecione um mês (segure Ctrl para combinar com outros)"
               class="bg-slate-900 border border-slate-700 text-amber-300 text-xs font-semibold rounded-xl px-2.5 py-1 focus:outline-none focus:border-amber-500 cursor-pointer"
             >
               <option value="">Meses Anteriores...</option>
@@ -601,11 +603,19 @@
             <div id="active-months-buttons" class="flex items-center gap-1.5 flex-wrap"></div>
             <select
               id="future-months-select"
-              onchange="if(this.value) changeMonth(this.value)"
+              onchange="if(this.value) changeMonth(this.value, event)"
+              title="Selecione um mês (segure Ctrl para combinar com outros)"
               class="hidden bg-slate-900 border border-slate-700 text-sky-300 text-xs font-semibold rounded-xl px-2.5 py-1 focus:outline-none focus:border-sky-500 cursor-pointer"
             >
               <option value="">Mais Meses...</option>
             </select>
+            <span id="multi-month-active-badge" class="hidden inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-xl bg-sky-950/70 text-sky-300 border border-sky-700/60">
+              <i class="fa-solid fa-check-double text-[10px]"></i>
+              <span id="multi-month-active-text"></span>
+              <button type="button" onclick="clearMultiMonthSelection()" title="Voltar para um único mês" class="hover:text-rose-300 transition ml-0.5">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </span>
           </div>
 
           <button
@@ -1419,19 +1429,43 @@
         <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <!-- Ranking Detalhado de Categorias (Clique para filtrar) -->
           <div class="glass rounded-2xl p-5 space-y-3">
-            <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-wrap items-start justify-between gap-2">
               <div class="min-w-0">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
                   <i class="fa-solid fa-ranking-star"></i> Ranking de Gastos & Orçado vs. Realizado
                 </h3>
-                <p class="text-[11px] text-slate-400">Clique em uma categoria para ver os gastos listados abaixo e filtrar os indicadores</p>
+                <p id="analytics-ranking-subtitle" class="text-[11px] text-slate-400">Clique em uma categoria para ver os gastos listados abaixo e filtrar os indicadores</p>
               </div>
-              <button type="button" data-collapse-btn="ind-ranking" onclick="toggleCollapsibleSection('ind-ranking')" aria-expanded="true" title="Recolher seção" class="collapse-toggle-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-[11px] font-semibold transition shrink-0">
-                <span class="hidden sm:inline" data-collapse-label>Recolher</span>
-                <i class="fa-solid fa-chevron-up text-[10px] transition-transform duration-200" data-collapse-icon></i>
-              </button>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <div id="ranking-group-toggle-wrap" class="hidden flex items-center gap-1 bg-slate-900/90 border border-slate-800 rounded-xl p-1">
+                  <button type="button" id="ranking-group-sum" onclick="setRankingGroupingMode('sum')" class="keep-white-text px-2 py-1 rounded-lg text-[10px] font-bold bg-amber-600 text-white transition whitespace-nowrap">
+                    Somar Iguais
+                  </button>
+                  <button type="button" id="ranking-group-month" onclick="setRankingGroupingMode('by_month')" class="px-2 py-1 rounded-lg text-[10px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap">
+                    Separar por Mês
+                  </button>
+                </div>
+                <button type="button" data-collapse-btn="ind-ranking" onclick="toggleCollapsibleSection('ind-ranking')" aria-expanded="true" title="Recolher seção" class="collapse-toggle-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-[11px] font-semibold transition shrink-0">
+                  <span class="hidden sm:inline" data-collapse-label>Recolher</span>
+                  <i class="fa-solid fa-chevron-up text-[10px] transition-transform duration-200" data-collapse-icon></i>
+                </button>
+              </div>
             </div>
-            <div data-collapse-body="ind-ranking">
+            <div data-collapse-body="ind-ranking" class="space-y-3">
+              <div id="analytics-ranking-summary-bar" class="grid grid-cols-3 gap-2">
+                <div class="bg-slate-900/80 border border-slate-800 rounded-xl px-2.5 py-2">
+                  <div class="text-[9px] text-slate-400 uppercase tracking-wider">Total Orçado</div>
+                  <div id="ranking-sum-budgeted" class="text-xs sm:text-sm font-bold text-amber-400">R$ 0,00</div>
+                </div>
+                <div class="bg-slate-900/80 border border-slate-800 rounded-xl px-2.5 py-2">
+                  <div class="text-[9px] text-slate-400 uppercase tracking-wider">Total Realizado</div>
+                  <div id="ranking-sum-spent" class="text-xs sm:text-sm font-bold text-white">R$ 0,00</div>
+                </div>
+                <div class="bg-slate-900/80 border border-slate-800 rounded-xl px-2.5 py-2">
+                  <div class="text-[9px] text-slate-400 uppercase tracking-wider">Saldo Orçamento</div>
+                  <div id="ranking-sum-diff" class="text-xs sm:text-sm font-bold text-emerald-400">R$ 0,00</div>
+                </div>
+              </div>
               <div id="analytics-category-ranking" class="space-y-2.5 max-h-96 overflow-y-auto pr-1"></div>
             </div>
           </div>
@@ -2490,13 +2524,28 @@
 
     let currentView = 'inicio';
     let showAllMonthsTx = false;
+    let selectedMonths = [];
+    let isCtrlKeyHeld = false;
+    let rankingGroupingMode = 'sum'; // 'sum' | 'by_month'
     let pendingConfirmAction = null;
+
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Control' || e.key === 'Meta' || e.ctrlKey || e.metaKey) isCtrlKeyHeld = true;
+      });
+      window.addEventListener('keyup', (e) => {
+        if (e.key === 'Control' || e.key === 'Meta') isCtrlKeyHeld = false;
+      });
+      window.addEventListener('blur', () => {
+        isCtrlKeyHeld = false;
+      });
+    }
 
     // Estados locais das novas páginas organizadas
     let homeTypeFilter = 'all'; // 'all' | 'entrada' | 'saida'
     let provisionsSubTab = 'saidas'; // 'saidas' | 'entradas' | 'ambos'
     let provisionsStatusFilter = 'all'; // 'all' | 'pending' | 'done' | 'over'
-    let analyticsFilter = { group: '', category: '' };
+    let analyticsFilter = { group: '', category: '', categoryMonth: '' };
 
     // Estado de Filtros Múltipla Seleção na página Movimentações
     const SORT_FIELD_CONFIG = {
@@ -3369,8 +3418,57 @@
       return result;
     }
 
+    function getSelectedMonthKeys() {
+      const allKeys = Object.keys(state.months || {}).sort();
+      if (showAllMonthsTx) return allKeys;
+      const valid = Array.from(new Set(
+        (Array.isArray(selectedMonths) ? selectedMonths : []).filter(k => state.months && state.months[k])
+      )).sort();
+      if (valid.length > 0) return valid;
+      const fallback = state.currentMonth || getSystemDefaultMonth();
+      return (state.months && state.months[fallback]) ? [fallback] : (allKeys.length ? [allKeys[allKeys.length - 1]] : []);
+    }
+
+    function isMultiMonthActive() {
+      return !showAllMonthsTx && getSelectedMonthKeys().length > 1;
+    }
+
+    function getSelectedScopeLabel() {
+      if (showAllMonthsTx) return 'Todos os Meses';
+      const keys = getSelectedMonthKeys();
+      if (keys.length <= 1) {
+        const k = keys[0] || state.currentMonth || getSystemDefaultMonth();
+        return state.months?.[k]?.label || getMonthMeta(k).label;
+      }
+      if (keys.length <= 3) {
+        return keys.map(k => getMonthMeta(k).short).join(' + ');
+      }
+      return `${keys.length} meses (${getMonthMeta(keys[0]).short}…${getMonthMeta(keys[keys.length - 1]).short})`;
+    }
+
+    function clearMultiMonthSelection() {
+      showAllMonthsTx = false;
+      const cur = state.currentMonth || getSystemDefaultMonth();
+      selectedMonths = state.months?.[cur] ? [cur] : getSelectedMonthKeys().slice(-1);
+      analyticsFilter.categoryMonth = '';
+      renderAll();
+    }
+
+    function setRankingGroupingMode(mode) {
+      rankingGroupingMode = (mode === 'by_month') ? 'by_month' : 'sum';
+      analyticsFilter.categoryMonth = '';
+      renderAll();
+    }
+
     function toggleAllMonthsFilter() {
       showAllMonthsTx = !showAllMonthsTx;
+      analyticsFilter.categoryMonth = '';
+      if (showAllMonthsTx) {
+        rankingGroupingMode = 'sum';
+      } else {
+        const cur = state.currentMonth || getSystemDefaultMonth();
+        selectedMonths = state.months?.[cur] ? [cur] : getSelectedMonthKeys().slice(-1);
+      }
       renderAll();
     }
 
@@ -3944,9 +4042,38 @@
       });
     }
 
-    function changeMonth(m) {
+    function changeMonth(m, ev) {
       if (!m || !state.months[m]) return;
+      const useMulti = Boolean((ev && (ev.ctrlKey || ev.metaKey)) || isCtrlKeyHeld);
+      analyticsFilter.categoryMonth = '';
+
+      if (useMulti) {
+        const currentList = getSelectedMonthKeys();
+        const set = new Set(showAllMonthsTx ? [] : currentList);
+        if (set.has(m)) {
+          if (set.size > 1) {
+            set.delete(m);
+            const nextKeys = Array.from(set).sort();
+            selectedMonths = nextKeys;
+            if (state.currentMonth === m) {
+              state.currentMonth = nextKeys[nextKeys.length - 1];
+            }
+          }
+        } else {
+          set.add(m);
+          selectedMonths = Array.from(set).sort();
+          state.currentMonth = m;
+        }
+        showAllMonthsTx = false;
+        if (selectedMonths.length > 1) {
+          rankingGroupingMode = 'by_month';
+        }
+        renderAll();
+        return;
+      }
+
       state.currentMonth = m;
+      selectedMonths = [m];
       showAllMonthsTx = false;
       renderAll();
     }
@@ -3954,6 +4081,9 @@
     function renderMonthNavigation() {
       const sysMonth = getSystemDefaultMonth();
       const activeMonth = state.currentMonth || sysMonth;
+      const selectedKeys = getSelectedMonthKeys();
+      const selectedSet = new Set(selectedKeys);
+      const isMulti = !showAllMonthsTx && selectedKeys.length > 1;
       const allKeys = Object.keys(state.months).sort();
 
       const pastKeys = allKeys.filter(k => k < sysMonth);
@@ -3964,12 +4094,13 @@
         pastSelect.classList.remove('hidden');
         let opts = `<option value="">Meses Anteriores (${pastKeys.length})</option>`;
         pastKeys.forEach(k => {
-          const sel = (!showAllMonthsTx && activeMonth === k) ? 'selected' : '';
+          const isInSel = !showAllMonthsTx && selectedSet.has(k);
+          const sel = (!isMulti && isInSel) ? 'selected' : '';
           const meta = getMonthMeta(k);
-          opts += `<option value="${k}" ${sel}>${meta.label}</option>`;
+          opts += `<option value="${k}" ${sel}>${isInSel && isMulti ? '[x] ' : ''}${meta.label}</option>`;
         });
         pastSelect.innerHTML = opts;
-        pastSelect.className = (!showAllMonthsTx && pastKeys.includes(activeMonth))
+        pastSelect.className = (!showAllMonthsTx && pastKeys.some(k => selectedSet.has(k)))
           ? 'keep-white-text bg-amber-600 text-white border border-amber-500 text-xs font-bold rounded-xl px-2.5 py-1 cursor-pointer shadow'
           : 'bg-slate-900 border border-slate-700 text-amber-300 text-xs font-semibold rounded-xl px-2.5 py-1 cursor-pointer';
       } else {
@@ -3989,12 +4120,14 @@
       buttonKeys.forEach(k => {
         const meta = getMonthMeta(k);
         const isCurrentSys = (k === sysMonth);
-        const isSelected = (!showAllMonthsTx && activeMonth === k);
+        const isSelected = (!showAllMonthsTx && selectedSet.has(k));
         const cls = isSelected
-          ? 'keep-white-text px-2.5 py-1 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow transition'
+          ? (isMulti
+            ? 'keep-white-text px-2.5 py-1 rounded-xl text-xs font-bold bg-sky-600 text-white shadow ring-1 ring-sky-400/70 transition'
+            : 'keep-white-text px-2.5 py-1 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow transition')
           : 'px-2.5 py-1 rounded-xl text-xs font-semibold bg-slate-800 text-slate-400 hover:text-white border border-slate-700 transition';
         btnsHtml += `
-          <button type="button" onclick="changeMonth('${k}')" class="${cls}">
+          <button type="button" onclick="changeMonth('${k}', event)" title="Clique para selecionar • Segure Ctrl para selecionar vários meses" class="${cls}">
             ${meta.short} ${isCurrentSys ? '<span class="text-[10px] opacity-90">(Atual)</span>' : ''}
           </button>`;
       });
@@ -4005,16 +4138,29 @@
           futureSelect.classList.remove('hidden');
           let fOpts = `<option value="">Mais Meses (${overflowKeys.length})</option>`;
           overflowKeys.forEach(k => {
-            const sel = (!showAllMonthsTx && activeMonth === k) ? 'selected' : '';
+            const isInSel = !showAllMonthsTx && selectedSet.has(k);
+            const sel = (!isMulti && isInSel) ? 'selected' : '';
             const meta = getMonthMeta(k);
-            fOpts += `<option value="${k}" ${sel}>${meta.label}</option>`;
+            fOpts += `<option value="${k}" ${sel}>${isInSel && isMulti ? '[x] ' : ''}${meta.label}</option>`;
           });
           futureSelect.innerHTML = fOpts;
-          futureSelect.className = (!showAllMonthsTx && overflowKeys.includes(activeMonth))
+          futureSelect.className = (!showAllMonthsTx && overflowKeys.some(k => selectedSet.has(k)))
             ? 'keep-white-text bg-emerald-600 text-white border border-emerald-500 text-xs font-bold rounded-xl px-2.5 py-1 cursor-pointer shadow'
             : 'bg-slate-900 border border-slate-700 text-sky-300 text-xs font-semibold rounded-xl px-2.5 py-1 cursor-pointer';
         } else {
           futureSelect.classList.add('hidden');
+        }
+      }
+
+      const multiBadge = document.getElementById('multi-month-active-badge');
+      const multiText = document.getElementById('multi-month-active-text');
+      if (multiBadge && multiText) {
+        if (isMulti) {
+          multiText.textContent = `${selectedKeys.length} meses`;
+          multiBadge.title = getSelectedScopeLabel();
+          multiBadge.classList.remove('hidden');
+        } else {
+          multiBadge.classList.add('hidden');
         }
       }
 
@@ -4036,9 +4182,14 @@
           const isCurSys = (k === sysMonth);
           bOpts += `<option value="${k}">${meta.short}${isCurSys ? ' (Atual)' : ''}</option>`;
         });
+        if (isMulti) {
+          bOpts += `<option value="__MULTI__">${selectedKeys.length} meses (${getMonthMeta(selectedKeys[0]).short}…)</option>`;
+        }
         bOpts += `<option value="__ALL__">Todos os Meses</option>`;
         bottomSelect.innerHTML = bOpts;
-        bottomSelect.value = showAllMonthsTx ? '__ALL__' : (allKeys.includes(activeMonth) ? activeMonth : (allKeys[allKeys.length - 1] || activeMonth));
+        bottomSelect.value = showAllMonthsTx
+          ? '__ALL__'
+          : (isMulti ? '__MULTI__' : (allKeys.includes(activeMonth) ? activeMonth : (allKeys[allKeys.length - 1] || activeMonth)));
       }
 
       const curIdx = allKeys.indexOf(activeMonth);
@@ -4059,8 +4210,11 @@
     }
 
     function onBottomMonthSelectChange(val) {
+      if (val === '__MULTI__') return;
       if (val === '__ALL__') {
         showAllMonthsTx = true;
+        analyticsFilter.categoryMonth = '';
+        rankingGroupingMode = 'sum';
         renderAll();
         return;
       }
@@ -5827,9 +5981,12 @@
       renderMonthNavigation();
       populateFilterDropdowns();
 
+      const selectedMonthKeys = getSelectedMonthKeys();
+      const selectedMonthSet = new Set(selectedMonthKeys);
+
       document.querySelectorAll('.current-month-label').forEach(el => el.textContent = monthData.label);
       document.querySelectorAll('.tx-filter-scope-label').forEach(el => {
-        el.textContent = showAllMonthsTx ? 'Todos os Meses' : monthData.label;
+        el.textContent = getSelectedScopeLabel();
       });
 
       const freeBalance = getBankAccountsTotal();
@@ -5874,7 +6031,7 @@
       const pendingIncCount = monthData.incomes.filter(i => i.remaining > 0.009).length;
       const monthScopedTxs = showAllMonthsTx
         ? state.transactions
-        : state.transactions.filter(tx => (tx.month || '2026-10') === m);
+        : state.transactions.filter(tx => selectedMonthSet.has(tx.month || '2026-10'));
 
       const navBadgeInicio = document.getElementById('nav-badge-inicio');
       const navBadgeMov = document.getElementById('nav-badge-movimentacoes');
@@ -6270,8 +6427,14 @@
         if (g === '__BENEFITS_ONLY__' && !isBenefitAccountKey(tx.accountKey)) return false;
         return true;
       });
+      const normCatFilter = normalizeStr(analyticsFilter.category || '');
+      const catMonthFilter = analyticsFilter.categoryMonth || '';
       const analyticsScopedTxs = analyticsFilter.category
-        ? analyticsGroupScopedTxs.filter(tx => tx.category === analyticsFilter.category)
+        ? analyticsGroupScopedTxs.filter(tx => {
+            if (normalizeStr(tx.category || 'Avulso') !== normCatFilter) return false;
+            if (catMonthFilter && (tx.month || '2026-10') !== catMonthFilter) return false;
+            return true;
+          })
         : analyticsGroupScopedTxs;
       const analyticsSaidas = analyticsScopedTxs.filter(tx => tx.type === 'saida' && !tx.isInvoicePayment);
       const analyticsEntradas = analyticsScopedTxs.filter(tx => tx.type === 'entrada');
@@ -7336,9 +7499,12 @@
       renderAll();
     }
 
-    function filterByCategoryFromAnalytics(catName) {
-      const nextCat = (analyticsFilter.category === catName) ? '' : catName;
+    function filterByCategoryFromAnalytics(catName, monthKey = '') {
+      const mKey = monthKey || '';
+      const isSame = (normalizeStr(analyticsFilter.category || '') === normalizeStr(catName || '')) && ((analyticsFilter.categoryMonth || '') === mKey);
+      const nextCat = isSame ? '' : (catName || '');
       analyticsFilter.category = nextCat;
+      analyticsFilter.categoryMonth = nextCat ? mKey : '';
       if (nextCat) {
         collapsedSections['ind-category-expenses'] = false;
         saveCollapsedSections();
@@ -7357,11 +7523,144 @@
 
     function clearAnalyticsCategoryFilter() {
       analyticsFilter.category = '';
+      analyticsFilter.categoryMonth = '';
       renderAll();
+    }
+
+    function buildBudgetVsRealizedRanking(selectedMonthKeys, groupScopedAllTxs, options = {}) {
+      const keys = Array.isArray(selectedMonthKeys) && selectedMonthKeys.length
+        ? selectedMonthKeys
+        : getSelectedMonthKeys();
+      const groupingMode = (keys.length > 1 && options.groupingMode === 'by_month') ? 'by_month' : 'sum';
+      const includeProvisionExecuted = options.includeProvisionExecuted !== false;
+
+      const rankSaidas = (groupScopedAllTxs || []).filter(t => t.type === 'saida' && !t.isInvoicePayment);
+      const rankCCRefunds = (groupScopedAllTxs || []).filter(isCreditCardRefund);
+
+      // Step 1: Calculate per-month spent & budgeted per normalized category name
+      const monthCatMap = new Map();
+      const ensureEntry = (ym, rawName) => {
+        const cleanName = String(rawName || 'Avulso').trim() || 'Avulso';
+        const normKey = normalizeStr(cleanName);
+        const mapKey = `${ym}::${normKey}`;
+        if (!monthCatMap.has(mapKey)) {
+          monthCatMap.set(mapKey, {
+            ym,
+            normKey,
+            name: cleanName,
+            txSpent: 0,
+            provExec: 0,
+            budgetedVal: 0
+          });
+        }
+        return monthCatMap.get(mapKey);
+      };
+
+      const keySet = new Set(keys);
+      rankSaidas.forEach(t => {
+        const ym = t.month || '2026-10';
+        if (!keySet.has(ym)) return;
+        const entry = ensureEntry(ym, t.category || 'Avulso');
+        entry.txSpent = +(entry.txSpent + Number(t.amount || 0)).toFixed(2);
+      });
+      rankCCRefunds.forEach(t => {
+        const ym = t.month || '2026-10';
+        if (!keySet.has(ym)) return;
+        const rawCat = String(t.category || '').trim();
+        if (!rawCat) return;
+        const mapKey = `${ym}::${normalizeStr(rawCat)}`;
+        const entry = monthCatMap.get(mapKey);
+        if (entry) {
+          entry.txSpent = Math.max(0, +(entry.txSpent - Number(t.amount || 0)).toFixed(2));
+        }
+      });
+
+      keys.forEach(ym => {
+        const mObj = state.months?.[ym];
+        if (!mObj || !Array.isArray(mObj.provisions)) return;
+        mObj.provisions.forEach(p => {
+          const entry = ensureEntry(ym, p.name);
+          const bud = Math.max(0, Number(p.budgeted || 0));
+          const exec = Math.max(0, +(Number(p.budgeted || 0) - Number(p.remaining || 0)).toFixed(2));
+          entry.budgetedVal = +(entry.budgetedVal + bud).toFixed(2);
+          entry.provExec = +(entry.provExec + exec).toFixed(2);
+        });
+      });
+
+      const perMonthItems = [];
+      monthCatMap.forEach(entry => {
+        const spentVal = includeProvisionExecuted
+          ? Math.max(entry.txSpent, entry.provExec)
+          : entry.txSpent;
+        if (spentVal > 0.009 || (includeProvisionExecuted && entry.budgetedVal > 0.009)) {
+          perMonthItems.push({
+            normKey: entry.normKey,
+            name: entry.name,
+            monthKey: entry.ym,
+            monthShort: getMonthMeta(entry.ym).short,
+            months: [entry.ym],
+            monthsCount: 1,
+            spentVal: +spentVal.toFixed(2),
+            budgetedVal: includeProvisionExecuted ? +entry.budgetedVal.toFixed(2) : 0,
+            breakdown: [{ ym: entry.ym, short: getMonthMeta(entry.ym).short, spent: +spentVal.toFixed(2), budgeted: +entry.budgetedVal.toFixed(2) }]
+          });
+        }
+      });
+
+      // Step 2: Either keep separated per month or sum same-name categories across months
+      let items;
+      if (groupingMode === 'by_month') {
+        items = perMonthItems;
+      } else {
+        const sumMap = new Map();
+        perMonthItems.forEach(it => {
+          if (!sumMap.has(it.normKey)) {
+            sumMap.set(it.normKey, {
+              normKey: it.normKey,
+              name: it.name,
+              monthKey: '',
+              monthShort: '',
+              months: [],
+              monthsCount: 0,
+              spentVal: 0,
+              budgetedVal: 0,
+              breakdown: []
+            });
+          }
+          const agg = sumMap.get(it.normKey);
+          agg.spentVal = +(agg.spentVal + it.spentVal).toFixed(2);
+          agg.budgetedVal = +(agg.budgetedVal + it.budgetedVal).toFixed(2);
+          if (!agg.months.includes(it.monthKey)) {
+            agg.months.push(it.monthKey);
+          }
+          agg.monthsCount = agg.months.length;
+          agg.breakdown.push(...it.breakdown);
+        });
+        items = Array.from(sumMap.values());
+      }
+
+      items.sort((a, b) => {
+        if (b.spentVal !== a.spentVal) return b.spentVal - a.spentVal;
+        if (b.budgetedVal !== a.budgetedVal) return b.budgetedVal - a.budgetedVal;
+        if (a.monthKey && b.monthKey && a.monthKey !== b.monthKey) return b.monthKey.localeCompare(a.monthKey);
+        return a.name.localeCompare(b.name, 'pt-BR');
+      });
+
+      const totalSpent = +items.reduce((a, it) => a + it.spentVal, 0).toFixed(2);
+      const totalBudgeted = +items.reduce((a, it) => a + it.budgetedVal, 0).toFixed(2);
+
+      return {
+        groupingMode,
+        items,
+        totalSpent,
+        totalBudgeted,
+        diff: +(totalBudgeted - totalSpent).toFixed(2)
+      };
     }
 
     function renderAnalyticsIndicators(activeMonthKey, monthData, filteredAllTxs, saidasTxs, entradasTxs, freeBalance, projectedCloseCash, ownTotal, groupScopedAllTxs = filteredAllTxs, projectedSummary = {}) {
       updateIndicadoresPageUI();
+      const selectedMonthKeys = getSelectedMonthKeys();
       const projBank = projectedSummary.projectedCloseBank !== undefined ? projectedSummary.projectedCloseBank : projectedCloseCash;
       const projBenefits = projectedSummary.projectedCloseBenefits !== undefined ? projectedSummary.projectedCloseBenefits : getBenefitAccountsTotal();
       const projTotal = projectedSummary.projectedCloseCash !== undefined ? projectedSummary.projectedCloseCash : +(projBank + projBenefits).toFixed(2);
@@ -7369,6 +7668,8 @@
       renderDailyCashflowSection(activeMonthKey, monthData, freeBalance, benBalanceNow);
       const accFilter = analyticsFilter.group || '';
       const catFilter = analyticsFilter.category || '';
+      const normCatFilter = normalizeStr(catFilter);
+      const catMonthFilter = analyticsFilter.categoryMonth || '';
       const dateFilter = '';
       const searchVal = '';
 
@@ -7398,31 +7699,37 @@
         '__BENEFITS_ONLY__': 'Benefícios (VR/Flash)'
       };
       const filterParts = [];
-      filterParts.push(showAllMonthsTx ? 'Todos os Meses' : monthData.label);
+      filterParts.push(getSelectedScopeLabel());
       if (accFilter) filterParts.push(groupLabels[accFilter] || accFilter);
-      if (catFilter) filterParts.push(`Cat: ${catFilter}`);
+      if (catFilter) {
+        const mSuffix = catMonthFilter ? ` (${getMonthMeta(catMonthFilter).short})` : '';
+        filterParts.push(`Cat: ${catFilter}${mSuffix}`);
+      }
       const filterSummaryEl = document.getElementById('ind-active-filter-summary');
       if (filterSummaryEl) {
         filterSummaryEl.textContent = 'Filtro Ativo: ' + filterParts.join(' • ');
       }
 
-      // 1. Cálculos base de Orçamento e Renda do Mês Ativo (ou todos os meses)
-      const monthsToAnalyze = showAllMonthsTx ? Object.values(state.months) : [monthData];
+      // 1. Cálculos base de Orçamento e Renda dos Meses Selecionados
+      const monthsToAnalyze = selectedMonthKeys
+        .map(k => (state.months?.[k] ? { ym: k, mObj: state.months[k] } : null))
+        .filter(Boolean);
       let totalBudgetedIncomesCash = 0;
       let totalBudgetedIncomesBank = 0;
       let totalBudgetedProvisions = 0;
       let totalRemainingProvisions = 0;
       let totalOverbudgetMonth = 0;
 
-      monthsToAnalyze.forEach(mObj => {
+      monthsToAnalyze.forEach(({ ym, mObj }) => {
         if (!mObj) return;
         mObj.incomes.forEach(inc => {
           const b = Number(inc.budgeted || 0);
           totalBudgetedIncomesCash += b;
           if (!isBenefitAccountKey(inc.target)) totalBudgetedIncomesBank += b;
         });
+        if (catMonthFilter && ym !== catMonthFilter) return;
         mObj.provisions.forEach(prov => {
-          if (catFilter && prov.name !== catFilter) return;
+          if (normCatFilter && normalizeStr(prov.name) !== normCatFilter) return;
           totalBudgetedProvisions += Number(prov.budgeted || 0);
           totalRemainingProvisions += Math.max(0, Number(prov.remaining || 0));
           if (prov.remaining < 0) totalOverbudgetMonth += Math.abs(prov.remaining);
@@ -7554,81 +7861,106 @@
       }
 
       // ==========================================
-      // AGRUPAMENTO POR CATEGORIA (usando groupScopedAllTxs para manter todas as categorias visíveis no ranking)
+      // AGRUPAMENTO GERAL ORÇADO VS. REALIZADO (Por Mês ou Somado entre Meses)
       // ==========================================
-      const rankSaidas = groupScopedAllTxs.filter(t => t.type === 'saida' && !t.isInvoicePayment);
-      const rankCCRefunds = groupScopedAllTxs.filter(isCreditCardRefund);
-      const catTotals = {};
-      rankSaidas.forEach(t => {
-        const cat = t.category || 'Avulso';
-        catTotals[cat] = (catTotals[cat] || 0) + Number(t.amount || 0);
-      });
-      rankCCRefunds.forEach(t => {
-        const cat = t.category || '';
-        if (cat && catTotals[cat] !== undefined) {
-          catTotals[cat] = Math.max(0, +(catTotals[cat] - Number(t.amount || 0)).toFixed(2));
-        }
+      const includeProvExec = !accFilter && !dateFilter && !searchVal;
+      const rankResult = buildBudgetVsRealizedRanking(selectedMonthKeys, groupScopedAllTxs, {
+        groupingMode: rankingGroupingMode,
+        includeProvisionExecuted: includeProvExec
       });
 
-      // Inclui também o executado das provisões do mês quando não há filtro restritivo de data/busca/conta
-      if (!accFilter && !dateFilter && !searchVal && !showAllMonthsTx) {
-        monthData.provisions.forEach(p => {
-          const execVal = Math.max(0, +(p.budgeted - p.remaining).toFixed(2));
-          if (execVal > (catTotals[p.name] || 0)) {
-            catTotals[p.name] = execVal;
-          }
-        });
+      const isMultiRank = selectedMonthKeys.length > 1;
+      const groupToggleWrap = document.getElementById('ranking-group-toggle-wrap');
+      const btnRankSum = document.getElementById('ranking-group-sum');
+      const btnRankMonth = document.getElementById('ranking-group-month');
+      const rankSubtitle = document.getElementById('analytics-ranking-subtitle');
+      if (groupToggleWrap) groupToggleWrap.classList.toggle('hidden', !isMultiRank);
+      const activeRankBtnCls = 'keep-white-text px-2 py-1 rounded-lg text-[10px] font-bold bg-amber-600 text-white transition whitespace-nowrap';
+      const idleRankBtnCls = 'px-2 py-1 rounded-lg text-[10px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap';
+      if (btnRankSum) btnRankSum.className = rankResult.groupingMode === 'sum' ? activeRankBtnCls : idleRankBtnCls;
+      if (btnRankMonth) btnRankMonth.className = rankResult.groupingMode === 'by_month' ? activeRankBtnCls : idleRankBtnCls;
+      if (rankSubtitle) {
+        if (!isMultiRank) {
+          rankSubtitle.textContent = 'Clique em uma categoria para ver os gastos listados abaixo e filtrar os indicadores';
+        } else if (rankResult.groupingMode === 'by_month') {
+          rankSubtitle.textContent = `Previsões de mesmo nome separadas por mês (${getSelectedScopeLabel()}). Clique para ver os lançamentos.`;
+        } else {
+          rankSubtitle.textContent = `Visão geral somando previsões de mesmo nome (${getSelectedScopeLabel()}). Passe o mouse para ver por mês.`;
+        }
       }
 
-      const sortedCategories = Object.entries(catTotals)
-        .filter(([, val]) => val > 0)
-        .sort((a, b) => b[1] - a[1]);
+      const sumBudEl = document.getElementById('ranking-sum-budgeted');
+      const sumSpentEl = document.getElementById('ranking-sum-spent');
+      const sumDiffEl = document.getElementById('ranking-sum-diff');
+      if (sumBudEl) sumBudEl.textContent = formatBRL(rankResult.totalBudgeted);
+      if (sumSpentEl) sumSpentEl.textContent = formatBRL(rankResult.totalSpent);
+      if (sumDiffEl) {
+        if (rankResult.diff >= -0.009) {
+          sumDiffEl.textContent = `Resta ${formatBRL(Math.max(0, rankResult.diff))}`;
+          sumDiffEl.className = 'text-xs sm:text-sm font-bold text-emerald-400';
+        } else {
+          sumDiffEl.textContent = `Excedeu +${formatBRL(Math.abs(rankResult.diff))}`;
+          sumDiffEl.className = 'text-xs sm:text-sm font-bold text-rose-400';
+        }
+      }
 
-      const totalCatSpend = sortedCategories.reduce((a, [, v]) => a + v, 0);
+      const totalCatSpend = rankResult.totalSpent;
 
       // Renderiza Ranking de Categorias
       const rankContainer = document.getElementById('analytics-category-ranking');
       if (rankContainer) {
-        if (sortedCategories.length === 0) {
-          rankContainer.innerHTML = '<p class="text-xs text-slate-500 py-4 text-center">Nenhuma despesa para exibir neste filtro.</p>';
+        if (rankResult.items.length === 0) {
+          rankContainer.innerHTML = '<p class="text-xs text-slate-500 py-4 text-center">Nenhuma despesa ou provisão para exibir neste filtro.</p>';
         } else {
           let rankHtml = '';
-          sortedCategories.forEach(([catName, spentVal], idx) => {
-            const share = totalCatSpend > 0 ? Math.round((spentVal / totalCatSpend) * 100) : 0;
-            const provMatch = monthData.provisions.find(p => p.name === catName);
-            const budgetedVal = provMatch ? Number(provMatch.budgeted || 0) : 0;
-            const budgetPct = budgetedVal > 0 ? Math.round((spentVal / budgetedVal) * 100) : null;
-            const isSelectedCat = (catFilter === catName);
+          rankResult.items.forEach((item, idx) => {
+            const share = totalCatSpend > 0 ? Math.round((item.spentVal / totalCatSpend) * 100) : 0;
+            const budgetedVal = item.budgetedVal;
+            const budgetPct = budgetedVal > 0 ? Math.round((item.spentVal / budgetedVal) * 100) : null;
+            const isSelectedCat = (normCatFilter && normCatFilter === item.normKey && (!catMonthFilter || catMonthFilter === item.monthKey));
 
             let statusBadge = '';
             let barColor = 'bg-emerald-500';
             if (budgetPct !== null) {
-              if (spentVal > budgetedVal + 0.01) {
-                statusBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40">Excedeu +${formatBRL(spentVal - budgetedVal)}</span>`;
+              if (item.spentVal > budgetedVal + 0.01) {
+                statusBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40">Excedeu +${formatBRL(item.spentVal - budgetedVal)}</span>`;
                 barColor = 'bg-rose-500';
               } else if (budgetPct >= 80) {
                 statusBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">${budgetPct}% do orçado</span>`;
                 barColor = 'bg-amber-500';
+              } else if (item.spentVal <= 0.009) {
+                statusBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">0% de ${formatBRL(budgetedVal)}</span>`;
+                barColor = 'bg-slate-600';
               } else {
                 statusBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">${budgetPct}% de ${formatBRL(budgetedVal)}</span>`;
               }
             }
+            const monthPill = (rankResult.groupingMode === 'by_month' && item.monthShort)
+              ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/35 font-semibold shrink-0">${escapeHtml(item.monthShort)}</span>`
+              : (item.monthsCount > 1
+                ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/35 font-semibold shrink-0">${item.monthsCount} meses</span>`
+                : '');
             const selectedBadge = isSelectedCat
               ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold">Selecionada</span>'
               : '';
+            const cardTooltip = item.breakdown && item.breakdown.length > 1
+              ? item.breakdown.map(b => `${b.short}: Real. ${formatBRL(b.spent)} / Orç. ${formatBRL(b.budgeted)}`).join(' | ')
+              : '';
 
             rankHtml += `
-              <div data-category="${escapeHtml(catName)}" onclick="filterByCategoryFromAnalytics(this.dataset.category)" class="cursor-pointer ${isSelectedCat ? 'bg-emerald-950/30 border-emerald-500 ring-1 ring-emerald-500/40' : 'bg-slate-900/80 hover:bg-slate-800/80 border-slate-800'} border rounded-xl p-3 transition">
+              <div data-category="${escapeHtml(item.name)}" data-month="${escapeHtml(item.monthKey || '')}" title="${escapeHtml(cardTooltip)}" onclick="filterByCategoryFromAnalytics(this.dataset.category, this.dataset.month)" class="cursor-pointer ${isSelectedCat ? 'bg-emerald-950/30 border-emerald-500 ring-1 ring-emerald-500/40' : 'bg-slate-900/80 hover:bg-slate-800/80 border-slate-800'} border rounded-xl p-3 transition">
                 <div class="flex items-center justify-between gap-2 mb-1">
                   <div class="flex items-center gap-2 min-w-0 flex-wrap">
                     <span class="text-[10px] font-bold w-5 h-5 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center shrink-0">${idx + 1}</span>
-                    <span class="text-xs font-semibold text-white truncate">${escapeHtml(catName)}</span>
+                    <span class="text-xs font-semibold text-white truncate">${escapeHtml(item.name)}</span>
+                    ${monthPill}
                     ${selectedBadge}
                     ${statusBadge}
                   </div>
                   <div class="text-right shrink-0">
-                    <span class="text-xs font-bold text-white">${formatBRL(spentVal)}</span>
+                    <span class="text-xs font-bold text-white">${formatBRL(item.spentVal)}</span>
                     <span class="text-[10px] text-slate-400 ml-1">(${share}%)</span>
+                    ${budgetedVal > 0 ? `<div class="text-[9px] text-slate-400 leading-tight">Orç.: ${formatBRL(budgetedVal)}</div>` : ''}
                   </div>
                 </div>
                 <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
@@ -7652,7 +7984,11 @@
           const catExpNoteEl = document.getElementById('analytics-category-expenses-note');
           const catExpListEl = document.getElementById('analytics-category-expenses-list');
 
-          if (catExpNameEl) catExpNameEl.textContent = catFilter;
+          if (catExpNameEl) {
+            catExpNameEl.textContent = catMonthFilter
+              ? `${catFilter} (${getMonthMeta(catMonthFilter).short})`
+              : catFilter;
+          }
 
           const catExpenses = [...effectiveSaidas, ...analyticsCCRefunds]
             .sort((a, b) => brDateToSortableNumber(b.date) - brDateToSortableNumber(a.date));
@@ -7664,7 +8000,10 @@
             catExpSummaryEl.textContent = `${catExpenses.length} lançamento(s) • Total líquido: ${formatBRL(totalFilteredSaidas)}${refundText}`;
           }
 
-          const rankTotalForCat = Number(catTotals[catFilter] || 0);
+          const matchedRankItem = rankResult.items.find(it =>
+            it.normKey === normCatFilter && (!catMonthFilter || it.monthKey === catMonthFilter)
+          );
+          const rankTotalForCat = matchedRankItem ? Number(matchedRankItem.spentVal || 0) : 0;
           if (catExpNoteEl) {
             if (rankTotalForCat > totalFilteredSaidas + 0.01) {
               const diffVal = +(rankTotalForCat - totalFilteredSaidas).toFixed(2);
@@ -7745,7 +8084,7 @@
             : '';
 
           compHtml += `
-            <div onclick="changeMonth('${ym}')" title="${escapeHtml(rowTooltip)}" class="cursor-pointer p-2.5 rounded-xl border ${isCur ? 'border-emerald-500/60 bg-emerald-950/20' : 'border-slate-800 bg-slate-900/70'} hover:bg-slate-800/70 flex flex-wrap items-center justify-between gap-2 transition">
+            <div onclick="changeMonth('${ym}', event)" title="${escapeHtml(rowTooltip)}" class="cursor-pointer p-2.5 rounded-xl border ${isCur ? 'border-emerald-500/60 bg-emerald-950/20' : 'border-slate-800 bg-slate-900/70'} hover:bg-slate-800/70 flex flex-wrap items-center justify-between gap-2 transition">
               <div class="flex items-center gap-2">
                 <span class="font-bold text-white">${meta.short}</span>
                 ${isCur ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Ativo</span>' : ''}
@@ -8802,6 +9141,8 @@
       setDailyCashflowCarryOver,
       setMonthlyComparisonMode,
       setIndicadoresPage,
+      setRankingGroupingMode,
+      clearMultiMonthSelection,
       toggleCollapsibleSection,
       stepMonth,
       onBottomMonthSelectChange,
